@@ -6,3 +6,4 @@
 /CHARTE.md export-ignore
 /tests export-ignore
 /phpunit.xml.dist export-ignore
+/sonar-project.properties export-ignore
