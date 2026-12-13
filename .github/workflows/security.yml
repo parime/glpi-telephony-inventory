@@ -17,10 +17,11 @@ jobs:
     uses: parime/glpi-plugin-security/.github/workflows/plugin-security.yml@v1.15.0
     with:
       plugin-key: monplugin
-      # Pas de passe des tests d'intégration en français : la suite du modèle n'a que des tests
-      # unitaires, sans GLPI ni base (phpunit.xml.dist), lancés par ci.yml avec un PHPUnit global ;
-      # un plugin créé depuis le modèle retire cette ligne dès qu'il a une suite d'intégration.
-      integration-languages: '[]'
+      # Passe des tests d'intégration en français (phpunit-integration.xml.dist, aussi lancés en
+      # anglais avec couverture par le job integration de ci.yml). Le modèle n'a pas de
+      # composer.json : PHPUnit 11 est installé par la commande ; un plugin qui a PHPUnit dans ses
+      # dépendances de développement retire cette ligne (suite détectée, vendor/bin/phpunit).
+      integration-command: COMPOSER_HOME=/tmp/composer-home php /tmp/composer.phar global require --quiet --no-interaction phpunit/phpunit:^11 && /tmp/composer-home/vendor/bin/phpunit -c phpunit-integration.xml.dist
       # Jeu de données créé avant la désinstallation (facultatif, conseillé dès qu'il existe) :
       # seed-command: php plugins/monplugin/tests/security/setup.php
       # Test de mise à jour depuis la dernière release (GLPI 11 et 12), actif par défaut :

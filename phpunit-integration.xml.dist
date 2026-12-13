@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tests d'intégration du modèle (charte section 7) : dans un vrai GLPI, plugin installé et actif
+  (tests/bootstrap-integration.php). Lancés par le job « integration » de ci.yml avec pcov ; leur
+  rapport clover est transmis à SonarQube Cloud avec celui des tests unitaires (phpunit.xml.dist).
+  Également détectés par run-integration-tests.sh des contrôles communs (passe dans une autre langue).
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd"
+         bootstrap="tests/bootstrap-integration.php"
+         colors="true"
+         failOnWarning="true"
+         failOnRisky="true"
+         cacheResult="false">
+    <testsuites>
+        <testsuite name="integration">
+            <directory>tests/Integration</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>src</directory>
+        </include>
+    </source>
+</phpunit>

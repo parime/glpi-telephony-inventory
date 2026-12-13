@@ -63,3 +63,86 @@ jobs:
             fi
           done
           exit $status
+
+  # Tests d'intégration (tests/Integration, phpunit-integration.xml.dist) dans un vrai GLPI 11
+  # démarré par le script commun de glpi-plugin-security, plugin installé et actif. La couverture
+  # (pcov) est publiée en artefact coverage-integration-* pour le job sonar ci-dessous : sans elle,
+  # SonarQube Cloud ne voit que les tests unitaires et compte comme non couvert tout le code qui
+  # a besoin de GLPI (configuration, droits, menu, onglets).
+  integration:
+    name: "PHPUnit (intégration, GLPI 11, couverture)"
+    runs-on: ubuntu-latest
+    env:
+      # Clé du plugin : dossier dans plugins/ (à remplacer avec « monplugin » partout ailleurs).
+      PLUGIN_KEY: monplugin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (SHA pinned)
+        with:
+          path: plugin
+          persist-credentials: false
+      # Même commit que le job sonar : à remplacer par l'étiquette v1.14.0 une fois publiée.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (SHA pinned)
+        with:
+          repository: parime/glpi-plugin-security
+          ref: 11989527bd72f39814e1655c37c52b65d6724e25
+          path: security
+          persist-credentials: false
+      - name: "GLPI 11 officiel (MariaDB, auto-installation)"
+        run: bash security/checks/start-glpi.sh
+      - name: "Installe et active le plugin"
+        run: |
+          docker cp plugin/. "glpisec:/var/www/glpi/plugins/$PLUGIN_KEY"
+          docker exec -u root glpisec chown -R www-data:www-data "/var/www/glpi/plugins/$PLUGIN_KEY" /var/glpi/files
+          docker exec -u www-data glpisec php bin/console plugin:install "$PLUGIN_KEY" --username=glpi --force -n
+          docker exec -u www-data glpisec php bin/console plugin:activate "$PLUGIN_KEY" -n
+      # Ni pcov ni PHPUnit dans l'image glpi/glpi : pcov compilé par pecl, PHPUnit 11 installé à
+      # part (le modèle n'a pas de composer.json ; un plugin qui en a un utilise vendor/bin/phpunit).
+      - name: "pcov et PHPUnit dans le conteneur GLPI"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          docker exec -u root glpisec sh -c "pecl install pcov > /tmp/pecl.log 2>&1 || { cat /tmp/pecl.log; exit 1; }"
+          docker exec -u www-data -e COMPOSER_AUTH="{\"github-oauth\":{\"github.com\":\"$GH_TOKEN\"}}" glpisec \
+            sh -c "COMPOSER_HOME=/tmp/composer-home php /tmp/composer.phar global require --quiet --no-interaction phpunit/phpunit:^11"
+      - name: "Tests d'intégration avec couverture (clover)"
+        run: |
+          docker exec -u www-data -e GLPI_ROOT_DIR=/var/www/glpi glpisec sh -c "cd /var/www/glpi/plugins/$PLUGIN_KEY && \
+            php -d extension=pcov.so -d pcov.enabled=1 -d pcov.directory=/var/www/glpi/plugins/$PLUGIN_KEY/src -d memory_limit=512M \
+            /tmp/composer-home/vendor/bin/phpunit -c phpunit-integration.xml.dist --coverage-clover /tmp/coverage-clover.xml"
+      - name: "Récupère le rapport de couverture"
+        if: ${{ !cancelled() }}
+        run: docker cp glpisec:/tmp/coverage-clover.xml coverage-clover.xml || echo "::warning::rapport de couverture absent"
+      - name: "Publie le rapport pour SonarQube Cloud"
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 (SHA pinned)
+        with:
+          name: coverage-integration-${{ env.PLUGIN_KEY }}
+          path: coverage-clover.xml
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: "Journaux GLPI (en cas d'échec)"
+        if: failure()
+        run: |
+          docker logs glpisec --tail 100
+          docker exec glpisec sh -c 'tail -n 50 /var/glpi/logs/php-errors.log' || true
+
+  # Analyse SonarQube Cloud (charte section 7) par le workflow commun de glpi-plugin-security :
+  # fiabilité, sécurité, maintenabilité, doublons et couverture des tests unitaires (pcov, lancés
+  # par le workflow commun) et des tests d'intégration (artefact du job integration, chemins du
+  # conteneur ramenés à ceux du dépôt). Réglages : sonar-project.properties. Sans secret
+  # SONAR_TOKEN (avant la configuration, PR d'un fork, Dependabot), le job passe en vert avec un
+  # avis, sans analyse. Branches principales et PR seulement (les autres poussées sont vues par leur PR).
+  sonar:
+    needs: integration
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') }}
+    # Commit de parime/glpi-plugin-security, à remplacer par l'étiquette v1.14.0 une fois publiée.
+    uses: parime/glpi-plugin-security/.github/workflows/sonar.yml@v1.15.0
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    with:
+      # Modèle sans composer.json : PHPUnit 11 installé à part (un plugin avec composer.json et
+      # tests/Unit n'a pas besoin de cette entrée).
+      unit-command: composer global require --quiet phpunit/phpunit:^11 && "$(composer global config bin-dir --absolute --quiet)/phpunit"
+      coverage-artifacts: coverage-integration-*
+      # Dossier du plugin dans le conteneur GLPI du job integration.
+      coverage-source-root: /var/www/glpi/plugins/monplugin

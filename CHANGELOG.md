@@ -16,6 +16,20 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ### Changed
 
+- **Couverture des tests mesurée par SonarQube Cloud sur tout le code** (repris du modèle de
+  plugin) : tests d'intégration dans un vrai GLPI 11 (`tests/Integration`,
+  `phpunit-integration.xml.dist`, job `integration` de `ci.yml`, GLPI démarré par le script commun
+  `start-glpi.sh`) avec couverture pcov transmise à l'analyse : configuration (valeurs par défaut,
+  normalisation à l'enregistrement, retrait à la désinstallation), droit de lecture du menu,
+  onglet des droits dans les profils, cache de la version du plugin et client HTTP de GLPI 11 (code
+  rendu, jamais levé ; échec réseau levé ; adresse refusée par `GLPI_SERVERSIDE_URL_ALLOWLIST`
+  jamais appelée). Analyse SonarQube Cloud déplacée dans le job `sonar` de `ci.yml`
+  (`needs: integration`), `.github/workflows/sonar.yml` supprimé ; passe des tests d'intégration
+  en français des contrôles communs activée.
+- **Tests unitaires du client HTTP de GLPI 12** (`tests/Unit/HttpTest.php`, doublure de
+  `Glpi\Toolbox\HttpClient`, sans réseau) : redirections jamais suivies, durée totale bornée (au
+  moins une seconde), contexte du plugin transmis au cœur, codes 3xx à 5xx rendus avec leur corps
+  et leurs en-têtes, échec réseau levé, normalisation des adresses (port, identifiants, IPv6).
 - **CI : analyse SonarQube Cloud** (parime/glpi-plugin-security#62) : fiabilité, sécurité,
   maintenabilité et couverture des tests unitaires, réglages dans `sonar-project.properties`,
   badges qualité dans les README.
