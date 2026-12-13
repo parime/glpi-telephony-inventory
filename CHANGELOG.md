@@ -7,6 +7,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Security
+
+- **Appels HTTP sortants soumis à la liste d'adresses autorisées de GLPI 11**
+  (`GLPI_SERVERSIDE_URL_ALLOWLIST`, `Toolbox::isUrlSafe()`), comme les webhooks et flux RSS du cœur :
+  une adresse refusée lève une exception sans aucun accès réseau (repris du modèle de plugin, #26).
+  Contrôles de sécurité communs v1.15.0 ; `sonar-project.properties` exclu de l'archive publiée.
+
 ### Changed
 
 - **CI : analyse SonarQube Cloud** (parime/glpi-plugin-security#62) : fiabilité, sécurité,

@@ -29,6 +29,9 @@ use GlpiPlugin\Monplugin\Menu;
  * - GLPI 11 : Toolbox::getGuzzleClient() (Glpi\Toolbox\HttpClient n'y existe pas).
  *
  * Redirections jamais suivies ; délai total borné ; aucun en-tête de GLPI (session, cookie) transmis.
+ * GLPI 11 : adresse refusée si la liste d'adresses autorisées côté serveur de l'administrateur
+ * (GLPI_SERVERSIDE_URL_ALLOWLIST, Toolbox::isUrlSafe()) ne l'accepte pas, comme les webhooks et flux
+ * RSS du cœur. GLPI 12 a retiré cette liste : son HttpClient applique sa propre politique.
  * Version minimale du modèle : un plugin qui appelle des adresses saisies par un administrateur
  * reprend la version complète de GRC (contrôle des adresses internes, épinglage DNS).
  */
@@ -37,20 +40,76 @@ final class Http
     /** Contexte passé au client du cœur GLPI 12 (proxy et réseaux privés par contexte). */
     public const CONTEXT = Menu::class;
 
+    /** Code de l'exception levée pour une adresse refusée par GLPI_SERVERSIDE_URL_ALLOWLIST. */
+    public const ERROR_URL_NOT_ALLOWED = 1001;
+
     /**
      * Requête GET. Un code HTTP (2xx à 5xx) est renvoyé tel quel, jamais levé en exception ; un
      * échec réseau (nom inconnu, connexion refusée, délai dépassé) lève une exception.
+     * Une adresse refusée par la liste d'adresses autorisées de GLPI 11 lève une \RuntimeException
+     * de code ERROR_URL_NOT_ALLOWED, sans aucun accès réseau.
      *
      * @param array<string, string> $headers
      * @return array{status: int, body: string, headers: array<string, string>} en-têtes en minuscules
      */
     public static function get(string $url, array $headers = [], int $timeout = 10): array
     {
+        if (!self::isAllowedByGlpi($url)) {
+            throw new \RuntimeException(
+                sprintf(__('URL "%s" is not considered safe and cannot be fetched from GLPI server.'), $url),
+                self::ERROR_URL_NOT_ALLOWED
+            );
+        }
         $timeout = max(1, $timeout);
 
         return class_exists(\Glpi\Toolbox\HttpClient::class)
             ? self::getWithGlpi12($url, $headers, $timeout)
             : self::getWithGlpi11($url, $headers, $timeout);
+    }
+
+    /**
+     * GLPI 11 : l'adresse est-elle acceptée par la liste d'adresses autorisées côté serveur
+     * (GLPI_SERVERSIDE_URL_ALLOWLIST, config/local_define.php) ? Toujours vrai en GLPI 12, qui n'a plus
+     * Toolbox::isUrlSafe(). Seuls le protocole, l'hôte, le chemin et la requête sont confrontés à
+     * la liste (copie de l'adresse sans port ni identifiants) : un connecteur configuré sur un port
+     * explicite reste joignable, la requête part toujours vers l'adresse complète. Redirections
+     * jamais suivies : aucune autre adresse n'est jointe.
+     *
+     * @param array<string>|null $allowlist null : la liste de l'administrateur (tests : liste fournie).
+     */
+    public static function isAllowedByGlpi(string $url, ?array $allowlist = null): bool
+    {
+        if (!method_exists(\Toolbox::class, 'isUrlSafe')) {
+            return true;
+        }
+        $normalized = self::withoutPortAndCredentials($url);
+        if ($normalized === null) {
+            return false;
+        }
+
+        return $allowlist === null
+            ? \Toolbox::isUrlSafe($normalized)
+            : \Toolbox::isUrlSafe($normalized, $allowlist);
+    }
+
+    /**
+     * Adresse reconstruite en protocole://hôte[/chemin][?requête], sans port ni identifiants ;
+     * null si elle n'a ni protocole ni hôte.
+     */
+    public static function withoutPortAndCredentials(string $url): ?string
+    {
+        $parts = parse_url(trim($url));
+        if (!is_array($parts) || empty($parts['scheme']) || empty($parts['host'])) {
+            return null;
+        }
+        $host = $parts['host'];
+        if (str_contains($host, ':') && !str_starts_with($host, '[')) {
+            $host = '[' . $host . ']';
+        }
+
+        return strtolower($parts['scheme']) . '://' . $host
+            . ($parts['path'] ?? '')
+            . (isset($parts['query']) ? '?' . $parts['query'] : '');
     }
 
     /**

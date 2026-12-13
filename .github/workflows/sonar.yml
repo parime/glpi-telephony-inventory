@@ -20,7 +20,7 @@ concurrency:
 jobs:
   sonar:
     # Commit de parime/glpi-plugin-security#63, à remplacer par l'étiquette v1.14.0 une fois publiée.
-    uses: parime/glpi-plugin-security/.github/workflows/sonar.yml@07ea58ddb2c6e554f5a7f2d787ba10a56178db55
+    uses: parime/glpi-plugin-security/.github/workflows/sonar.yml@v1.15.0
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     with:
