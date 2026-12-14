@@ -16,6 +16,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ### Changed
 
+- CI : contrôles de sécurité communs passés à v1.15.1 (workflows `plugin-security.yml` et
+  `sonar.yml`, scripts du job `integration` épinglés sur le commit de v1.15.1) ; gettext est
+  installé même quand un dépôt tiers du runner GitHub (packages.microsoft.com, 403 sur
+  Ubuntu 26.04) fait échouer `apt-get update`.
 - **Couverture des tests mesurée par SonarQube Cloud sur tout le code** (repris du modèle de
   plugin) : tests d'intégration dans un vrai GLPI 11 (`tests/Integration`,
   `phpunit-integration.xml.dist`, job `integration` de `ci.yml`, GLPI démarré par le script commun

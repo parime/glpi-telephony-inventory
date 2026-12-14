@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   security:
-    uses: parime/glpi-plugin-security/.github/workflows/plugin-security.yml@v1.15.0
+    uses: parime/glpi-plugin-security/.github/workflows/plugin-security.yml@v1.15.1
     with:
       plugin-key: monplugin
       # Passe des tests d'intégration en français (phpunit-integration.xml.dist, aussi lancés en
