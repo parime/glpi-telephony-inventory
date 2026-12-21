@@ -7,6 +7,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-21
+
 ### Fixed
 
 - **Droits à la première installation** (#32) : juste après l'activation, aucun profil n'avait les
