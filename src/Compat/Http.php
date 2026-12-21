@@ -44,6 +44,12 @@ final class Http
     public const ERROR_URL_NOT_ALLOWED = 1001;
 
     /**
+     * Code de l'exception levée quand GLPI 12 refuse une adresse de réseau privé (IPBX du réseau
+     * local) : contexte CONTEXT absent de GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS.
+     */
+    public const ERROR_PRIVATE_NETWORK = 1002;
+
+    /**
      * Requête GET. Un code HTTP (2xx à 5xx) est renvoyé tel quel, jamais levé en exception ; un
      * échec réseau (nom inconnu, connexion refusée, délai dépassé) lève une exception.
      * Une adresse refusée par la liste d'adresses autorisées de GLPI 11 lève une \RuntimeException
@@ -54,6 +60,27 @@ final class Http
      */
     public static function get(string $url, array $headers = [], int $timeout = 10): array
     {
+        return self::request('GET', $url, $headers, null, $timeout);
+    }
+
+    /**
+     * Requête POST, mêmes règles que get() : codes HTTP renvoyés, échecs réseau levés, adresse
+     * refusée par GLPI 11 levée avant tout accès réseau, redirections jamais suivies.
+     *
+     * @param array<string, string> $headers
+     * @return array{status: int, body: string, headers: array<string, string>} en-têtes en minuscules
+     */
+    public static function post(string $url, string $body, array $headers = [], int $timeout = 10): array
+    {
+        return self::request('POST', $url, $headers, $body, $timeout);
+    }
+
+    /**
+     * @param array<string, string> $headers
+     * @return array{status: int, body: string, headers: array<string, string>}
+     */
+    private static function request(string $method, string $url, array $headers, ?string $body, int $timeout): array
+    {
         if (!self::isAllowedByGlpi($url)) {
             throw new \RuntimeException(
                 sprintf(__('URL "%s" is not considered safe and cannot be fetched from GLPI server.'), $url),
@@ -62,9 +89,18 @@ final class Http
         }
         $timeout = max(1, $timeout);
 
-        return class_exists(\Glpi\Toolbox\HttpClient::class)
-            ? self::getWithGlpi12($url, $headers, $timeout)
-            : self::getWithGlpi11($url, $headers, $timeout);
+        if (!class_exists(\Glpi\Toolbox\HttpClient::class)) {
+            return self::requestWithGlpi11($method, $url, $headers, $body, $timeout);
+        }
+        try {
+            return self::requestWithGlpi12($method, $url, $headers, $body, $timeout);
+        } catch (\Throwable $e) {
+            // NoPrivateNetworkHttpClient de Symfony : « Host "…" is blocked for "…" » (ou « IP »).
+            if (preg_match('/\bis blocked for\b/', $e->getMessage()) === 1) {
+                throw new \RuntimeException($e->getMessage(), self::ERROR_PRIVATE_NETWORK, $e);
+            }
+            throw $e;
+        }
     }
 
     /**
@@ -116,16 +152,24 @@ final class Http
      * @param array<string, string> $headers
      * @return array{status: int, body: string, headers: array<string, string>}
      */
-    private static function getWithGlpi12(string $url, array $headers, int $timeout): array
-    {
+    private static function requestWithGlpi12(
+        string $method,
+        string $url,
+        array $headers,
+        ?string $body,
+        int $timeout
+    ): array {
         $options = [
             'headers'       => $headers,
             'timeout'       => $timeout,
             'max_duration'  => $timeout,
             'max_redirects' => 0,
         ];
+        if ($body !== null) {
+            $options['body'] = $body;
+        }
         try {
-            $response = (new \Glpi\Toolbox\HttpClient(self::CONTEXT))->request('GET', $url, $options);
+            $response = (new \Glpi\Toolbox\HttpClient(self::CONTEXT))->request($method, $url, $options);
         } catch (\Throwable $e) {
             // Le client du cœur lève une exception pour toute réponse 3xx, 4xx ou 5xx, qui porte la
             // réponse (HttpExceptionInterface de Symfony) ; sans réponse, c'est un échec réseau.
@@ -150,15 +194,24 @@ final class Http
      * @param array<string, string> $headers
      * @return array{status: int, body: string, headers: array<string, string>}
      */
-    private static function getWithGlpi11(string $url, array $headers, int $timeout): array
-    {
+    private static function requestWithGlpi11(
+        string $method,
+        string $url,
+        array $headers,
+        ?string $body,
+        int $timeout
+    ): array {
+        $options = [
+            'headers'         => $headers,
+            'timeout'         => $timeout,
+            'allow_redirects' => false,
+            'http_errors'     => false,
+        ];
+        if ($body !== null) {
+            $options['body'] = $body;
+        }
         $response = \Toolbox::getGuzzleClient(['timeout' => $timeout, 'connect_timeout' => $timeout])
-            ->request('GET', $url, [
-                'headers'         => $headers,
-                'timeout'         => $timeout,
-                'allow_redirects' => false,
-                'http_errors'     => false,
-            ]);
+            ->request($method, $url, $options);
         $flat = [];
         foreach ($response->getHeaders() as $name => $values) {
             $flat[strtolower((string) $name)] = (string) ($values[0] ?? '');

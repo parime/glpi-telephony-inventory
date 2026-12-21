@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Telephonyinventory;
 
+use GlpiPlugin\Telephonyinventory\Compat\Http;
+
 /**
  * Libellés traduits des codes stables du plugin (actions, champs, refus, présence), pour les
  * écrans. Les classes métier ne manipulent que les codes.
@@ -87,6 +89,8 @@ final class Labels
                 'No right on lines: extension kept without a line',
                 'telephonyinventory'
             ),
+            FreePbxReader::REJECT_EXTENSION       => __('Missing or invalid extension number', 'telephonyinventory'),
+            FreePbxReader::REJECT_NO_DEVICE       => __('Extension without a device (no phone)', 'telephonyinventory'),
         ];
     }
 
@@ -111,6 +115,49 @@ final class Labels
             ),
             ImportUpload::ERROR_EXPIRED           => __(
                 'This preview has expired. Choose the file again.',
+                'telephonyinventory'
+            ),
+        ];
+    }
+
+    /**
+     * Échecs de lecture d'un IPBX, avec ce qu'il faut faire.
+     *
+     * @return array<string, string>
+     */
+    public static function sourceErrors(): array
+    {
+        return [
+            FreePbxClient::ERROR_NOT_CONFIGURED  => __(
+                'FreePBX is not set up: fill in its address, client ID and secret in the plugin settings.',
+                'telephonyinventory'
+            ),
+            FreePbxClient::ERROR_HTTP_REFUSED    => __(
+                'FreePBX uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin settings.',
+                'telephonyinventory'
+            ),
+            FreePbxClient::ERROR_URL_NOT_ALLOWED => __(
+                'GLPI does not allow requests to this FreePBX address (server-side URL allowlist of GLPI).',
+                'telephonyinventory'
+            ),
+            FreePbxClient::ERROR_PRIVATE_NETWORK => sprintf(
+                __(
+                    'GLPI refuses private network addresses: add %1$s to %2$s in config/local_define.php.',
+                    'telephonyinventory'
+                ),
+                Http::CONTEXT,
+                'GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS'
+            ),
+            FreePbxClient::ERROR_UNREACHABLE     => __(
+                'FreePBX could not be reached. Check its address and that GLPI can reach it.',
+                'telephonyinventory'
+            ),
+            FreePbxClient::ERROR_AUTH            => __(
+                'FreePBX refused the client ID or secret. Check the API application (scope gql:core) in FreePBX.',
+                'telephonyinventory'
+            ),
+            FreePbxClient::ERROR_RESPONSE        => __(
+                'FreePBX sent an unexpected answer. Check that the API module is up to date.',
                 'telephonyinventory'
             ),
         ];

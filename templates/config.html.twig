@@ -35,6 +35,11 @@
                   </button>
                </li>
                <li class="nav-item" role="presentation">
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-freepbx" type="button" role="tab">
+                     <i class="ti ti-server-2 me-1"></i>FreePBX
+                  </button>
+               </li>
+               <li class="nav-item" role="presentation">
                   <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-about" type="button" role="tab">
                      <i class="ti ti-info-circle me-1"></i>{{ __('About', 'telephonyinventory') }}
                   </button>
@@ -50,6 +55,29 @@
                }) }}
                {{ fields.sliderField('version_check', values.version_check, __('Check for new versions on GitHub', 'telephonyinventory'), {
                   'add_field_html': '<div class="form-hint">' ~ __('Reads the latest release published on GitHub at most every 12 hours, without sending any information about this GLPI. Turn it off on a server without Internet access.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+            </div>
+            <div class="tab-pane fade" id="telephonyinventory-config-freepbx" role="tabpanel">
+               <p class="text-muted">{{ __('The phones of FreePBX are read on request from the Import tab of Assets > Telephony inventory, through the API module of FreePBX (GraphQL, read only). In FreePBX: Connectivity > API > Applications, add a "Machine-to-Machine" application with the gql:core scope, then copy its client ID and secret here.', 'telephonyinventory') }}</p>
+               {{ fields.textField('freepbx_url', values.freepbx_url, __('FreePBX address', 'telephonyinventory'), {
+                  'placeholder': 'https://pbx.example.org',
+                  'add_field_html': '<div class="form-hint">' ~ __('Address of the FreePBX web interface, without /admin. The plugin calls /admin/api/api/token and /admin/api/api/gql.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+               {{ fields.textField('freepbx_client_id', values.freepbx_client_id, __('Client ID', 'telephonyinventory'), {
+                  'additional_attributes': {'autocomplete': 'off'},
+               }) }}
+               {{ fields.passwordField('freepbx_client_secret', '', __('Client secret', 'telephonyinventory'), {
+                  'clearable': false,
+                  'additional_attributes': {'autocomplete': 'new-password'},
+                  'add_field_html': '<div class="form-hint">' ~ (values.freepbx_has_secret == '1'
+                     ? __('A secret is saved (encrypted with the GLPI key, never displayed). Leave empty to keep it.', 'telephonyinventory')
+                     : __('No secret saved yet.', 'telephonyinventory'))|e ~ '</div>',
+               }) }}
+               {% if values.freepbx_has_secret == '1' %}
+                  {{ fields.sliderField('freepbx_forget_secret', 0, __('Forget the saved secret', 'telephonyinventory')) }}
+               {% endif %}
+               {{ fields.sliderField('freepbx_allow_http', values.freepbx_allow_http, __('Allow unencrypted HTTP', 'telephonyinventory'), {
+                  'add_field_html': '<div class="form-hint">' ~ __('Off: only HTTPS addresses are read. Turn it on only for a test network: the secret and the token would travel in clear text.', 'telephonyinventory')|e ~ '</div>',
                }) }}
             </div>
             <div class="tab-pane fade" id="telephonyinventory-config-about" role="tabpanel">

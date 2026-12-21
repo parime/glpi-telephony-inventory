@@ -65,24 +65,55 @@ final class ImportUpload
         return in_array($extension, ['csv', 'txt'], true) && in_array($mime, self::MIME_TYPES, true);
     }
 
-    /** Garde le fichier pour l'aperçu ; renvoie le jeton qui le désigne. */
-    public static function store(string $content, string $filename, int $entityId): string
-    {
+    /**
+     * Garde ce qui a été lu pour l'aperçu (fichier CSV, ou extensions de FreePBX en JSON) ; renvoie
+     * le jeton qui le désigne. La confirmation relit exactement ce que l'aperçu a montré.
+     */
+    public static function store(
+        string $content,
+        string $filename,
+        int $entityId,
+        string $source = PhoneImporter::SOURCE_CSV
+    ): string {
         $token = bin2hex(random_bytes(16));
         // Un seul aperçu à la fois par session : un nouveau dépôt remplace le précédent.
         $_SESSION[self::SESSION_KEY] = [
-            $token => ['content' => $content, 'filename' => $filename, 'entities_id' => $entityId],
+            $token => [
+                'content' => $content, 'filename' => $filename, 'entities_id' => $entityId, 'source' => $source,
+            ],
         ];
 
         return $token;
     }
 
-    /** @return array{content: string, filename: string, entities_id: int}|null */
+    /** @return array{content: string, filename: string, entities_id: int, source: string}|null */
     public static function get(string $token): ?array
     {
         $stored = $_SESSION[self::SESSION_KEY][$token] ?? null;
 
-        return is_array($stored) ? $stored : null;
+        return is_array($stored) ? $stored + ['source' => PhoneImporter::SOURCE_CSV] : null;
+    }
+
+    /**
+     * Postes de ce qui a été gardé, selon la source.
+     *
+     * @param array{content: string, source: string} $stored
+     * @return array{
+     *     records: list<PhoneRecord>,
+     *     rejected: list<array{line: int, reason: string, value: string}>,
+     *     error: string|null
+     * }
+     */
+    public static function records(array $stored): array
+    {
+        if ($stored['source'] === PhoneImporter::SOURCE_FREEPBX) {
+            $extensions = json_decode($stored['content'], true);
+
+            return FreePbxReader::read(is_array($extensions) ? $extensions : []);
+        }
+        $read = CsvReader::read($stored['content']);
+
+        return ['records' => $read['records'], 'rejected' => $read['rejected'], 'error' => $read['error']];
     }
 
     public static function forget(): void

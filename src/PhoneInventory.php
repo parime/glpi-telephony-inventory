@@ -56,6 +56,43 @@ final class PhoneInventory
         return 0;
     }
 
+    /** Téléphone déjà rapproché de cette clé de source (par exemple « freepbx:1001 »), 0 sinon. */
+    public static function phoneForSourceKey(string $key): int
+    {
+        global $DB;
+
+        $criteria = [
+            'SELECT' => ['phones_id'], 'FROM' => Installer::PHONES, 'WHERE' => ['source_key' => $key], 'LIMIT' => 1,
+        ];
+        foreach ($DB->request($criteria) as $row) {
+            return (int) $row['phones_id'];
+        }
+
+        return 0;
+    }
+
+    /**
+     * Seul téléphone connu du plugin avec cette extension (import CSV précédent, par exemple) ;
+     * 0 si aucun ou plusieurs : jamais de rapprochement ambigu.
+     */
+    public static function phoneForExtension(string $extension): int
+    {
+        global $DB;
+
+        $criteria = [
+            'SELECT' => ['phones_id'],
+            'FROM'   => Installer::PHONES,
+            'WHERE'  => ['extension' => $extension],
+            'LIMIT'  => 2,
+        ];
+        $found = [];
+        foreach ($DB->request($criteria) as $row) {
+            $found[] = (int) $row['phones_id'];
+        }
+
+        return count($found) === 1 ? $found[0] : 0;
+    }
+
     /**
      * Enregistre ce que la source dit du téléphone. Une valeur inconnue de la source (chaîne vide,
      * null) ne remplace pas la valeur connue.

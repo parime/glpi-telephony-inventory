@@ -25,8 +25,23 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
   N jours (30 par défaut, réglable dans la page du plugin) sont **signalés absents**, jamais
   supprimés. Fichier d'exemple fictif `docs/examples/postes-exemple.csv`. Clé du plugin
   `telephonyinventory` à la place de celle du modèle. 67 chaînes traduites dans les 18 langues.
+- **Lecture des postes de FreePBX** (#23). Dans l'onglet Import, un clic lit les extensions de
+  FreePBX par l'API GraphQL de son module API (jeton OAuth2 `client_credentials`, portée
+  `gql:core`, requête `fetchAllExtensions`, lecture seule, jamais les mots de passe des
+  extensions), avec le même aperçu, la même confirmation et le même journal que l'import CSV.
+  FreePBX ne donne ni adresse MAC ni adresse IP : rapprochement par la clé `freepbx:<extension>`,
+  puis par l'extension d'un téléphone déjà importé d'un CSV (seulement si elle est unique). Réglages
+  dans l'onglet **FreePBX** de la page du plugin : adresse, identifiant et secret du client, HTTP
+  non chiffré refusé sauf choix explicite. Messages d'erreur qui disent quoi faire (identifiants
+  refusés, FreePBX injoignable, réseau privé refusé par GLPI 12). Testé contre le faux serveur
+  FreePBX de glpi-test-lab, bâti sur la documentation officielle. 23 chaînes traduites dans les
+  18 langues.
 
 ### Security
+
+- Secret du client FreePBX chiffré par la clé de GLPI (crochet `secured_configs`, rechiffré par
+  `security:change_key`, masqué dans l'historique des réglages), jamais renvoyé au navigateur ;
+  appels par le client HTTP de GLPI sans redirection (#23).
 
 - **Appels HTTP sortants soumis à la liste d'adresses autorisées de GLPI 11**
   (`GLPI_SERVERSIDE_URL_ALLOWLIST`, `Toolbox::isUrlSafe()`), comme les webhooks et flux RSS du cœur :

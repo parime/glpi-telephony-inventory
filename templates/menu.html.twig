@@ -236,5 +236,37 @@
             </div>
          </div>
       </form>
+
+      <form method="post" action="{{ import_url }}" class="mt-3">
+         <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
+         <div class="card" style="max-width: 1100px;">
+            <div class="card-header">
+               <h3 class="card-title"><i class="ti ti-server-2 me-2"></i>{{ __('Read the phones from FreePBX', 'telephonyinventory') }}</h3>
+            </div>
+            <div class="card-body">
+               <p class="text-muted">{{ __('Reads the extensions of FreePBX through its API (GraphQL, read only). FreePBX gives neither MAC address nor IP address: phones are matched by extension, and a phone already imported from a CSV file with the same extension is completed, not duplicated.', 'telephonyinventory') }}</p>
+               {% if freepbx_ready %}
+                  {{ fields_macros.dropdownField('Entity', 'entities_id', entity, __('Entity'), {
+                     'rand': 'freepbx',
+                     'add_field_html': '<div class="form-hint">' ~ __('New phones and lines are created in this entity.', 'telephonyinventory')|e ~ '</div>',
+                  }) }}
+               {% else %}
+                  <div class="alert alert-info mb-0">
+                     <i class="ti ti-info-circle me-1"></i>{{ __('FreePBX is not set up yet: its address, client ID and secret are entered in the FreePBX tab of the plugin settings.', 'telephonyinventory') }}
+                     {% if can_configure %}
+                        <a href="{{ config_url }}" class="ms-1">{{ __('Open the plugin settings', 'telephonyinventory') }}</a>
+                     {% endif %}
+                  </div>
+               {% endif %}
+            </div>
+            {% if freepbx_ready %}
+               <div class="card-footer">
+                  <button type="submit" name="freepbx" value="1" class="btn btn-primary">
+                     <i class="ti ti-eye me-1"></i>{{ __('Preview', 'telephonyinventory') }}
+                  </button>
+               </div>
+            {% endif %}
+         </div>
+      </form>
    {% endif %}
 </div>
