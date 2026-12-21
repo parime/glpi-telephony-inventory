@@ -8,3 +8,4 @@
 /phpunit.xml.dist export-ignore
 /phpunit-integration.xml.dist export-ignore
 /sonar-project.properties export-ignore
+/telephonyinventory.xml export-ignore
