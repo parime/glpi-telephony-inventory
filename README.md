@@ -31,9 +31,11 @@ GLPI 11.0 à 12.x ; PHP 8.2 à 8.5 (GLPI 12 : 8.3 à 8.5).
 ## Installation
 
 Copier le dossier dans `plugins/telephonyinventory` (ou passer par la marketplace), puis
-**Configuration > Plugins** : installer et activer. Donner le droit **Inventaire téléphonie** aux
-profils concernés (onglet du plugin dans **Administration > Profils**) : lecture pour consulter,
-modification pour importer.
+**Configuration > Plugins** : installer et activer. À la première installation, le profil
+Super-Admin et le profil de la personne qui installe reçoivent tous les droits du plugin : le menu
+est visible tout de suite. Donner ensuite le droit **Inventaire téléphonie** aux autres profils
+concernés (onglet du plugin dans **Administration > Profils**) : lecture pour consulter,
+modification pour importer. Une mise à jour ne modifie pas les droits déjà réglés.
 
 ## Utilisation
 

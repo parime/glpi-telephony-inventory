@@ -16,6 +16,7 @@
  */
 
 use GlpiPlugin\Telephonyinventory\Config;
+use GlpiPlugin\Telephonyinventory\Install\InitialRights;
 use GlpiPlugin\Telephonyinventory\Install\Installer;
 use GlpiPlugin\Telephonyinventory\PluginVersion;
 
@@ -29,11 +30,9 @@ use GlpiPlugin\Telephonyinventory\PluginVersion;
 
 function plugin_telephonyinventory_install(): bool
 {
-    // Mise à jour (installation rejouée) : les droits existent déjà, les ajouter de nouveau
-    // échouerait sur la clé unique de glpi_profilerights.
-    if (countElementsInTable(ProfileRight::getTable(), ['name' => 'plugin_telephonyinventory']) === 0) {
-        ProfileRight::addProfileRights(['plugin_telephonyinventory']);
-    }
+    // Droits créés à la première installation seulement, et accordés au Super-Admin et au profil
+    // de la personne qui installe (#32) ; une mise à jour garde les réglages des profils.
+    InitialRights::install();
     Installer::install(new Migration(PLUGIN_TELEPHONYINVENTORY_VERSION));
 
     return true;
