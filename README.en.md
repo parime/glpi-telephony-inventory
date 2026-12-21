@@ -43,12 +43,21 @@ install and enable. Give the **Telephony inventory** right to the relevant profi
   name, manufacturer, model, firmware, IP address, extension ("Directory Number"), user (email
   address or GLPI login), location, last registration. A MAC address or a serial number is required
   on each line. Fictitious example: [docs/examples/postes-exemple.csv](docs/examples/postes-exemple.csv).
+- **Import** tab, **Read the phones from FreePBX** box: reads the extensions of FreePBX through its
+  GraphQL API (API module, read only), with the same preview and confirmation. FreePBX gives neither
+  MAC nor IP address: phones are matched by extension (key `freepbx:<extension>`), and a phone
+  already imported from a CSV file with the same extension is completed, not duplicated.
 - **Import log** tab: who imported which file, when, and the refused lines.
 - Phone form, **IPBX** tab: extension, addresses, firmware, last SIP registration and presence.
 - **Setup > Plugins > Telephony inventory**: delay after which a phone is absent (30 days by
-  default), check for new versions.
+  default), check for new versions; **FreePBX** tab: address, client ID and secret of a FreePBX
+  "Machine-to-Machine" API application (scope `gql:core`). The secret is encrypted with the GLPI key
+  and never displayed again; unencrypted HTTP is refused unless explicitly allowed. GLPI 12 refuses
+  private network addresses by default: for a FreePBX on the local network, add
+  `GlpiPlugin\Telephonyinventory\Menu` to `GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS` in
+  `config/local_define.php`.
 
-Reading the IPBX directly (Mitel, FreePBX, Asterisk, Wazo) comes in later batches, see issue #1.
+Reading the other IPBX directly (Asterisk, Wazo, Mitel) comes in later batches, see issue #1.
 
 ## Documentation
 

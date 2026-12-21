@@ -46,14 +46,24 @@ modification pour importer.
   extension (« Directory Number », « Poste »), utilisateur (adresse e-mail ou identifiant GLPI), lieu,
   dernier enregistrement. Une adresse MAC ou un numéro de série est obligatoire sur chaque ligne.
   Exemple fictif : [docs/examples/postes-exemple.csv](docs/examples/postes-exemple.csv).
+- Onglet **Import**, encadré **Lire les postes de FreePBX** : lit les extensions de FreePBX par
+  son API GraphQL (module API, lecture seule), avec le même aperçu puis la même confirmation.
+  FreePBX ne donne ni adresse MAC ni adresse IP : les postes sont rapprochés par leur extension
+  (clé `freepbx:<extension>`), et un téléphone déjà importé d'un CSV avec la même extension est
+  complété, pas dupliqué.
 - Onglet **Journal des imports** : qui a importé quel fichier, quand, et le détail des lignes
   refusées.
 - Fiche d'un téléphone, onglet **IPBX** : extension, adresses, firmware, dernier enregistrement SIP
   et présence du poste.
 - **Configuration > Plugins > Inventaire téléphonie** : délai au-delà duquel un poste est absent
-  (30 jours par défaut), vérification des nouvelles versions.
+  (30 jours par défaut), vérification des nouvelles versions ; onglet **FreePBX** : adresse,
+  identifiant et secret d'une application API « Machine-to-Machine » de FreePBX (portée
+  `gql:core`). Le secret est chiffré par la clé de GLPI et jamais réaffiché ; HTTP non chiffré
+  refusé sauf choix explicite. GLPI 12 refuse par défaut les adresses de réseau privé : pour un
+  FreePBX du réseau local, ajouter `GlpiPlugin\Telephonyinventory\Menu` à
+  `GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS` dans `config/local_define.php`.
 
-La lecture directe des IPBX (Mitel, FreePBX, Asterisk, Wazo) arrive par lots, voir l'issue #1.
+La lecture directe des autres IPBX (Asterisk, Wazo, Mitel) arrive par lots, voir l'issue #1.
 
 ## Documentation
 
