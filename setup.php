@@ -22,6 +22,7 @@
  */
 
 use Glpi\Plugin\Hooks;
+use GlpiPlugin\Telephonyinventory\Config;
 use GlpiPlugin\Telephonyinventory\Menu;
 use GlpiPlugin\Telephonyinventory\PhoneInventory;
 use GlpiPlugin\Telephonyinventory\PhoneTab;
@@ -70,6 +71,9 @@ function plugin_init_telephonyinventory(): void
 
     // Charte, section 9 : tous les réglages dans la page du plugin (Configuration > Plugins)...
     $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['telephonyinventory'] = 'front/config.php';
+    // Secrets des sources chiffrés par GLPI (GLPIKey) et masqués dans l'historique des réglages ;
+    // rechiffrés par « bin/console security:change_key ».
+    $PLUGIN_HOOKS[Hooks::SECURED_CONFIGS]['telephonyinventory'] = Config::SECURED;
     // ... et une seule entrée de menu d'usage, dans le secteur natif qui convient.
     $PLUGIN_HOOKS[Hooks::MENU_TOADD]['telephonyinventory'] = ['assets' => Menu::class];
 
