@@ -15,6 +15,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
   profil actif de la personne qui installe (menu visible sans se reconnecter) ; les autres profils
   restent sans droit, et une mise à jour ne modifie pas les droits déjà réglés. Une installation
   faite en 1.0.0, où aucun profil n'a le droit, le reçoit de la même façon à la mise à jour.
+- Barre d'onglets des pages du plugin (Postes, Import, Journal des imports) : rôles `tablist` et
+  `tab` pour les lecteurs d'écran et contraste suffisant des onglets inactifs (repris du modèle de
+  plugin). Relevé par le parcours commun des pages, qui atteint ces pages maintenant que
+  l'administrateur a le droit dès l'installation.
 
 ## [1.0.0] - 2026-12-21
 
