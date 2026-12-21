@@ -1,0 +1,46 @@
+# Étiquette vX.Y.Z posée à chaque poussée sur main dont PLUGIN_TELEPHONYINVENTORY_VERSION (setup.php)
+# n'a pas encore d'étiquette, puis publication (release.yml). Repris d'AssetSign et de Security
+# Incidents, seule la constante de version change.
+#
+# release.yml est lancé explicitement par workflow_dispatch sur l'étiquette : une étiquette poussée
+# avec le GITHUB_TOKEN ne déclenche aucun autre workflow (protection de GitHub Actions contre les
+# boucles).
+name: Étiquette de version
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (SHA pinned)
+
+      - name: "Étiquette si la version de setup.php est nouvelle"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(grep -oP "define\('PLUGIN_TELEPHONYINVENTORY_VERSION', '\K[^']+" setup.php)"
+          TAG="v${VERSION}"
+          if git ls-remote --tags origin "refs/tags/$TAG" | grep -q "refs/tags/$TAG$"; then
+            echo "L'étiquette $TAG existe déjà, rien à publier."
+            exit 0
+          fi
+          # Une version sans section datée dans le CHANGELOG n'est pas prête : pas d'étiquette.
+          if ! grep -qE "^## \[${VERSION//./\\.}\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$" CHANGELOG.md; then
+            echo "Pas de section « ## [$VERSION] - AAAA-MM-JJ » dans CHANGELOG.md : version non publiée."
+            exit 0
+          fi
+          echo "Nouvelle version : $TAG"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag "$TAG"
+          git push origin "$TAG"
+          gh workflow run release.yml --ref "$TAG"

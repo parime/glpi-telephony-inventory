@@ -1,0 +1,228 @@
+# Publication d'une version (repris d'AssetSign et de Security Incidents, adapté à un plugin sans
+# composer.json ni dépendance d'exécution : GLPI charge lui-même les classes de src/).
+#
+# Déclenchement : étiquette vX.Y.Z poussée par auto-tag.yml (puis workflow_dispatch sur cette
+# étiquette, car une étiquette poussée avec le GITHUB_TOKEN ne déclenche aucun autre workflow).
+# Une PR qui touche à la publication lance les mêmes contrôles à blanc (archive construite et
+# installée sur GLPI 11 et 12), sans rien publier.
+#
+# 1. archive : version de l'étiquette = setup.php, section datée du CHANGELOG, git archive (les
+#    fichiers export-ignore de .gitattributes en sont exclus), .mo recompilés depuis les .po,
+#    contenu vérifié (fichiers du plugin présents, aucun outil de développement).
+# 2. installation : l'archive extraite sous plugins/ s'installe et s'active sur un GLPI 11 et un
+#    GLPI 12 officiels.
+# 3. publication : somme SHA-256, attestation de provenance, release GitHub, puis PR qui ajoute la
+#    version au catalogue de la marketplace (telephonyinventory.xml).
+name: Publication
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/release.yml'
+      - '.github/workflows/auto-tag.yml'
+      - '.github/scripts/update_marketplace_xml.py'
+      - '.gitattributes'
+      - 'telephonyinventory.xml'
+      - 'setup.php'
+
+permissions:
+  contents: read
+
+env:
+  PLUGIN_KEY: telephonyinventory
+
+jobs:
+  archive:
+    name: "Archive de la version"
+    runs-on: ubuntu-latest
+    outputs:
+      archive: ${{ steps.build.outputs.archive }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (SHA pinned)
+        with:
+          persist-credentials: false
+
+      - name: "Version : setup.php, étiquette et CHANGELOG daté"
+        id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          VERSION="$(grep -oP "define\('PLUGIN_TELEPHONYINVENTORY_VERSION', '\K[^']+" setup.php)"
+          echo "setup.php : $VERSION"
+          if [ "$EVENT" != "pull_request" ]; then
+            if [ "$REF_TYPE" != "tag" ] || [ "${GITHUB_REF_NAME#v}" != "$VERSION" ]; then
+              echo "::error::$GITHUB_REF_NAME ne correspond pas à PLUGIN_TELEPHONYINVENTORY_VERSION ($VERSION) de setup.php."
+              exit 1
+            fi
+          fi
+          if ! grep -qE "^## \[${VERSION//./\\.}\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$" CHANGELOG.md; then
+            if [ "$EVENT" = "pull_request" ]; then
+              echo "::notice::CHANGELOG.md n'a pas encore de section datée pour $VERSION (attendue avant la publication)."
+            else
+              echo "::error::CHANGELOG.md n'a pas de section « ## [$VERSION] - AAAA-MM-JJ »."
+              exit 1
+            fi
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: "Installe gettext"
+        run: sudo apt-get update -qq || true; sudo apt-get install -y --no-install-recommends gettext
+
+      - name: "Construit l'archive (git archive, .mo recompilés)"
+        id: build
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ARCHIVE="glpi-telephony-inventory-${VERSION}.zip"
+          mkdir -p "/tmp/staging/$PLUGIN_KEY"
+          git archive HEAD | tar -x -C "/tmp/staging/$PLUGIN_KEY"
+          for po in "/tmp/staging/$PLUGIN_KEY"/locales/*.po; do
+            msgfmt -c -o "${po%.po}.mo" "$po"
+          done
+          (cd /tmp/staging && zip -qr "$GITHUB_WORKSPACE/$ARCHIVE" "$PLUGIN_KEY")
+          echo "archive=$ARCHIVE" >> "$GITHUB_OUTPUT"
+
+      - name: "Vérifie le contenu de l'archive"
+        env:
+          ARCHIVE: ${{ steps.build.outputs.archive }}
+        run: |
+          list=$(unzip -Z1 "$ARCHIVE")
+          status=0
+          for f in setup.php hook.php LICENSE README.md CHANGELOG.md src/Menu.php src/PhoneImporter.php \
+                   front/import.php templates/menu.html.twig locales/telephonyinventory.pot \
+                   locales/fr_FR.mo locales/en_GB.mo locales/de_DE.mo; do
+            grep -qxF "$PLUGIN_KEY/$f" <<< "$list" || { echo "::error::$f absent de l'archive"; status=1; }
+          done
+          dev=$(grep -E "^$PLUGIN_KEY/(tests/|tools/|\.github/|phpunit|sonar-project|CHARTE\.md|vendor/)" <<< "$list" || true)
+          if [ -n "$dev" ]; then
+            echo "::error::fichiers de développement dans l'archive :"
+            head -20 <<< "$dev"
+            status=1
+          fi
+          echo "$(wc -l <<< "$list") fichiers dans $ARCHIVE"
+          exit $status
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 (SHA pinned)
+        with:
+          name: archive
+          path: ${{ steps.build.outputs.archive }}
+          if-no-files-found: error
+          retention-days: 7
+
+  install:
+    name: "Installation de l'archive (${{ matrix.glpi }})"
+    needs: archive
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        glpi: ["glpi/glpi:11.0.11", "glpi/glpi:12.0.1"]
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2 (SHA pinned)
+        with:
+          name: archive
+      # Commit de l'étiquette v1.15.1 de glpi-plugin-security, comme le job integration de ci.yml.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (SHA pinned)
+        with:
+          repository: parime/glpi-plugin-security
+          ref: 498302ee2c21949e62b8605702b10e8be62f0b47 # v1.15.1
+          path: security
+          persist-credentials: false
+      - name: "GLPI officiel (MariaDB, auto-installation)"
+        env:
+          IMAGE: ${{ matrix.glpi }}
+        run: bash security/checks/start-glpi.sh "$IMAGE"
+      - name: "Installe et active le plugin depuis l'archive"
+        env:
+          ARCHIVE: ${{ needs.archive.outputs.archive }}
+        run: |
+          unzip -q "$ARCHIVE" -d /tmp/extrait
+          docker cp "/tmp/extrait/$PLUGIN_KEY" "glpisec:/var/www/glpi/plugins/$PLUGIN_KEY"
+          docker exec -u root glpisec chown -R www-data:www-data "/var/www/glpi/plugins/$PLUGIN_KEY"
+          docker exec -u www-data glpisec php bin/console plugin:install "$PLUGIN_KEY" --username=glpi --force -n
+          docker exec -u www-data glpisec php bin/console plugin:activate "$PLUGIN_KEY" -n
+          docker exec -u www-data glpisec php bin/console plugin:list | tee /tmp/plugins.txt
+          grep -E "$PLUGIN_KEY" /tmp/plugins.txt
+      - name: "Journaux GLPI (en cas d'échec)"
+        if: failure()
+        run: |
+          docker logs glpisec --tail 100
+          docker exec glpisec sh -c 'tail -n 50 /var/glpi/logs/php-errors.log' || true
+
+  publish:
+    name: "Publication"
+    needs: [archive, install]
+    if: ${{ github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      # Attestation de provenance : jeton OIDC (signature Sigstore) et écriture de l'attestation.
+      id-token: write
+      attestations: write
+    env:
+      ARCHIVE: ${{ needs.archive.outputs.archive }}
+      VERSION: ${{ needs.archive.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (SHA pinned)
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2 (SHA pinned)
+        with:
+          name: archive
+
+      # Intégrité : somme SHA-256 jointe à la release, et attestation signée par GitHub qui prouve
+      # que l'archive vient de ce workflow, de ce dépôt et de cette étiquette. Vérification :
+      # sha256sum -c, ou gh attestation verify <archive> --repo parime/glpi-telephony-inventory
+      - name: "Somme de contrôle SHA-256"
+        run: sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2 (SHA pinned)
+        with:
+          subject-path: ${{ env.ARCHIVE }}
+
+      - name: "Release GitHub"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Idempotent : une release déjà créée (à la main, ou par une exécution précédente)
+          # reçoit l'archive au lieu de faire échouer l'étape.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$ARCHIVE" "$ARCHIVE.sha256" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$ARCHIVE" "$ARCHIVE.sha256" \
+              --title "$GITHUB_REF_NAME" --generate-notes
+          fi
+
+      - name: "PR du catalogue de la marketplace"
+        # Un catalogue que rien ne tient à jour dérive des vraies versions (assetsign-glpi#105) :
+        # chaque publication ouvre la PR qui ajoute la version à telephonyinventory.xml.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/scripts/update_marketplace_xml.py \
+            telephonyinventory.xml "$VERSION" "~11.0,~12.0" \
+            "https://github.com/parime/glpi-telephony-inventory/releases/download/${GITHUB_REF_NAME}/${ARCHIVE}" \
+            "        " "            "
+          if git diff --quiet -- telephonyinventory.xml; then
+            echo "Catalogue déjà à jour, rien à faire."
+            exit 0
+          fi
+          BRANCH="chore/marketplace-xml-${VERSION}"
+          MESSAGE="chore: ajoute la version ${VERSION} au catalogue de la marketplace"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add telephonyinventory.xml
+          git commit -m "$MESSAGE"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
+          # Une PR ouverte avec le GITHUB_TOKEN ne lance pas ses workflows pull_request : les
+          # contrôles requis se lancent par « Approve workflows to run » sur la PR.
+          gh pr create --title "$MESSAGE" \
+            --body "Mise à jour automatique après la publication de ${GITHUB_REF_NAME}. Lancer les contrôles de la PR, puis la fusionner." \
+            --base main --head "$BRANCH"

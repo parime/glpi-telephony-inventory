@@ -28,7 +28,7 @@ use GlpiPlugin\Telephonyinventory\PhoneInventory;
 use GlpiPlugin\Telephonyinventory\PhoneTab;
 use GlpiPlugin\Telephonyinventory\Profile;
 
-define('PLUGIN_TELEPHONYINVENTORY_VERSION', '0.1.0');
+define('PLUGIN_TELEPHONYINVENTORY_VERSION', '1.0.0');
 define('PLUGIN_TELEPHONYINVENTORY_MIN_GLPI', '11.0.0');
 define('PLUGIN_TELEPHONYINVENTORY_MAX_GLPI', '12.99.99');
 
