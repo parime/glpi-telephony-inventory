@@ -29,7 +29,11 @@ use GlpiPlugin\Telephonyinventory\PluginVersion;
 
 function plugin_telephonyinventory_install(): bool
 {
-    ProfileRight::addProfileRights(['plugin_telephonyinventory']);
+    // Mise à jour (installation rejouée) : les droits existent déjà, les ajouter de nouveau
+    // échouerait sur la clé unique de glpi_profilerights.
+    if (countElementsInTable(ProfileRight::getTable(), ['name' => 'plugin_telephonyinventory']) === 0) {
+        ProfileRight::addProfileRights(['plugin_telephonyinventory']);
+    }
     Installer::install(new Migration(PLUGIN_TELEPHONYINVENTORY_VERSION));
 
     return true;
