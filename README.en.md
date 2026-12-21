@@ -30,8 +30,10 @@ GLPI 11.0 to 12.x; PHP 8.2 to 8.5 (GLPI 12: 8.3 to 8.5).
 ## Installation
 
 Copy the folder to `plugins/telephonyinventory` (or use the marketplace), then **Setup > Plugins**:
-install and enable. Give the **Telephony inventory** right to the relevant profiles (plugin tab in
-**Administration > Profiles**): read to consult, update to import.
+install and enable. On first install, the Super-Admin profile and the installer's profile get all the
+plugin rights, so the menu shows right away. Then give the **Telephony inventory** right to the other
+relevant profiles (plugin tab in **Administration > Profiles**): read to consult, update to import.
+An update never changes rights already set.
 
 ## Usage
 
