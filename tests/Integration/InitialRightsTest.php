@@ -80,6 +80,23 @@ final class InitialRightsTest extends IntegrationTestCase
         $this->assertSame(0, $rights[self::ADMIN_PROFILE]);
     }
 
+    public function testAnUpdateFromAnInstallWhereNoProfileHasTheRightGrantsIt(): void
+    {
+        global $DB;
+        // State left by version 1.0.0: the right exists for every profile, at 0 everywhere.
+        $DB->update('glpi_profilerights', ['rights' => 0], ['name' => Menu::RIGHTNAME]);
+        $count = count(self::pluginRights());
+        $_SESSION['glpiactiveprofile']['id'] = self::ADMIN_PROFILE;
+
+        InitialRights::install();
+
+        $rights = self::pluginRights();
+        $this->assertCount($count, $rights, 'No duplicate row.');
+        $this->assertSame(InitialRights::ALL_RIGHTS, $rights[InitialRights::SUPER_ADMIN_PROFILE]);
+        $this->assertSame(InitialRights::ALL_RIGHTS, $rights[self::ADMIN_PROFILE]);
+        $this->assertSame(0, $rights[self::OBSERVER_PROFILE]);
+    }
+
     public function testAnUpdateKeepsTheRightsAlreadySet(): void
     {
         global $DB;

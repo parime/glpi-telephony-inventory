@@ -13,7 +13,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
   droits du plugin, pas même Super-Admin ; le menu restait invisible et les pages répondaient 403.
   La première installation accorde désormais tous les droits du plugin au profil Super-Admin et au
   profil actif de la personne qui installe (menu visible sans se reconnecter) ; les autres profils
-  restent sans droit, et une mise à jour ne modifie pas les droits déjà réglés.
+  restent sans droit, et une mise à jour ne modifie pas les droits déjà réglés. Une installation
+  faite en 1.0.0, où aucun profil n'a le droit, le reçoit de la même façon à la mise à jour.
 
 ## [1.0.0] - 2026-12-21
 
