@@ -44,6 +44,11 @@
         <author>Vincent GUILLOTTE</author>
     </authors>
     <versions>
+        <version>
+            <num>1.0.0</num>
+            <compatibility>~11.0,~12.0</compatibility>
+            <download_url>https://github.com/parime/glpi-telephony-inventory/releases/download/v1.0.0/glpi-telephony-inventory-1.0.0.zip</download_url>
+        </version>
     </versions>
     <langs>
         <lang>fr_FR</lang>
