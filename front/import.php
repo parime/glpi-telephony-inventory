@@ -1,0 +1,90 @@
+<?php
+
+/**
+ * -------------------------------------------------------------------------
+ * Telephony inventory for GLPI
+ * Copyright (C) 2026 Vincent GUILLOTTE
+ * https://github.com/parime/glpi-telephony-inventory
+ * -------------------------------------------------------------------------
+ * LICENSE
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version. See LICENSE for the full text.
+ * -------------------------------------------------------------------------
+ */
+
+use GlpiPlugin\Telephonyinventory\CsvReader;
+use GlpiPlugin\Telephonyinventory\ImportUpload;
+use GlpiPlugin\Telephonyinventory\Labels;
+use GlpiPlugin\Telephonyinventory\Menu;
+use GlpiPlugin\Telephonyinventory\PhoneImporter;
+
+// Import CSV en deux temps : dépôt du fichier puis aperçu (rien n'est écrit), puis confirmation.
+// POST seulement, jeton CSRF vérifié par GLPI (csrf_compliant) ; droit de modification du plugin ;
+// entité choisie vérifiée ; chaque téléphone est ensuite contrôlé par PhoneImporter (droits du cœur).
+Session::checkRight(Menu::RIGHTNAME, UPDATE);
+
+$back = Menu::getSearchURL() . '?tab=import';
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+    Html::redirect($back);
+}
+
+if (isset($_POST['preview'])) {
+    $entityId = (int) ($_POST['entities_id'] ?? -1);
+    if (!Session::haveAccessToEntity($entityId)) {
+        Session::addMessageAfterRedirect(
+            htmlescape(__('Choose an entity you have access to.', 'telephonyinventory')),
+            false,
+            ERROR
+        );
+        Html::redirect($back);
+    }
+    $received = ImportUpload::receive(is_array($_FILES['csv_file'] ?? null) ? $_FILES['csv_file'] : []);
+    if (is_string($received)) {
+        Session::addMessageAfterRedirect(htmlescape(Labels::fileErrors()[$received]), false, ERROR);
+        Html::redirect($back);
+    }
+    $token = ImportUpload::store($received['content'], $received['filename'], $entityId);
+    Html::redirect($back . '&preview=' . $token);
+}
+
+$token = (string) ($_POST['token'] ?? '');
+$stored = ImportUpload::get($token);
+if (isset($_POST['cancel']) || $stored === null) {
+    if ($stored === null && !isset($_POST['cancel'])) {
+        Session::addMessageAfterRedirect(
+            htmlescape(Labels::fileErrors()[ImportUpload::ERROR_EXPIRED]),
+            false,
+            WARNING
+        );
+    }
+    ImportUpload::forget();
+    Html::redirect($back);
+}
+
+if (isset($_POST['confirm']) && Session::haveAccessToEntity($stored['entities_id'])) {
+    $read = CsvReader::read($stored['content']);
+    ImportUpload::forget();
+    if ($read['error'] !== null) {
+        Session::addMessageAfterRedirect(htmlescape(Labels::fileErrors()[$read['error']]), false, ERROR);
+        Html::redirect($back);
+    }
+    $result = (new PhoneImporter($stored['entities_id']))->apply(
+        $read['records'],
+        PhoneImporter::SOURCE_CSV,
+        $stored['filename'],
+        $read['rejected']
+    );
+    Session::addMessageAfterRedirect(htmlescape(sprintf(
+        __('Import done: %1$d created, %2$d updated, %3$d unchanged, %4$d refused.', 'telephonyinventory'),
+        $result['created'],
+        $result['updated'],
+        $result['unchanged'],
+        $result['rejected']
+    )));
+    Html::redirect(Menu::getSearchURL() . '?tab=journal');
+}
+
+Html::redirect($back);

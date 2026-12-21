@@ -23,6 +23,8 @@
 
 use Glpi\Plugin\Hooks;
 use GlpiPlugin\Telephonyinventory\Menu;
+use GlpiPlugin\Telephonyinventory\PhoneInventory;
+use GlpiPlugin\Telephonyinventory\PhoneTab;
 use GlpiPlugin\Telephonyinventory\Profile;
 
 define('PLUGIN_TELEPHONYINVENTORY_VERSION', '0.1.0');
@@ -61,11 +63,15 @@ function plugin_init_telephonyinventory(): void
     $PLUGIN_HOOKS['csrf_compliant']['telephonyinventory'] = true;
     // Onglet des profils : attribuer les droits du plugin depuis l'interface.
     Plugin::registerClass(Profile::class, ['addtabon' => ['Profile']]);
+    // Onglet « IPBX » des téléphones : ce que les sources disent du poste.
+    Plugin::registerClass(PhoneTab::class, ['addtabon' => ['Phone']]);
+    // Un téléphone supprimé définitivement emporte sa ligne dans la table du plugin.
+    $PLUGIN_HOOKS[Hooks::ITEM_PURGE]['telephonyinventory'] = ['Phone' => [PhoneInventory::class, 'onPhonePurge']];
 
     // Charte, section 9 : tous les réglages dans la page du plugin (Configuration > Plugins)...
     $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['telephonyinventory'] = 'front/config.php';
     // ... et une seule entrée de menu d'usage, dans le secteur natif qui convient.
-    $PLUGIN_HOOKS[Hooks::MENU_TOADD]['telephonyinventory'] = ['tools' => Menu::class];
+    $PLUGIN_HOOKS[Hooks::MENU_TOADD]['telephonyinventory'] = ['assets' => Menu::class];
 
     // Charte, section 8 : classes bg-X-subtle / text-X-emphasis / border-X-subtle des couleurs
     // nommées de Tabler (orange, blue, green...), absentes de GLPI et de Tabler. Chargée sur toutes

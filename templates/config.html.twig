@@ -44,9 +44,9 @@
          <div class="card-body tab-content">
             <div class="tab-pane fade show active" id="telephonyinventory-config-general" role="tabpanel">
                {% include '@telephonyinventory/_plugin_version.html.twig' with {plugin_version: plugin_version} %}
-               {{ fields.sliderField('example_enabled', values.example_enabled, __('Enable the example', 'telephonyinventory')) }}
-               {{ fields.textField('example_label', values.example_label, __('Example label', 'telephonyinventory'), {
-                  'add_field_html': '<div class="form-hint">' ~ __('Shown on the overview page.', 'telephonyinventory')|e ~ '</div>',
+               {{ fields.numberField('absent_days', values.absent_days, __('Absent after (days)', 'telephonyinventory'), {
+                  'min': 1, 'max': 365, 'step': 1,
+                  'add_field_html': '<div class="form-hint">' ~ __('A phone with no SIP registration for longer than this is shown as absent. From 1 to 365 days.', 'telephonyinventory')|e ~ '</div>',
                }) }}
                {{ fields.sliderField('version_check', values.version_check, __('Check for new versions on GitHub', 'telephonyinventory'), {
                   'add_field_html': '<div class="form-hint">' ~ __('Reads the latest release published on GitHub at most every 12 hours, without sending any information about this GLPI. Turn it off on a server without Internet access.', 'telephonyinventory')|e ~ '</div>',

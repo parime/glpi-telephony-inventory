@@ -16,6 +16,7 @@
  */
 
 use GlpiPlugin\Telephonyinventory\Config;
+use GlpiPlugin\Telephonyinventory\Install\Installer;
 use GlpiPlugin\Telephonyinventory\PluginVersion;
 
 /**
@@ -29,6 +30,7 @@ use GlpiPlugin\Telephonyinventory\PluginVersion;
 function plugin_telephonyinventory_install(): bool
 {
     ProfileRight::addProfileRights(['plugin_telephonyinventory']);
+    Installer::install(new Migration(PLUGIN_TELEPHONYINVENTORY_VERSION));
 
     return true;
 }
@@ -36,6 +38,7 @@ function plugin_telephonyinventory_install(): bool
 function plugin_telephonyinventory_uninstall(): bool
 {
     ProfileRight::deleteProfileRights(['plugin_telephonyinventory']);
+    Installer::uninstall();
     Config::uninstall();
     PluginVersion::uninstall('telephonyinventory');
 

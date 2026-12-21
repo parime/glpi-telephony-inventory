@@ -1,0 +1,414 @@
+<?php
+
+/**
+ * -------------------------------------------------------------------------
+ * Telephony inventory for GLPI
+ * Copyright (C) 2026 Vincent GUILLOTTE
+ * https://github.com/parime/glpi-telephony-inventory
+ * -------------------------------------------------------------------------
+ * LICENSE
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version. See LICENSE for the full text.
+ * -------------------------------------------------------------------------
+ */
+
+declare(strict_types=1);
+
+namespace GlpiPlugin\Telephonyinventory;
+
+use Dropdown;
+use Item_Line;
+use Line;
+use NetworkPort;
+use Phone;
+use Session;
+use User;
+
+/**
+ * Rapproche des postes lus dans une source des objets Téléphone de GLPI, puis les crée ou les met à
+ * jour. Rapprochement : adresse MAC déjà connue du plugin, puis adresse MAC d'un port réseau de
+ * téléphone, puis numéro de série. plan() ne modifie rien (aperçu) ; apply() refait le plan et
+ * l'écrit, si bien qu'un import relancé ne crée aucun doublon.
+ *
+ * Une valeur inconnue de la source n'efface jamais celle de GLPI. Le nom d'un téléphone existant
+ * n'est pas modifié (il a pu être renommé dans GLPI).
+ */
+final class PhoneImporter
+{
+    public const SOURCE_CSV = 'csv';
+
+    public const ACTION_CREATE = 'create';
+    public const ACTION_UPDATE = 'update';
+    public const ACTION_UNCHANGED = 'unchanged';
+    public const ACTION_REFUSED = 'refused';
+
+    /** Refus : téléphone trouvé mais non modifiable, ou création interdite. */
+    public const REFUSE_NO_UPDATE_RIGHT = 'no_update_right';
+    public const REFUSE_NO_CREATE_RIGHT = 'no_create_right';
+
+    /** Avertissements : poste importé sans cette information. */
+    public const WARN_USER_UNKNOWN = 'user_unknown';
+    public const WARN_NO_LINE_RIGHT = 'no_line_right';
+
+    public function __construct(private readonly int $entityId)
+    {
+    }
+
+    /**
+     * @param list<PhoneRecord> $records
+     * @return list<array{
+     *     record: PhoneRecord, action: string, phones_id: int, reason: string,
+     *     changes: array<string, array{0: string, 1: string}>, warnings: list<string>
+     * }>
+     */
+    public function plan(array $records): array
+    {
+        return array_map(fn (PhoneRecord $record): array => $this->planOne($record), $records);
+    }
+
+    /**
+     * Écrit le plan dans GLPI et le journal.
+     *
+     * @param list<PhoneRecord> $records
+     * @param list<array{line: int, reason: string, value: string}> $rejected lignes refusées à la lecture
+     * @return array{id: int, created: int, updated: int, unchanged: int, rejected: int}
+     */
+    public function apply(array $records, string $source, string $filename, array $rejected = []): array
+    {
+        $counts = ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'rejected' => count($rejected)];
+        $details = $rejected;
+        $done = [];
+        foreach ($this->plan($records) as $plan) {
+            $record = $plan['record'];
+            foreach ($plan['warnings'] as $warning) {
+                $details[] = ['line' => $record->line, 'reason' => $warning, 'value' => $record->user];
+            }
+            switch ($plan['action']) {
+                case self::ACTION_REFUSED:
+                    $counts['rejected']++;
+                    $details[] = [
+                        'line' => $record->line, 'reason' => $plan['reason'], 'value' => $record->displayName(),
+                    ];
+                    break;
+                case self::ACTION_CREATE:
+                    $phonesId = $this->create($record);
+                    if ($phonesId === 0) {
+                        $counts['rejected']++;
+                        $details[] = [
+                            'line' => $record->line, 'reason' => self::REFUSE_NO_CREATE_RIGHT,
+                            'value' => $record->displayName(),
+                        ];
+                        break;
+                    }
+                    $counts['created']++;
+                    $done[] = [$phonesId, $record];
+                    break;
+                case self::ACTION_UPDATE:
+                    $this->update($plan['phones_id'], $record, $plan['changes']);
+                    $counts['updated']++;
+                    $done[] = [$plan['phones_id'], $record];
+                    break;
+                default:
+                    $counts['unchanged']++;
+            }
+        }
+        usort($details, static fn (array $a, array $b): int => $a['line'] <=> $b['line']);
+        $importId = ImportJournal::record($this->entityId, $source, $filename, $counts, $details);
+        foreach ($done as [$phonesId, $record]) {
+            PhoneInventory::save($phonesId, $record, $source, $importId);
+        }
+
+        return ['id' => $importId] + $counts;
+    }
+
+    /**
+     * @return array{
+     *     record: PhoneRecord, action: string, phones_id: int, reason: string,
+     *     changes: array<string, array{0: string, 1: string}>, warnings: list<string>
+     * }
+     */
+    private function planOne(PhoneRecord $record): array
+    {
+        $warnings = [];
+        $userId = $this->resolveUser($record->user);
+        if ($record->user !== '' && $userId === 0) {
+            $warnings[] = self::WARN_USER_UNKNOWN;
+        }
+        if ($record->extension !== '' && !Line::canCreate()) {
+            $warnings[] = self::WARN_NO_LINE_RIGHT;
+        }
+        $plan = [
+            'record' => $record, 'action' => self::ACTION_UNCHANGED, 'phones_id' => 0, 'reason' => '',
+            'changes' => [], 'warnings' => $warnings,
+        ];
+        $phonesId = $this->findPhone($record);
+        if ($phonesId === 0) {
+            if (!Phone::canCreate() || !Session::haveAccessToEntity($this->entityId)) {
+                return ['action' => self::ACTION_REFUSED, 'reason' => self::REFUSE_NO_CREATE_RIGHT] + $plan;
+            }
+            $changes = $this->diff([], [], $record, $userId);
+
+            return ['action' => self::ACTION_CREATE, 'changes' => $changes] + $plan;
+        }
+        $phone = new Phone();
+        if (!$phone->can($phonesId, UPDATE)) {
+            return [
+                'action' => self::ACTION_REFUSED, 'reason' => self::REFUSE_NO_UPDATE_RIGHT, 'phones_id' => $phonesId,
+            ] + $plan;
+        }
+        $changes = $this->diff($phone->fields, PhoneInventory::forPhone($phonesId) ?? [], $record, $userId);
+
+        return [
+            'action' => $changes === [] ? self::ACTION_UNCHANGED : self::ACTION_UPDATE,
+            'phones_id' => $phonesId, 'changes' => $changes,
+        ] + $plan;
+    }
+
+    /** Téléphone correspondant au poste (MAC connue, MAC d'un port, numéro de série), 0 sinon. */
+    private function findPhone(PhoneRecord $record): int
+    {
+        global $DB;
+
+        if ($record->mac !== null) {
+            $known = PhoneInventory::phoneForMac($record->mac);
+            if ($known > 0 && (new Phone())->getFromDB($known)) {
+                return $known;
+            }
+            $ports = $DB->request([
+                'SELECT' => ['items_id'],
+                'FROM'   => NetworkPort::getTable(),
+                'WHERE'  => ['itemtype' => Phone::class, 'mac' => $record->mac, 'is_deleted' => 0],
+                'LIMIT'  => 1,
+            ]);
+            foreach ($ports as $row) {
+                return (int) $row['items_id'];
+            }
+        }
+        if ($record->serial !== '') {
+            $phones = $DB->request([
+                'SELECT' => ['id'],
+                'FROM'   => Phone::getTable(),
+                'WHERE'  => ['serial' => $record->serial, 'is_template' => 0],
+                'ORDER'  => ['is_deleted ASC', 'id ASC'],
+                'LIMIT'  => 1,
+            ]);
+            foreach ($phones as $row) {
+                return (int) $row['id'];
+            }
+        }
+
+        return 0;
+    }
+
+    /** Utilisateur de GLPI désigné par son adresse e-mail ou son identifiant, 0 sinon. */
+    private function resolveUser(string $value): int
+    {
+        if ($value === '') {
+            return 0;
+        }
+        $user = new User();
+        $found = str_contains($value, '@') ? $user->getFromDBbyEmail($value) : $user->getFromDBbyName($value);
+
+        return $found && !$user->fields['is_deleted'] ? (int) $user->getID() : 0;
+    }
+
+    /**
+     * Champs que l'import changerait : [ancienne valeur, nouvelle valeur], pour l'aperçu.
+     *
+     * @param array<string, mixed> $phone     champs du téléphone de GLPI (vide : création)
+     * @param array<string, mixed> $inventory ligne du plugin pour ce téléphone (vide si aucune)
+     * @return array<string, array{0: string, 1: string}>
+     */
+    private function diff(array $phone, array $inventory, PhoneRecord $record, int $userId): array
+    {
+        $changes = [];
+        $creating = $phone === [];
+        if ($creating) {
+            $changes['name'] = ['', $record->displayName()];
+        }
+        if ($record->serial !== '' && trim((string) ($phone['serial'] ?? '')) === '') {
+            $changes['serial'] = ['', $record->serial];
+        }
+        $dropdowns = [
+            'manufacturer' => ['glpi_manufacturers', 'manufacturers_id', $record->manufacturer],
+            'model'        => ['glpi_phonemodels', 'phonemodels_id', $record->model],
+            'location'     => ['glpi_locations', 'locations_id', $record->location],
+        ];
+        foreach ($dropdowns as $field => [$table, $key, $wanted]) {
+            $current = self::dropdownNames($table, (int) ($phone[$key] ?? 0));
+            if ($wanted !== '' && !in_array(mb_strtolower($wanted), array_map('mb_strtolower', $current), true)) {
+                $changes[$field] = [$current[0] ?? '', $wanted];
+            }
+        }
+        if ($userId > 0 && $userId !== (int) ($phone['users_id'] ?? 0)) {
+            $old = (int) ($phone['users_id'] ?? 0);
+            $changes['user'] = [$old > 0 ? getUserName($old) : '', getUserName($userId)];
+        }
+        $plugin = [
+            'mac'               => (string) $record->mac,
+            'ip'                => (string) $record->ip,
+            'firmware'          => $record->firmware,
+            'extension'         => $record->extension,
+            'last_registration' => (string) $record->lastRegistration,
+        ];
+        foreach ($plugin as $field => $wanted) {
+            $current = (string) ($inventory[$field] ?? '');
+            if ($wanted !== '' && $wanted !== $current) {
+                $changes[$field] = [$current, $wanted];
+            }
+        }
+
+        return $changes;
+    }
+
+    /**
+     * Nom et nom complet d'une valeur d'intitulé (vide si aucune).
+     *
+     * @return list<string>
+     */
+    private static function dropdownNames(string $table, int $id): array
+    {
+        global $DB;
+
+        if ($id <= 0) {
+            return [];
+        }
+        $fields = $DB->fieldExists($table, 'completename') ? ['name', 'completename'] : ['name'];
+        foreach ($DB->request(['SELECT' => $fields, 'FROM' => $table, 'WHERE' => ['id' => $id]]) as $row) {
+            return array_values(array_unique(array_filter(array_map('strval', array_reverse($row)))));
+        }
+
+        return [];
+    }
+
+    private function create(PhoneRecord $record): int
+    {
+        $input = [
+            'name'        => $record->displayName(),
+            'serial'      => $record->serial,
+            'entities_id' => $this->entityId,
+        ] + $this->dropdownInput($record, ['manufacturer', 'model', 'location']);
+        $userId = $this->resolveUser($record->user);
+        if ($userId > 0) {
+            $input['users_id'] = $userId;
+        }
+        $phonesId = (int) (new Phone())->add($input);
+        if ($phonesId > 0) {
+            $this->linkNetwork($phonesId, $record);
+            $this->linkLine($phonesId, $record);
+        }
+
+        return $phonesId;
+    }
+
+    /** @param array<string, array{0: string, 1: string}> $changes */
+    private function update(int $phonesId, PhoneRecord $record, array $changes): void
+    {
+        $fields = array_intersect(['manufacturer', 'model', 'location'], array_keys($changes));
+        $input = $this->dropdownInput($record, $fields);
+        if (isset($changes['serial'])) {
+            $input['serial'] = $record->serial;
+        }
+        if (isset($changes['user'])) {
+            $input['users_id'] = $this->resolveUser($record->user);
+        }
+        if ($input !== []) {
+            (new Phone())->update(['id' => $phonesId] + $input);
+        }
+        $this->linkNetwork($phonesId, $record);
+        $this->linkLine($phonesId, $record);
+    }
+
+    /**
+     * Identifiants des intitulés (fabricant, modèle, lieu), créés dans GLPI au besoin.
+     *
+     * @param array<int, string> $fields
+     * @return array<string, int>
+     */
+    private function dropdownInput(PhoneRecord $record, array $fields): array
+    {
+        $map = [
+            'manufacturer' => ['Manufacturer', 'manufacturers_id', $record->manufacturer],
+            'model'        => ['PhoneModel', 'phonemodels_id', $record->model],
+            'location'     => ['Location', 'locations_id', $record->location],
+        ];
+        $input = [];
+        foreach ($fields as $field) {
+            [$itemtype, $key, $value] = $map[$field];
+            if ($value !== '') {
+                $id = (int) Dropdown::importExternal($itemtype, $value, $this->entityId);
+                if ($id > 0) {
+                    $input[$key] = $id;
+                }
+            }
+        }
+
+        return $input;
+    }
+
+    /** Port réseau du téléphone avec son adresse MAC (et son adresse IP), s'il n'existe pas encore. */
+    private function linkNetwork(int $phonesId, PhoneRecord $record): void
+    {
+        if ($record->mac === null) {
+            return;
+        }
+        $existing = countElementsInTable(NetworkPort::getTable(), [
+            'itemtype' => Phone::class, 'items_id' => $phonesId, 'mac' => $record->mac,
+        ]);
+        if ($existing > 0) {
+            return;
+        }
+        $input = [
+            'itemtype'           => Phone::class,
+            'items_id'           => $phonesId,
+            'entities_id'        => $this->entityId,
+            'instantiation_type' => 'NetworkPortEthernet',
+            'name'               => 'SIP',
+            'mac'                => $record->mac,
+            'logical_number'     => 0,
+        ];
+        if ($record->ip !== null) {
+            $input += [
+                '_create_children'         => 1,
+                'NetworkName_name'         => '',
+                'NetworkName_fqdns_id'     => 0,
+                'NetworkName__ipaddresses' => ['-1' => $record->ip],
+            ];
+        }
+        (new NetworkPort())->add($input);
+    }
+
+    /** Ligne téléphonique (objet Ligne de GLPI) de l'extension, liée au téléphone. */
+    private function linkLine(int $phonesId, PhoneRecord $record): void
+    {
+        global $DB;
+
+        if ($record->extension === '' || !Line::canCreate()) {
+            return;
+        }
+        $lineId = 0;
+        $lines = $DB->request([
+            'SELECT' => ['id'],
+            'FROM'   => Line::getTable(),
+            'WHERE'  => ['name' => $record->extension, 'is_deleted' => 0, 'entities_id' => $this->entityId],
+            'LIMIT'  => 1,
+        ]);
+        foreach ($lines as $row) {
+            $lineId = (int) $row['id'];
+        }
+        if ($lineId === 0) {
+            $lineId = (int) (new Line())->add([
+                'name'        => $record->extension,
+                'caller_num'  => $record->extension,
+                'entities_id' => $this->entityId,
+            ]);
+        }
+        $link = ['itemtype' => Phone::class, 'items_id' => $phonesId, 'lines_id' => $lineId];
+        if ($lineId > 0 && countElementsInTable(Item_Line::getTable(), $link) === 0) {
+            (new Item_Line())->add($link);
+        }
+    }
+}

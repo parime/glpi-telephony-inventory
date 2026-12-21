@@ -22,9 +22,9 @@ namespace GlpiPlugin\Telephonyinventory;
 use CommonGLPI;
 
 /**
- * Seule entrée de menu d'usage du plugin (Outils > Mon plugin, charte section 9). Les écrans du
- * plugin sont ses onglets ou sous-pages (templates/_section_nav.html.twig) ; elle n'apparaît
- * qu'avec le droit de lecture du plugin. Page : front/menu.php.
+ * Seule entrée de menu d'usage du plugin (Parc > Inventaire téléphonie, charte section 9) : postes,
+ * import et journal sont ses onglets (templates/_section_nav.html.twig). Elle n'apparaît qu'avec le
+ * droit de lecture du plugin. Page : front/menu.php.
  */
 class Menu extends CommonGLPI
 {
@@ -42,11 +42,11 @@ class Menu extends CommonGLPI
 
     public static function getTypeName($nb = 0)
     {
-        return __('My plugin', 'telephonyinventory');
+        return __('Telephony inventory', 'telephonyinventory');
     }
 
     public static function getIcon()
     {
-        return 'ti ti-puzzle';
+        return 'ti ti-phone';
     }
 }

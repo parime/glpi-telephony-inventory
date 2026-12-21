@@ -1,0 +1,56 @@
+{#
+ # -------------------------------------------------------------------------
+ # Telephony inventory for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-telephony-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Onglet « IPBX » d'un téléphone : ce que les sources disent du poste, en lecture seule. #}
+<div class="container-fluid mt-2">
+   {% if row is null %}
+      <div class="empty">
+         <div class="empty-icon"><i class="ti ti-phone-off"></i></div>
+         <p class="empty-title">{{ __('No IPBX information for this phone yet', 'telephonyinventory') }}</p>
+         <p class="empty-subtitle text-muted">{{ __('Import the list of phones exported from your IPBX to fill in this tab.', 'telephonyinventory') }}</p>
+         {% if can_import %}
+            <div class="empty-action">
+               <a href="{{ import_url }}" class="btn btn-primary"><i class="ti ti-file-import me-1"></i>{{ __('Import phones', 'telephonyinventory') }}</a>
+            </div>
+         {% endif %}
+      </div>
+   {% else %}
+      <div class="card">
+         <div class="card-header">
+            <h3 class="card-title"><i class="ti ti-phone-call me-2"></i>{{ __('IPBX', 'telephonyinventory') }}</h3>
+            <div class="card-actions">
+               {% include '@telephonyinventory/_badge.html.twig' with {kind: presence_badge, label: presence_label} %}
+            </div>
+         </div>
+         <div class="card-body">
+            <dl class="row mb-0">
+               {% for field in ['extension', 'mac', 'ip', 'firmware', 'last_registration'] %}
+                  <dt class="col-sm-4">{{ fields[field] }}</dt>
+                  <dd class="col-sm-8">
+                     {% if field == 'last_registration' and row[field] %}
+                        {{ row[field]|formatted_datetime }}
+                     {% else %}
+                        {{ row[field] ?: '-' }}
+                     {% endif %}
+                  </dd>
+               {% endfor %}
+            </dl>
+            <p class="form-hint mb-0 mt-2">
+               {{ __('A phone with no SIP registration for more than %d days is shown as absent (setting of the plugin).', 'telephonyinventory')|format(absent_days) }}
+            </p>
+         </div>
+      </div>
+   {% endif %}
+</div>

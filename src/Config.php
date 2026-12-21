@@ -30,8 +30,8 @@ final class Config
 
     /** @var array<string, string> */
     public const DEFAULTS = [
-        'example_enabled' => '0',
-        'example_label'   => '',
+        // Un poste sans enregistrement SIP depuis ce nombre de jours est signalé absent.
+        'absent_days'     => '30',
         // Composant « Version du plugin » (charte section 9 bis) : désactivable pour une instance
         // sans accès à Internet.
         'version_check'   => '1',
@@ -51,10 +51,17 @@ final class Config
     public static function save(array $input): void
     {
         \Config::setConfigurationValues(self::CONTEXT, [
-            'example_enabled' => empty($input['example_enabled']) ? '0' : '1',
-            'example_label'   => mb_substr(trim((string) ($input['example_label'] ?? '')), 0, 255),
+            'absent_days'     => (string) self::absentDays($input['absent_days'] ?? null),
             'version_check'   => empty($input['version_check']) ? '0' : '1',
         ]);
+    }
+
+    /** Délai d'absence borné entre 1 et 365 jours ; 30 par défaut. */
+    public static function absentDays(mixed $value): int
+    {
+        $days = is_numeric($value) ? (int) $value : (int) self::DEFAULTS['absent_days'];
+
+        return max(1, min(365, $days));
     }
 
     public static function uninstall(): void

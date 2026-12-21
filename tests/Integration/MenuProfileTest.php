@@ -36,7 +36,7 @@ final class MenuProfileTest extends IntegrationTestCase
         $this->withPluginRight(READ);
         $this->assertTrue(Menu::canView());
         $this->assertNotSame('', Menu::getTypeName());
-        $this->assertSame('ti ti-puzzle', Menu::getIcon());
+        $this->assertSame('ti ti-phone', Menu::getIcon());
     }
 
     public function testRightsTabOnlyOnAnExistingProfileWithThePluginRight(): void

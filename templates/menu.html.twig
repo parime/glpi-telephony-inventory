@@ -13,30 +13,225 @@
  # -------------------------------------------------------------------------
  #}
 
-{# Page d'usage type (charte section 8) : encadré d'aide, onglets de la rubrique, contenu, état vide
-   qui dit quoi faire ensuite. #}
+{# Page d'usage (Parc > Inventaire téléphonie) : encadré d'aide, onglets de la rubrique (postes,
+   import, journal), puis le contenu de l'onglet ; état vide qui dit quoi faire ensuite. #}
+{% import 'components/form/fields_macros.html.twig' as fields_macros %}
+
 <div class="container-fluid mt-2">
-   {% include '@telephonyinventory/_page_help.html.twig' with {
-      page: 'overview',
-      purpose: __('This page gathers what the plugin follows for you.', 'telephonyinventory'),
-      expected: __('Review the items marked in orange or red first.', 'telephonyinventory'),
-   } %}
+   {% if tab == 'import' %}
+      {% include '@telephonyinventory/_page_help.html.twig' with {
+         page: 'import',
+         purpose: __('Creates or updates the phones of GLPI from the list of phones exported from your IPBX (CSV file). Phones are matched by MAC address, then by serial number: importing the same file again creates no duplicate.', 'telephonyinventory'),
+         expected: __('Choose the entity and the file, check the preview, then confirm. Nothing is written before the confirmation.', 'telephonyinventory'),
+      } %}
+   {% elseif tab == 'journal' %}
+      {% include '@telephonyinventory/_page_help.html.twig' with {
+         page: 'journal',
+         purpose: __('Keeps the result of each import: who imported which file, when, and what was created, updated or refused.', 'telephonyinventory'),
+         expected: __('Read the refused lines and fix them in the IPBX export before the next import.', 'telephonyinventory'),
+      } %}
+   {% else %}
+      {% include '@telephonyinventory/_page_help.html.twig' with {
+         page: 'phones',
+         purpose: __('Lists the phones known from your IPBX, with their extension and their last SIP registration. Phones that have not registered for a while come first.', 'telephonyinventory'),
+         expected: __('Check the absent phones (in orange): unplugged, broken or to be removed from the inventory.', 'telephonyinventory'),
+      } %}
+   {% endif %}
 
    {% include '@telephonyinventory/_section_nav.html.twig' with {tabs: tabs} %}
 
-   <div class="card">
-      <div class="card-header">
-         <h3 class="card-title"><i class="ti ti-list-check me-2"></i>{{ __('Overview', 'telephonyinventory') }}</h3>
-         <div class="card-actions">
-            {% include '@telephonyinventory/_badge.html.twig' with {kind: 'ok', label: __('Up to date', 'telephonyinventory')} %}
+   {% if tab == 'phones' %}
+      <div class="card">
+         <div class="card-header">
+            <h3 class="card-title"><i class="ti ti-phone me-2"></i>{{ __('Phones', 'telephonyinventory') }}</h3>
+            <div class="card-actions text-muted small">
+               {{ __('Absent: no SIP registration for more than %d days.', 'telephonyinventory')|format(absent_days) }}
+            </div>
          </div>
+         {% if phones is empty %}
+            <div class="card-body">
+               <div class="empty">
+                  <div class="empty-icon"><i class="ti ti-phone-off"></i></div>
+                  <p class="empty-title">{{ __('No phone imported yet', 'telephonyinventory') }}</p>
+                  <p class="empty-subtitle text-muted">{{ __('Export the list of phones from your IPBX as a CSV file, then import it.', 'telephonyinventory') }}</p>
+                  {% if can_import %}
+                     <div class="empty-action">
+                        <a href="{{ import_tab_url }}" class="btn btn-primary"><i class="ti ti-file-import me-1"></i>{{ __('Import phones', 'telephonyinventory') }}</a>
+                     </div>
+                  {% endif %}
+               </div>
+            </div>
+         {% else %}
+            <div class="table-responsive">
+               <table class="table table-vcenter card-table">
+                  <thead>
+                     <tr>
+                        <th>{{ fields.name }}</th>
+                        <th>{{ fields.extension }}</th>
+                        <th>{{ fields.user }}</th>
+                        <th>{{ fields.mac }}</th>
+                        <th>{{ fields.ip }}</th>
+                        <th>{{ fields.firmware }}</th>
+                        <th>{{ fields.last_registration }}</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     {% for phone in phones %}
+                        <tr>
+                           <td><a href="{{ phone.url }}">{{ phone.name }}</a></td>
+                           <td>{{ phone.extension }}</td>
+                           <td>{{ phone.user }}</td>
+                           <td><code>{{ phone.mac }}</code></td>
+                           <td>{{ phone.ip }}</td>
+                           <td>{{ phone.firmware }}</td>
+                           <td>
+                              {% include '@telephonyinventory/_badge.html.twig' with {kind: phone.badge, label: presences[phone.presence]} %}
+                              {% if phone.last_registration %}<span class="text-muted small ms-1">{{ phone.last_registration|formatted_datetime }}</span>{% endif %}
+                           </td>
+                        </tr>
+                     {% endfor %}
+                  </tbody>
+               </table>
+            </div>
+         {% endif %}
       </div>
-      <div class="card-body">
-         <div class="empty">
-            <div class="empty-icon"><i class="ti ti-mood-empty"></i></div>
-            <p class="empty-title">{{ __('Nothing to show yet', 'telephonyinventory') }}</p>
-            <p class="empty-subtitle text-muted">{{ __('Start by setting up the plugin in Setup > Plugins.', 'telephonyinventory') }}</p>
+
+   {% elseif tab == 'journal' %}
+      <div class="card">
+         <div class="card-header">
+            <h3 class="card-title"><i class="ti ti-history me-2"></i>{{ __('Import log', 'telephonyinventory') }}</h3>
          </div>
+         {% if imports is empty %}
+            <div class="card-body">
+               <div class="empty">
+                  <div class="empty-icon"><i class="ti ti-history-off"></i></div>
+                  <p class="empty-title">{{ __('No import yet', 'telephonyinventory') }}</p>
+               </div>
+            </div>
+         {% else %}
+            <div class="list-group list-group-flush">
+               {% for import in imports %}
+                  <div class="list-group-item">
+                     <div class="d-flex flex-wrap align-items-center gap-2">
+                        <strong>{{ import.filename }}</strong>
+                        <span class="text-muted small">{{ import.date_creation|formatted_datetime }} - {{ import.user }} - {{ import.entity }}</span>
+                        <span class="ms-auto d-flex flex-wrap gap-1">
+                           {% include '@telephonyinventory/_badge.html.twig' with {kind: 'info', label: __('%d created', 'telephonyinventory')|format(import.created)} %}
+                           {% include '@telephonyinventory/_badge.html.twig' with {kind: 'warning', label: __('%d updated', 'telephonyinventory')|format(import.updated)} %}
+                           {% include '@telephonyinventory/_badge.html.twig' with {kind: 'ok', label: __('%d unchanged', 'telephonyinventory')|format(import.unchanged)} %}
+                           {% include '@telephonyinventory/_badge.html.twig' with {kind: import.rejected > 0 ? 'danger' : 'neutral', label: __('%d refused', 'telephonyinventory')|format(import.rejected)} %}
+                        </span>
+                     </div>
+                     {% if import.detail_lines is not empty %}
+                        <ul class="small mb-0 mt-2">
+                           {% for detail in import.detail_lines %}
+                              <li>
+                                 {{ __('Line %d:', 'telephonyinventory')|format(detail.line) }}
+                                 {{ reasons[detail.reason] ?? detail.reason }}{% if detail.value %} (<code>{{ detail.value }}</code>){% endif %}
+                              </li>
+                           {% endfor %}
+                        </ul>
+                     {% endif %}
+                  </div>
+               {% endfor %}
+            </div>
+         {% endif %}
       </div>
-   </div>
+
+   {% else %}
+      {% if preview is defined %}
+         <div class="card mb-3">
+            <div class="card-header">
+               <h3 class="card-title"><i class="ti ti-eye me-2"></i>{{ __('Preview', 'telephonyinventory') }}</h3>
+               <div class="card-actions text-muted small">{{ preview.filename }} - {{ preview.entity }}</div>
+            </div>
+            {% if preview.error %}
+               <div class="card-body">
+                  <div class="alert alert-danger mb-0"><i class="ti ti-alert-octagon me-1"></i>{{ preview.error }}</div>
+               </div>
+            {% else %}
+               <div class="table-responsive">
+                  <table class="table table-vcenter card-table">
+                     <thead>
+                        <tr>
+                           <th>{{ __('Line', 'telephonyinventory') }}</th>
+                           <th>{{ fields.name }}</th>
+                           <th>{{ __('Action', 'telephonyinventory') }}</th>
+                           <th>{{ __('Changes', 'telephonyinventory') }}</th>
+                        </tr>
+                     </thead>
+                     <tbody>
+                        {% for plan in preview.plans %}
+                           <tr>
+                              <td>{{ plan.record.line }}</td>
+                              <td>{{ plan.record.displayName() }}</td>
+                              <td>
+                                 {% include '@telephonyinventory/_badge.html.twig' with {kind: action_badges[plan.action], label: actions[plan.action]} %}
+                                 {% if plan.reason %}<div class="small text-danger">{{ reasons[plan.reason] }}</div>{% endif %}
+                                 {% for warning in plan.warnings %}<div class="small text-warning-emphasis">{{ reasons[warning] }}</div>{% endfor %}
+                              </td>
+                              <td class="small">
+                                 {% for field, change in plan.changes %}
+                                    <div>
+                                       <strong class="me-1">{{ fields[field] }}</strong>
+                                       {% if change[0] %}<span class="text-muted text-decoration-line-through">{{ change[0] }}</span> <i class="ti ti-arrow-right"></i>{% endif %}
+                                       {{ change[1] }}
+                                    </div>
+                                 {% endfor %}
+                              </td>
+                           </tr>
+                        {% endfor %}
+                        {% for rejected in preview.rejected %}
+                           <tr>
+                              <td>{{ rejected.line }}</td>
+                              <td><code>{{ rejected.value }}</code></td>
+                              <td>{% include '@telephonyinventory/_badge.html.twig' with {kind: 'danger', label: actions['refused']} %}</td>
+                              <td class="small text-danger">{{ reasons[rejected.reason] }}</td>
+                           </tr>
+                        {% endfor %}
+                     </tbody>
+                  </table>
+               </div>
+            {% endif %}
+            <div class="card-footer d-flex gap-2">
+               <form method="post" action="{{ import_url }}">
+                  <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
+                  <input type="hidden" name="token" value="{{ preview.token }}" />
+                  {% if not preview.error and preview.plans is not empty %}
+                     <button type="submit" name="confirm" value="1" class="btn btn-primary"><i class="ti ti-check me-1"></i>{{ __('Confirm the import', 'telephonyinventory') }}</button>
+                  {% endif %}
+                  <button type="submit" name="cancel" value="1" class="btn btn-outline-secondary"><i class="ti ti-x me-1"></i>{{ __('Cancel') }}</button>
+               </form>
+            </div>
+         </div>
+      {% endif %}
+
+      <form method="post" action="{{ import_url }}" enctype="multipart/form-data">
+         <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
+         <div class="card" style="max-width: 1100px;">
+            <div class="card-header">
+               <h3 class="card-title"><i class="ti ti-file-import me-2"></i>{{ __('Import a CSV file', 'telephonyinventory') }}</h3>
+            </div>
+            <div class="card-body">
+               {{ fields_macros.dropdownField('Entity', 'entities_id', entity, __('Entity'), {
+                  'add_field_html': '<div class="form-hint">' ~ __('New phones and lines are created in this entity.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+               {{ fields_macros.field('csv_file', '<input type="file" name="csv_file" id="telephonyinventory-csv-file" class="form-control" accept=".csv,.txt,text/csv,text/plain" required />', __('CSV file', 'telephonyinventory'), {
+                  'id': 'telephonyinventory-csv-file',
+                  'add_field_html': '<div class="form-hint">' ~ __('First line: column names. Separator: semicolon, comma or tab. 2 MB and 5000 phones at most.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+               <div class="mt-3">
+                  <p class="mb-1"><strong>{{ __('Recognised columns', 'telephonyinventory') }}</strong> {{ __('(a MAC address or a serial number is required on each line)', 'telephonyinventory') }}</p>
+                  <p class="mb-0">{% for column in columns %}<code class="me-1">{{ column }}</code>{% endfor %}</p>
+                  <p class="form-hint">{{ __('Usual names in English or French are also recognised, such as "MAC Address", "Directory Number" or "Adresse IP".', 'telephonyinventory') }}</p>
+               </div>
+            </div>
+            <div class="card-footer">
+               <button type="submit" name="preview" value="1" class="btn btn-primary">
+                  <i class="ti ti-eye me-1"></i>{{ __('Preview', 'telephonyinventory') }}
+               </button>
+            </div>
+         </div>
+      </form>
+   {% endif %}
 </div>
