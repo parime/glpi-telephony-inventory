@@ -15,13 +15,15 @@
  * -------------------------------------------------------------------------
  */
 
-use GlpiPlugin\Telephonyinventory\CsvReader;
+use GlpiPlugin\Telephonyinventory\FreePbxClient;
+use GlpiPlugin\Telephonyinventory\FreePbxError;
 use GlpiPlugin\Telephonyinventory\ImportUpload;
 use GlpiPlugin\Telephonyinventory\Labels;
 use GlpiPlugin\Telephonyinventory\Menu;
 use GlpiPlugin\Telephonyinventory\PhoneImporter;
 
-// Import CSV en deux temps : dépôt du fichier puis aperçu (rien n'est écrit), puis confirmation.
+// Import en deux temps : dépôt d'un fichier CSV ou lecture de FreePBX, puis aperçu (rien n'est
+// écrit), puis confirmation, qui importe exactement ce que l'aperçu a montré.
 // POST seulement, jeton CSRF vérifié par GLPI (csrf_compliant) ; droit de modification du plugin ;
 // entité choisie vérifiée ; chaque téléphone est ensuite contrôlé par PhoneImporter (droits du cœur).
 Session::checkRight(Menu::RIGHTNAME, UPDATE);
@@ -31,7 +33,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     Html::redirect($back);
 }
 
-if (isset($_POST['preview'])) {
+if (isset($_POST['preview']) || isset($_POST['freepbx'])) {
     $entityId = (int) ($_POST['entities_id'] ?? -1);
     if (!Session::haveAccessToEntity($entityId)) {
         Session::addMessageAfterRedirect(
@@ -40,6 +42,26 @@ if (isset($_POST['preview'])) {
             ERROR
         );
         Html::redirect($back);
+    }
+    if (isset($_POST['freepbx'])) {
+        // Lecture de FreePBX sur demande : réglages et secret de la page du plugin, jamais du formulaire.
+        $client = FreePbxClient::fromConfig();
+        $extensions = null;
+        try {
+            $extensions = $client->extensions();
+        } catch (FreePbxError $e) {
+            Session::addMessageAfterRedirect(htmlescape(Labels::sourceErrors()[$e->reason]), false, ERROR);
+        }
+        if ($extensions === null) {
+            Html::redirect($back);
+        }
+        $token = ImportUpload::store(
+            (string) json_encode($extensions),
+            'FreePBX ' . $client->host(),
+            $entityId,
+            PhoneImporter::SOURCE_FREEPBX
+        );
+        Html::redirect($back . '&preview=' . $token);
     }
     $received = ImportUpload::receive(is_array($_FILES['csv_file'] ?? null) ? $_FILES['csv_file'] : []);
     if (is_string($received)) {
@@ -65,7 +87,7 @@ if (isset($_POST['cancel']) || $stored === null) {
 }
 
 if (isset($_POST['confirm']) && Session::haveAccessToEntity($stored['entities_id'])) {
-    $read = CsvReader::read($stored['content']);
+    $read = ImportUpload::records($stored);
     ImportUpload::forget();
     if ($read['error'] !== null) {
         Session::addMessageAfterRedirect(htmlescape(Labels::fileErrors()[$read['error']]), false, ERROR);
@@ -73,7 +95,7 @@ if (isset($_POST['confirm']) && Session::haveAccessToEntity($stored['entities_id
     }
     $result = (new PhoneImporter($stored['entities_id']))->apply(
         $read['records'],
-        PhoneImporter::SOURCE_CSV,
+        $stored['source'],
         $stored['filename'],
         $read['rejected']
     );

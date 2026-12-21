@@ -31,7 +31,8 @@ if (isset($_POST['update'])) {
     Html::back();
 }
 
-$values = Config::load();
+// Le secret FreePBX n'est jamais renvoyé au navigateur : seule sa présence est indiquée.
+$values = Config::forDisplay();
 // Encadré « Version du plugin » (charte section 9 bis) : clé du plugin et dépôt GitHub en paramètres.
 $pluginVersion = (new PluginVersion('telephonyinventory', 'parime/glpi-telephony-inventory', PLUGIN_TELEPHONYINVENTORY_VERSION))
     ->status($values['version_check'] === '1');

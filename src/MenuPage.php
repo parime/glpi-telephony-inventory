@@ -78,6 +78,7 @@ final class MenuPage
             'reasons'     => Labels::reasons(),
             'absent_days' => $absentDays,
             'import_url'  => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/import.php',
+            'config_url'  => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/config.php',
         ];
 
         return match ($tab) {
@@ -91,6 +92,15 @@ final class MenuPage
         };
     }
 
+    /** FreePBX réglé (adresse, client et secret) : le bouton de lecture est proposé. */
+    private static function freepbxReady(): bool
+    {
+        $values = Config::load();
+
+        return $values['freepbx_url'] !== '' && $values['freepbx_client_id'] !== ''
+            && $values['freepbx_client_secret'] !== '';
+    }
+
     /** @return array<string, mixed> */
     private static function importData(string $token): array
     {
@@ -100,6 +110,8 @@ final class MenuPage
             'actions'       => Labels::actions(),
             'action_badges' => Labels::actionBadges(),
             'expired'       => false,
+            'freepbx_ready' => self::freepbxReady(),
+            'can_configure' => (bool) Session::haveRight('config', UPDATE),
         ];
         if ($token === '') {
             return $data;
@@ -109,11 +121,12 @@ final class MenuPage
         if ($stored === null || !Session::haveAccessToEntity($stored['entities_id'])) {
             return ['expired' => true] + $data;
         }
-        $read = CsvReader::read($stored['content']);
+        $read = ImportUpload::records($stored);
         $data['preview'] = [
             'token'    => $token,
             'filename' => $stored['filename'],
             'entity'   => Dropdown::getDropdownName('glpi_entities', $stored['entities_id']),
+            'source'   => $stored['source'],
             'error'    => $read['error'] !== null ? Labels::fileErrors()[$read['error']] : '',
             'rejected' => $read['rejected'],
             'plans'    => (new PhoneImporter($stored['entities_id']))->plan($read['records']),
