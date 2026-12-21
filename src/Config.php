@@ -51,7 +51,10 @@ final class Config
      */
     public static function load(): array
     {
-        return array_intersect_key(\Config::getConfigurationValues(self::CONTEXT), self::DEFAULTS) + self::DEFAULTS;
+        return array_replace(
+            self::DEFAULTS,
+            array_intersect_key(\Config::getConfigurationValues(self::CONTEXT), self::DEFAULTS)
+        );
     }
 
     /**
