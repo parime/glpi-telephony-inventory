@@ -44,6 +44,12 @@ final class Http
     public const ERROR_URL_NOT_ALLOWED = 1001;
 
     /**
+     * Code de l'exception levée quand GLPI 12 refuse une adresse de réseau privé (IPBX du réseau
+     * local) : contexte CONTEXT absent de GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS.
+     */
+    public const ERROR_PRIVATE_NETWORK = 1002;
+
+    /**
      * Requête GET. Un code HTTP (2xx à 5xx) est renvoyé tel quel, jamais levé en exception ; un
      * échec réseau (nom inconnu, connexion refusée, délai dépassé) lève une exception.
      * Une adresse refusée par la liste d'adresses autorisées de GLPI 11 lève une \RuntimeException
@@ -83,9 +89,18 @@ final class Http
         }
         $timeout = max(1, $timeout);
 
-        return class_exists(\Glpi\Toolbox\HttpClient::class)
-            ? self::requestWithGlpi12($method, $url, $headers, $body, $timeout)
-            : self::requestWithGlpi11($method, $url, $headers, $body, $timeout);
+        if (!class_exists(\Glpi\Toolbox\HttpClient::class)) {
+            return self::requestWithGlpi11($method, $url, $headers, $body, $timeout);
+        }
+        try {
+            return self::requestWithGlpi12($method, $url, $headers, $body, $timeout);
+        } catch (\Throwable $e) {
+            // NoPrivateNetworkHttpClient de Symfony : « Host "…" is blocked for "…" » (ou « IP »).
+            if (preg_match('/\bis blocked for\b/', $e->getMessage()) === 1) {
+                throw new \RuntimeException($e->getMessage(), self::ERROR_PRIVATE_NETWORK, $e);
+            }
+            throw $e;
+        }
     }
 
     /**

@@ -49,6 +49,7 @@ final class FreePbxClient
     public const ERROR_NOT_CONFIGURED = 'freepbx_not_configured';
     public const ERROR_HTTP_REFUSED = 'freepbx_http_refused';
     public const ERROR_URL_NOT_ALLOWED = 'freepbx_url_not_allowed';
+    public const ERROR_PRIVATE_NETWORK = 'freepbx_private_network';
     public const ERROR_UNREACHABLE = 'freepbx_unreachable';
     public const ERROR_AUTH = 'freepbx_auth';
     public const ERROR_RESPONSE = 'freepbx_response';
@@ -160,6 +161,9 @@ final class FreePbxClient
         } catch (\RuntimeException $e) {
             if ($e->getCode() === Http::ERROR_URL_NOT_ALLOWED) {
                 throw new FreePbxError(self::ERROR_URL_NOT_ALLOWED, '', $e);
+            }
+            if ($e->getCode() === Http::ERROR_PRIVATE_NETWORK) {
+                throw new FreePbxError(self::ERROR_PRIVATE_NETWORK, '', $e);
             }
             throw new FreePbxError(self::ERROR_UNREACHABLE, '', $e);
         } catch (\Throwable $e) {

@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Telephonyinventory;
 
+use GlpiPlugin\Telephonyinventory\Compat\Http;
+
 /**
  * Libellés traduits des codes stables du plugin (actions, champs, refus, présence), pour les
  * écrans. Les classes métier ne manipulent que les codes.
@@ -137,6 +139,14 @@ final class Labels
             FreePbxClient::ERROR_URL_NOT_ALLOWED => __(
                 'GLPI does not allow requests to this FreePBX address (server-side URL allowlist of GLPI).',
                 'telephonyinventory'
+            ),
+            FreePbxClient::ERROR_PRIVATE_NETWORK => sprintf(
+                __(
+                    'GLPI refuses private network addresses: add %1$s to %2$s in config/local_define.php.',
+                    'telephonyinventory'
+                ),
+                Http::CONTEXT,
+                'GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS'
             ),
             FreePbxClient::ERROR_UNREACHABLE     => __(
                 'FreePBX could not be reached. Check its address and that GLPI can reach it.',

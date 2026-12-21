@@ -127,6 +127,10 @@ final class FreePbxTest extends TestCase
         yield 'allowlist' => [
             [new \RuntimeException('not safe', Http::ERROR_URL_NOT_ALLOWED)], FreePbxClient::ERROR_URL_NOT_ALLOWED,
         ];
+        yield 'private network (GLPI 12)' => [
+            [new \RuntimeException('Host "pbx" is blocked', Http::ERROR_PRIVATE_NETWORK)],
+            FreePbxClient::ERROR_PRIVATE_NETWORK,
+        ];
         yield 'token expired' => [[self::token(), ['status' => 401, 'body' => '']], FreePbxClient::ERROR_AUTH];
         yield 'graphql errors' => [
             [self::token(), ['status' => 200, 'body' => '{"errors":[{"message":"Cannot query field"}]}']],
