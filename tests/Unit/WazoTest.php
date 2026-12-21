@@ -74,7 +74,7 @@ final class WazoTest extends TestCase
     /** @return array{status: int, body: string} */
     private static function token(): array
     {
-        return ['status' => 200, 'body' => '{"data":{"token":"5c1f0e8a-jeton-fictif","acl":["confd.devices.read"]}}'];
+        return ['status' => 200, 'body' => '{"data":{"token":"jeton-fictif","acl":["confd.devices.read"]}}'];
     }
 
     /**
@@ -159,7 +159,7 @@ final class WazoTest extends TestCase
         foreach ([$devices, $lines, $users] as $call) {
             $this->assertSame('GET', $call['method']);
             $this->assertNull($call['body']);
-            $this->assertSame('5c1f0e8a-jeton-fictif', $call['headers']['X-Auth-Token']);
+            $this->assertSame('jeton-fictif', $call['headers']['X-Auth-Token']);
             $this->assertSame(self::TENANT, $call['headers']['Wazo-Tenant']);
             $this->assertArrayNotHasKey('Authorization', $call['headers'], 'the password is sent to wazo-auth only');
         }
