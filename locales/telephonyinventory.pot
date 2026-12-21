@@ -1,349 +1,582 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: telephonyinventory\n"
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 15:42+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-msgid "Settings saved."
-msgstr ""
-
-msgid "Choose an entity you have access to."
-msgstr ""
-
-#, php-format
-msgid "Import done: %1$d created, %2$d updated, %3$d unchanged, %4$d refused."
-msgstr ""
-
-msgid "To create"
-msgstr ""
-
-msgid "To update"
-msgstr ""
-
-msgid "Unchanged"
-msgstr ""
-
-msgid "Refused"
-msgstr ""
-
-msgid "MAC address"
-msgstr ""
-
-msgid "IP address"
-msgstr ""
-
-msgid "Firmware"
-msgstr ""
-
-msgid "Extension"
-msgstr ""
-
-msgid "Last SIP registration"
-msgstr ""
-
-msgid "No MAC address nor serial number"
-msgstr ""
-
-msgid "Invalid MAC address"
-msgstr ""
-
-msgid "Invalid IP address"
-msgstr ""
-
-msgid "Invalid registration date"
-msgstr ""
-
-msgid "Same phone already on an earlier line"
-msgstr ""
-
-msgid "You cannot update this phone"
-msgstr ""
-
-msgid "You cannot create a phone in this entity"
-msgstr ""
-
-msgid "User not found in GLPI: imported without user"
-msgstr ""
-
-msgid "No right on lines: extension kept without a line"
-msgstr ""
-
-msgid "The file is empty."
-msgstr ""
-
-msgid "The file is larger than 2 MB."
-msgstr ""
-
-msgid "The file has more than 5000 phones."
-msgstr ""
-
-msgid "No \"MAC address\" or \"Serial number\" column was found in the first line."
-msgstr ""
-
-msgid "The file could not be received. Choose it again."
-msgstr ""
-
-msgid "Only CSV files (.csv or .txt, plain text) are accepted."
-msgstr ""
-
-msgid "This preview has expired. Choose the file again."
-msgstr ""
-
-msgid "Registered"
-msgstr ""
-
-msgid "Absent"
-msgstr ""
-
-msgid "Unknown"
-msgstr ""
-
-msgid "Telephony inventory"
-msgstr ""
-
-msgid "Phones"
-msgstr ""
-
-msgid "Import"
-msgstr ""
-
-msgid "Import log"
-msgstr ""
-
-msgid "IPBX"
-msgstr ""
-
-msgid "Up to date"
-msgstr ""
-
+#: templates/_page_help.html.twig
 msgid "What is this page for?"
 msgstr ""
 
+#: templates/_page_help.html.twig
 msgid "What is expected:"
 msgstr ""
 
+#: templates/phone_tab.html.twig
+msgid "No IPBX information for this phone yet"
+msgstr ""
+
+#: templates/phone_tab.html.twig
+msgid "Import the list of phones exported from your IPBX to fill in this tab."
+msgstr ""
+
+#: templates/phone_tab.html.twig templates/menu.html.twig
+msgid "Import phones"
+msgstr ""
+
+#: templates/phone_tab.html.twig src/PhoneTab.php:39
+msgid "IPBX"
+msgstr ""
+
+#: templates/phone_tab.html.twig
+#, php-format
+msgid ""
+"A phone with no SIP registration for more than %d days is shown as absent "
+"(setting of the plugin)."
+msgstr ""
+
+#: templates/_plugin_version.html.twig
 msgid "the check is turned off in the settings below"
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 msgid ""
 "GitHub cannot be reached from the GLPI server (no Internet access, proxy or "
 "firewall)"
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 msgid ""
 "the GitHub request limit is reached, a new attempt will be made within an "
 "hour"
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 msgid "GitHub did not answer within 3 seconds"
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 msgid "no release is published on GitHub yet"
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 msgid "the answer from GitHub could not be read"
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 msgid "Plugin version"
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 msgid "Installed version"
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 msgid "Latest release on GitHub"
 msgstr ""
 
+#: templates/_plugin_version.html.twig
+msgid "Up to date"
+msgstr ""
+
+#: templates/_plugin_version.html.twig
 #, php-format
 msgid "Update available: %s"
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 msgid "Latest version unknown"
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 msgid "Release notes"
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 msgid "Download the archive"
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 #, php-format
 msgid "Last check failed: %s."
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 #, php-format
 msgid "Result of the last successful check (%s) shown."
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 #, php-format
 msgid "Reason: %s."
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 #, php-format
 msgid "Last successful check: %s."
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 msgid "No successful check yet."
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 msgid "See the releases on GitHub"
 msgstr ""
 
+#: templates/_plugin_version.html.twig
 #, php-format
 msgid "Last checked: %s (checked again every 12 hours)."
 msgstr ""
 
+#: templates/config.html.twig
 msgid "All the settings of the plugin, and only here."
 msgstr ""
 
+#: templates/config.html.twig
 msgid "Fill in each tab, then save."
 msgstr ""
 
+#: templates/config.html.twig
 msgid "General"
 msgstr ""
 
+#: templates/config.html.twig
 msgid "About"
 msgstr ""
 
+#: templates/config.html.twig
 msgid "Absent after (days)"
 msgstr ""
 
+#: templates/config.html.twig
 msgid ""
 "A phone with no SIP registration for longer than this is shown as absent. "
 "From 1 to 365 days."
 msgstr ""
 
+#: templates/config.html.twig
 msgid "Check for new versions on GitHub"
 msgstr ""
 
+#: templates/config.html.twig
 msgid ""
-"Reads the latest release published on GitHub at most every 12 hours, without"
-" sending any information about this GLPI. Turn it off on a server without "
+"Reads the latest release published on GitHub at most every 12 hours, without "
+"sending any information about this GLPI. Turn it off on a server without "
 "Internet access."
 msgstr ""
 
+#: templates/config.html.twig
+msgid ""
+"The phones of FreePBX are read on request from the Import tab of Assets > "
+"Telephony inventory, through the API module of FreePBX (GraphQL, read only). "
+"In FreePBX: Connectivity > API > Applications, add a \"Machine-to-Machine\" "
+"application with the gql:core scope, then copy its client ID and secret here."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "FreePBX address"
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Address of the FreePBX web interface, without /admin. The plugin calls /"
+"admin/api/api/token and /admin/api/api/gql."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Client ID"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Client secret"
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"A secret is saved (encrypted with the GLPI key, never displayed). Leave "
+"empty to keep it."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "No secret saved yet."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Forget the saved secret"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Allow unencrypted HTTP"
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Off: only HTTPS addresses are read. Turn it on only for a test network: the "
+"secret and the token would travel in clear text."
+msgstr ""
+
+#: templates/config.html.twig
 msgid "Version"
 msgstr ""
 
+#: templates/config.html.twig
 msgid "License"
 msgstr ""
 
+#: templates/menu.html.twig
 msgid ""
 "Creates or updates the phones of GLPI from the list of phones exported from "
 "your IPBX (CSV file). Phones are matched by MAC address, then by serial "
 "number: importing the same file again creates no duplicate."
 msgstr ""
 
+#: templates/menu.html.twig
 msgid ""
 "Choose the entity and the file, check the preview, then confirm. Nothing is "
 "written before the confirmation."
 msgstr ""
 
+#: templates/menu.html.twig
 msgid ""
-"Keeps the result of each import: who imported which file, when, and what was"
-" created, updated or refused."
+"Keeps the result of each import: who imported which file, when, and what was "
+"created, updated or refused."
 msgstr ""
 
+#: templates/menu.html.twig
 msgid ""
 "Read the refused lines and fix them in the IPBX export before the next "
 "import."
 msgstr ""
 
+#: templates/menu.html.twig
 msgid ""
 "Lists the phones known from your IPBX, with their extension and their last "
 "SIP registration. Phones that have not registered for a while come first."
 msgstr ""
 
+#: templates/menu.html.twig
 msgid ""
-"Check the absent phones (in orange): unplugged, broken or to be removed from"
-" the inventory."
+"Check the absent phones (in orange): unplugged, broken or to be removed from "
+"the inventory."
 msgstr ""
 
+#: templates/menu.html.twig src/MenuPage.php:61
+msgid "Phones"
+msgstr ""
+
+#: templates/menu.html.twig
 #, php-format
 msgid "Absent: no SIP registration for more than %d days."
 msgstr ""
 
+#: templates/menu.html.twig
 msgid "No phone imported yet"
 msgstr ""
 
-msgid ""
-"Export the list of phones from your IPBX as a CSV file, then import it."
+#: templates/menu.html.twig
+msgid "Export the list of phones from your IPBX as a CSV file, then import it."
 msgstr ""
 
-msgid "Import phones"
+#: templates/menu.html.twig src/MenuPage.php:63
+msgid "Import log"
 msgstr ""
 
+#: templates/menu.html.twig
 msgid "No import yet"
 msgstr ""
 
+#: templates/menu.html.twig
 #, php-format
 msgid "%d created"
 msgstr ""
 
+#: templates/menu.html.twig
 #, php-format
 msgid "%d updated"
 msgstr ""
 
+#: templates/menu.html.twig
 #, php-format
 msgid "%d unchanged"
 msgstr ""
 
+#: templates/menu.html.twig
 #, php-format
 msgid "%d refused"
 msgstr ""
 
+#: templates/menu.html.twig
 #, php-format
 msgid "Line %d:"
 msgstr ""
 
+#: templates/menu.html.twig src/Labels.php:117
+msgid "This preview has expired. Choose the file again."
+msgstr ""
+
+#: templates/menu.html.twig
 msgid "Preview"
 msgstr ""
 
+#: templates/menu.html.twig
 msgid "Line"
 msgstr ""
 
+#: templates/menu.html.twig
 msgid "Action"
 msgstr ""
 
+#: templates/menu.html.twig
 msgid "Changes"
 msgstr ""
 
+#: templates/menu.html.twig
 msgid "Confirm the import"
 msgstr ""
 
+#: templates/menu.html.twig
 msgid "Import a CSV file"
 msgstr ""
 
+#: templates/menu.html.twig
 msgid "New phones and lines are created in this entity."
 msgstr ""
 
+#: templates/menu.html.twig
 msgid "CSV file"
 msgstr ""
 
+#: templates/menu.html.twig
 msgid ""
 "First line: column names. Separator: semicolon, comma or tab. 2 MB and 5000 "
 "phones at most."
 msgstr ""
 
+#: templates/menu.html.twig
 msgid "Recognised columns"
 msgstr ""
 
+#: templates/menu.html.twig
 msgid "(a MAC address or a serial number is required on each line)"
 msgstr ""
 
+#: templates/menu.html.twig
 msgid ""
 "Usual names in English or French are also recognised, such as \"MAC "
 "Address\", \"Directory Number\" or \"Adresse IP\"."
 msgstr ""
 
-msgid "No IPBX information for this phone yet"
+#: templates/menu.html.twig
+msgid "Read the phones from FreePBX"
 msgstr ""
 
-msgid "Import the list of phones exported from your IPBX to fill in this tab."
+#: templates/menu.html.twig
+msgid ""
+"Reads the extensions of FreePBX through its API (GraphQL, read only). "
+"FreePBX gives neither MAC address nor IP address: phones are matched by "
+"extension, and a phone already imported from a CSV file with the same "
+"extension is completed, not duplicated."
 msgstr ""
 
+#: templates/menu.html.twig
+msgid ""
+"FreePBX is not set up yet: its address, client ID and secret are entered in "
+"the FreePBX tab of the plugin settings."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid "Open the plugin settings"
+msgstr ""
+
+#: front/config.php:30
+msgid "Settings saved."
+msgstr ""
+
+#: front/import.php:40
+msgid "Choose an entity you have access to."
+msgstr ""
+
+#: front/import.php:103
+#, php-format
+msgid "Import done: %1$d created, %2$d updated, %3$d unchanged, %4$d refused."
+msgstr ""
+
+#: src/Labels.php:34
+msgid "To create"
+msgstr ""
+
+#: src/Labels.php:35
+msgid "To update"
+msgstr ""
+
+#: src/Labels.php:36
+msgid "Unchanged"
+msgstr ""
+
+#: src/Labels.php:37
+msgid "Refused"
+msgstr ""
+
+#: src/Labels.php:62
+msgid "MAC address"
+msgstr ""
+
+#: src/Labels.php:63
+msgid "IP address"
+msgstr ""
+
+#: src/Labels.php:64
+msgid "Firmware"
+msgstr ""
+
+#: src/Labels.php:65
+msgid "Extension"
+msgstr ""
+
+#: src/Labels.php:66
+msgid "Last SIP registration"
+msgstr ""
+
+#: src/Labels.php:74
+msgid "No MAC address nor serial number"
+msgstr ""
+
+#: src/Labels.php:75
+msgid "Invalid MAC address"
+msgstr ""
+
+#: src/Labels.php:76
+msgid "Invalid IP address"
+msgstr ""
+
+#: src/Labels.php:77
+msgid "Invalid registration date"
+msgstr ""
+
+#: src/Labels.php:78
+msgid "Same phone already on an earlier line"
+msgstr ""
+
+#: src/Labels.php:79
+msgid "You cannot update this phone"
+msgstr ""
+
+#: src/Labels.php:81
+msgid "You cannot create a phone in this entity"
+msgstr ""
+
+#: src/Labels.php:85
+msgid "User not found in GLPI: imported without user"
+msgstr ""
+
+#: src/Labels.php:89
+msgid "No right on lines: extension kept without a line"
+msgstr ""
+
+#: src/Labels.php:92
+msgid "Missing or invalid extension number"
+msgstr ""
+
+#: src/Labels.php:93
+msgid "Extension without a device (no phone)"
+msgstr ""
+
+#: src/Labels.php:101
+msgid "The file is empty."
+msgstr ""
+
+#: src/Labels.php:102
+msgid "The file is larger than 2 MB."
+msgstr ""
+
+#: src/Labels.php:103
+msgid "The file has more than 5000 phones."
+msgstr ""
+
+#: src/Labels.php:105
+msgid ""
+"No \"MAC address\" or \"Serial number\" column was found in the first line."
+msgstr ""
+
+#: src/Labels.php:109
+msgid "The file could not be received. Choose it again."
+msgstr ""
+
+#: src/Labels.php:113
+msgid "Only CSV files (.csv or .txt, plain text) are accepted."
+msgstr ""
+
+#: src/Labels.php:132
+msgid ""
+"FreePBX is not set up: fill in its address, client ID and secret in the "
+"plugin settings."
+msgstr ""
+
+#: src/Labels.php:136
+msgid ""
+"FreePBX uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin "
+"settings."
+msgstr ""
+
+#: src/Labels.php:140
+msgid ""
+"GLPI does not allow requests to this FreePBX address (server-side URL "
+"allowlist of GLPI)."
+msgstr ""
+
+#: src/Labels.php:145
 #, php-format
 msgid ""
-"A phone with no SIP registration for more than %d days is shown as absent "
-"(setting of the plugin)."
+"GLPI refuses private network addresses: add %1$s to %2$s in config/"
+"local_define.php."
+msgstr ""
+
+#: src/Labels.php:152
+msgid ""
+"FreePBX could not be reached. Check its address and that GLPI can reach it."
+msgstr ""
+
+#: src/Labels.php:156
+msgid ""
+"FreePBX refused the client ID or secret. Check the API application (scope "
+"gql:core) in FreePBX."
+msgstr ""
+
+#: src/Labels.php:160
+msgid ""
+"FreePBX sent an unexpected answer. Check that the API module is up to date."
+msgstr ""
+
+#: src/Labels.php:170
+msgid "Registered"
+msgstr ""
+
+#: src/Labels.php:171
+msgid "Absent"
+msgstr ""
+
+#: src/Labels.php:172
+msgid "Unknown"
+msgstr ""
+
+#: src/Menu.php:45
+msgid "Telephony inventory"
+msgstr ""
+
+#: src/MenuPage.php:62
+msgid "Import"
 msgstr ""
