@@ -20,11 +20,14 @@ declare(strict_types=1);
 namespace GlpiPlugin\Telephonyinventory\Tests\Integration;
 
 use Glpi\Application\View\TemplateRenderer;
+use GlpiPlugin\Telephonyinventory\AmiClient;
 use GlpiPlugin\Telephonyinventory\AmiReader;
 use GlpiPlugin\Telephonyinventory\Config;
 use GlpiPlugin\Telephonyinventory\CsvReader;
+use GlpiPlugin\Telephonyinventory\FreePbxClient;
 use GlpiPlugin\Telephonyinventory\FreePbxReader;
 use GlpiPlugin\Telephonyinventory\ImportUpload;
+use GlpiPlugin\Telephonyinventory\Labels;
 use GlpiPlugin\Telephonyinventory\Install\Installer;
 use GlpiPlugin\Telephonyinventory\MenuPage;
 use GlpiPlugin\Telephonyinventory\PhoneImporter;
@@ -70,6 +73,24 @@ final class AsteriskImportTest extends IntegrationTestCase
         $read = AmiReader::read($contacts, self::READ_AT);
 
         return (new PhoneImporter(0))->apply($read['records'], PhoneImporter::SOURCE_ASTERISK, 'Asterisk pbx.example.org');
+    }
+
+    /** Chaque échec d'un IPBX a un message qui dit quoi faire, et chaque refus de lecture un motif. */
+    public function testEveryReasonHasALabel(): void
+    {
+        $errors = Labels::sourceErrors();
+        $reasons = Labels::reasons();
+        foreach ([AmiClient::class, FreePbxClient::class] as $class) {
+            foreach ((new \ReflectionClass($class))->getConstants() as $name => $code) {
+                if (str_starts_with($name, 'ERROR_')) {
+                    $this->assertNotSame('', $errors[$code] ?? '', $class . '::' . $name);
+                }
+            }
+        }
+        foreach ([AmiReader::REJECT_ENDPOINT, FreePbxReader::REJECT_EXTENSION, FreePbxReader::REJECT_NO_DEVICE] as $code) {
+            $this->assertNotSame('', $reasons[$code] ?? '', $code);
+        }
+        $this->assertArrayHasKey('user_agent', Labels::fields());
     }
 
     public function testTheUserAgentColumnIsInstalled(): void
