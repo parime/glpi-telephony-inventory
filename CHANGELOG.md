@@ -7,6 +7,25 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Added
+
+- **Import CSV des téléphones IP, premier lot de l'inventaire téléphonie** (#1). Un export CSV des
+  postes de n'importe quel IPBX (séparateur « ; », « , » ou tabulation, en-têtes usuels en français
+  ou en anglais, fichiers Windows-1252 acceptés) crée ou met à jour les **téléphones natifs de
+  GLPI** : fabricant, modèle, lieu, utilisateur (par adresse e-mail ou identifiant), port réseau avec
+  l'adresse MAC et l'adresse IP, ligne GLPI de l'extension. Rapprochement par l'adresse MAC (déjà
+  importée, puis port réseau d'un téléphone), puis par le numéro de série : un import relancé ne
+  crée aucun doublon. **Aperçu** de ce qui sera créé, modifié, inchangé ou refusé avant toute
+  écriture, ligne par ligne avec le motif ; **journal des imports** (qui, quand, quel fichier,
+  détail des refus). Une valeur inconnue de la source n'efface rien et le nom d'un téléphone
+  existant est gardé ; chaque téléphone trouvé doit être modifiable par l'utilisateur.
+  Emplacement : **Parc > Inventaire téléphonie** (onglets Postes, Import, Journal des imports),
+  seule entrée de menu du plugin. Onglet **IPBX** sur la fiche du téléphone (extension, adresses,
+  firmware, dernier enregistrement SIP, présence). Les postes sans enregistrement SIP depuis
+  N jours (30 par défaut, réglable dans la page du plugin) sont **signalés absents**, jamais
+  supprimés. Fichier d'exemple fictif `docs/examples/postes-exemple.csv`. Clé du plugin
+  `telephonyinventory` à la place de celle du modèle. 67 chaînes traduites dans les 18 langues.
+
 ### Security
 
 - **Appels HTTP sortants soumis à la liste d'adresses autorisées de GLPI 11**

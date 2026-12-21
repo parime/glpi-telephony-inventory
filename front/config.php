@@ -20,7 +20,7 @@ use GlpiPlugin\Telephonyinventory\Config;
 use GlpiPlugin\Telephonyinventory\Menu;
 use GlpiPlugin\Telephonyinventory\PluginVersion;
 
-// Page de configuration du plugin (Configuration > Plugins > Mon plugin) : le seul endroit où le
+// Page de configuration du plugin (Configuration > Plugins > Inventaire téléphonie) : le seul endroit où le
 // plugin se règle (charte section 9). Réservée au droit de configuration de GLPI.
 Session::checkRight('config', UPDATE);
 

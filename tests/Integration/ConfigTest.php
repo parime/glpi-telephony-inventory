@@ -37,22 +37,21 @@ final class ConfigTest extends IntegrationTestCase
     public function testSaveNormalizesTheInput(): void
     {
         Config::save([
-            'example_enabled' => 'on',
-            'example_label'   => '  ' . str_repeat('é', 300) . '  ',
-            'version_check'   => '',
-            'unknown_key'     => 'ignored',
+            'absent_days'   => '9999',
+            'version_check' => '',
+            'unknown_key'   => 'ignored',
         ]);
         $config = Config::load();
 
-        $this->assertSame('1', $config['example_enabled']);
-        $this->assertSame(str_repeat('é', 255), $config['example_label']);
+        $this->assertSame('365', $config['absent_days'], 'Capped at one year');
         $this->assertSame('0', $config['version_check']);
         $this->assertSame(array_keys(Config::DEFAULTS), array_keys($config));
     }
 
     public function testUninstallRemovesTheSavedValues(): void
     {
-        Config::save(['example_enabled' => '1', 'example_label' => 'Label', 'version_check' => '0']);
+        Config::save(['absent_days' => '0', 'version_check' => '0']);
+        $this->assertSame('1', Config::load()['absent_days'], 'At least one day');
         Config::uninstall();
 
         $this->assertSame(Config::DEFAULTS, Config::load());

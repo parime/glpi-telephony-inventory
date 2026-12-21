@@ -6,14 +6,121 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-msgid "My plugin"
-msgstr "Mon plugin"
-
 msgid "Settings saved."
 msgstr "Réglages enregistrés."
 
-msgid "Overview"
-msgstr "Vue d'ensemble"
+msgid "Choose an entity you have access to."
+msgstr "Choisissez une entité à laquelle vous avez accès."
+
+#, php-format
+msgid "Import done: %1$d created, %2$d updated, %3$d unchanged, %4$d refused."
+msgstr ""
+"Import terminé : %1$d créé(s), %2$d mis à jour, %3$d inchangé(s), %4$d "
+"refusé(s)."
+
+msgid "To create"
+msgstr "À créer"
+
+msgid "To update"
+msgstr "À mettre à jour"
+
+msgid "Unchanged"
+msgstr "Inchangé"
+
+msgid "Refused"
+msgstr "Refusé"
+
+msgid "MAC address"
+msgstr "Adresse MAC"
+
+msgid "IP address"
+msgstr "Adresse IP"
+
+msgid "Firmware"
+msgstr "Firmware"
+
+msgid "Extension"
+msgstr "Extension"
+
+msgid "Last SIP registration"
+msgstr "Dernier enregistrement SIP"
+
+msgid "No MAC address nor serial number"
+msgstr "Ni adresse MAC ni numéro de série"
+
+msgid "Invalid MAC address"
+msgstr "Adresse MAC invalide"
+
+msgid "Invalid IP address"
+msgstr "Adresse IP invalide"
+
+msgid "Invalid registration date"
+msgstr "Date d'enregistrement invalide"
+
+msgid "Same phone already on an earlier line"
+msgstr "Même téléphone déjà sur une ligne précédente"
+
+msgid "You cannot update this phone"
+msgstr "Vous ne pouvez pas modifier ce téléphone"
+
+msgid "You cannot create a phone in this entity"
+msgstr "Vous ne pouvez pas créer de téléphone dans cette entité"
+
+msgid "User not found in GLPI: imported without user"
+msgstr "Utilisateur introuvable dans GLPI : importé sans utilisateur"
+
+msgid "No right on lines: extension kept without a line"
+msgstr "Pas de droit sur les lignes : extension gardée sans ligne"
+
+msgid "The file is empty."
+msgstr "Le fichier est vide."
+
+msgid "The file is larger than 2 MB."
+msgstr "Le fichier dépasse 2 Mo."
+
+msgid "The file has more than 5000 phones."
+msgstr "Le fichier compte plus de 5000 postes."
+
+msgid "No \"MAC address\" or \"Serial number\" column was found in the first line."
+msgstr ""
+"Aucune colonne « Adresse MAC » ou « Numéro de série » n'a été trouvée sur la"
+" première ligne."
+
+msgid "The file could not be received. Choose it again."
+msgstr "Le fichier n'a pas pu être reçu. Choisissez-le de nouveau."
+
+msgid "Only CSV files (.csv or .txt, plain text) are accepted."
+msgstr "Seuls les fichiers CSV (.csv ou .txt, texte brut) sont acceptés."
+
+msgid "This preview has expired. Choose the file again."
+msgstr "Cet aperçu a expiré. Choisissez de nouveau le fichier."
+
+msgid "Registered"
+msgstr "Enregistré"
+
+msgid "Absent"
+msgstr "Absent"
+
+msgid "Unknown"
+msgstr "Inconnu"
+
+msgid "Telephony inventory"
+msgstr "Inventaire téléphonie"
+
+msgid "Phones"
+msgstr "Postes"
+
+msgid "Import"
+msgstr "Import"
+
+msgid "Import log"
+msgstr "Journal des imports"
+
+msgid "IPBX"
+msgstr "IPBX"
+
+msgid "Up to date"
+msgstr "À jour"
 
 msgid "What is this page for?"
 msgstr "À quoi sert cette page ?"
@@ -21,62 +128,22 @@ msgstr "À quoi sert cette page ?"
 msgid "What is expected:"
 msgstr "Ce qui est attendu :"
 
-msgid "This page gathers what the plugin follows for you."
-msgstr "Cette page rassemble ce que le plugin suit pour vous."
-
-msgid "Review the items marked in orange or red first."
-msgstr "Commencez par les éléments signalés en orange ou en rouge."
-
-msgid "Up to date"
-msgstr "À jour"
-
-msgid "Nothing to show yet"
-msgstr "Rien à afficher pour l'instant"
-
-msgid "Start by setting up the plugin in Setup > Plugins."
-msgstr "Commencez par régler le plugin dans Configuration > Plugins."
-
-msgid "All the settings of the plugin, and only here."
-msgstr "Tous les réglages du plugin, et seulement ici."
-
-msgid "Fill in each tab, then save."
-msgstr "Renseignez chaque onglet, puis enregistrez."
-
-msgid "General"
-msgstr "Général"
-
-msgid "About"
-msgstr "À propos"
-
-msgid "Enable the example"
-msgstr "Activer l'exemple"
-
-msgid "Example label"
-msgstr "Libellé d'exemple"
-
-msgid "Shown on the overview page."
-msgstr "Affiché sur la page de vue d'ensemble."
-
-msgid "Version"
-msgstr "Version"
-
-msgid "License"
-msgstr "Licence"
-
-msgid "Check for new versions on GitHub"
-msgstr "Vérifier les nouvelles versions sur GitHub"
-
-msgid "Reads the latest release published on GitHub at most every 12 hours, without sending any information about this GLPI. Turn it off on a server without Internet access."
-msgstr "Lit la dernière version publiée sur GitHub au plus toutes les 12 heures, sans envoyer aucune information sur ce GLPI. À désactiver sur un serveur sans accès à Internet."
-
 msgid "the check is turned off in the settings below"
 msgstr "la vérification est désactivée dans les réglages ci-dessous"
 
-msgid "GitHub cannot be reached from the GLPI server (no Internet access, proxy or firewall)"
-msgstr "GitHub est injoignable depuis le serveur GLPI (pas d'accès à Internet, proxy ou pare-feu)"
+msgid ""
+"GitHub cannot be reached from the GLPI server (no Internet access, proxy or "
+"firewall)"
+msgstr ""
+"GitHub est injoignable depuis le serveur GLPI (pas d'accès à Internet, proxy"
+" ou pare-feu)"
 
-msgid "the GitHub request limit is reached, a new attempt will be made within an hour"
-msgstr "la limite de requêtes de GitHub est atteinte, un nouvel essai sera fait d'ici une heure"
+msgid ""
+"the GitHub request limit is reached, a new attempt will be made within an "
+"hour"
+msgstr ""
+"la limite de requêtes de GitHub est atteinte, un nouvel essai sera fait "
+"d'ici une heure"
 
 msgid "GitHub did not answer within 3 seconds"
 msgstr "GitHub n'a pas répondu dans les 3 secondes"
@@ -133,4 +200,189 @@ msgstr "Voir les versions sur GitHub"
 
 #, php-format
 msgid "Last checked: %s (checked again every 12 hours)."
-msgstr "Dernière vérification : %s (nouvelle vérification toutes les 12 heures)."
+msgstr ""
+"Dernière vérification : %s (nouvelle vérification toutes les 12 heures)."
+
+msgid "All the settings of the plugin, and only here."
+msgstr "Tous les réglages du plugin, et seulement ici."
+
+msgid "Fill in each tab, then save."
+msgstr "Renseignez chaque onglet, puis enregistrez."
+
+msgid "General"
+msgstr "Général"
+
+msgid "About"
+msgstr "À propos"
+
+msgid "Absent after (days)"
+msgstr "Absent après (jours)"
+
+msgid ""
+"A phone with no SIP registration for longer than this is shown as absent. "
+"From 1 to 365 days."
+msgstr ""
+"Un poste sans enregistrement SIP depuis plus longtemps est signalé absent. "
+"De 1 à 365 jours."
+
+msgid "Check for new versions on GitHub"
+msgstr "Vérifier les nouvelles versions sur GitHub"
+
+msgid ""
+"Reads the latest release published on GitHub at most every 12 hours, without"
+" sending any information about this GLPI. Turn it off on a server without "
+"Internet access."
+msgstr ""
+"Lit la dernière version publiée sur GitHub au plus toutes les 12 heures, "
+"sans envoyer aucune information sur ce GLPI. À désactiver sur un serveur "
+"sans accès à Internet."
+
+msgid "Version"
+msgstr "Version"
+
+msgid "License"
+msgstr "Licence"
+
+msgid ""
+"Creates or updates the phones of GLPI from the list of phones exported from "
+"your IPBX (CSV file). Phones are matched by MAC address, then by serial "
+"number: importing the same file again creates no duplicate."
+msgstr ""
+"Crée ou met à jour les téléphones de GLPI à partir de la liste des postes "
+"exportée de votre IPBX (fichier CSV). Les postes sont rapprochés par "
+"l'adresse MAC, puis par le numéro de série : importer de nouveau le même "
+"fichier ne crée aucun doublon."
+
+msgid ""
+"Choose the entity and the file, check the preview, then confirm. Nothing is "
+"written before the confirmation."
+msgstr ""
+"Choisissez l'entité et le fichier, vérifiez l'aperçu, puis confirmez. Rien "
+"n'est écrit avant la confirmation."
+
+msgid ""
+"Keeps the result of each import: who imported which file, when, and what was"
+" created, updated or refused."
+msgstr ""
+"Garde le résultat de chaque import : qui a importé quel fichier, quand, et "
+"ce qui a été créé, mis à jour ou refusé."
+
+msgid ""
+"Read the refused lines and fix them in the IPBX export before the next "
+"import."
+msgstr ""
+"Lisez les lignes refusées et corrigez-les dans l'export de l'IPBX avant le "
+"prochain import."
+
+msgid ""
+"Lists the phones known from your IPBX, with their extension and their last "
+"SIP registration. Phones that have not registered for a while come first."
+msgstr ""
+"Liste les postes connus de votre IPBX, avec leur extension et leur dernier "
+"enregistrement SIP. Les postes qui ne se sont pas enregistrés depuis un "
+"moment viennent en premier."
+
+msgid ""
+"Check the absent phones (in orange): unplugged, broken or to be removed from"
+" the inventory."
+msgstr ""
+"Vérifiez les postes absents (en orange) : débranchés, en panne ou à retirer "
+"de l'inventaire."
+
+#, php-format
+msgid "Absent: no SIP registration for more than %d days."
+msgstr "Absent : aucun enregistrement SIP depuis plus de %d jours."
+
+msgid "No phone imported yet"
+msgstr "Aucun poste importé pour l'instant"
+
+msgid ""
+"Export the list of phones from your IPBX as a CSV file, then import it."
+msgstr ""
+"Exportez la liste des postes de votre IPBX en fichier CSV, puis importez-la."
+
+msgid "Import phones"
+msgstr "Importer des postes"
+
+msgid "No import yet"
+msgstr "Aucun import pour l'instant"
+
+#, php-format
+msgid "%d created"
+msgstr "%d créé(s)"
+
+#, php-format
+msgid "%d updated"
+msgstr "%d mis à jour"
+
+#, php-format
+msgid "%d unchanged"
+msgstr "%d inchangé(s)"
+
+#, php-format
+msgid "%d refused"
+msgstr "%d refusé(s)"
+
+#, php-format
+msgid "Line %d:"
+msgstr "Ligne %d :"
+
+msgid "Preview"
+msgstr "Aperçu"
+
+msgid "Line"
+msgstr "Ligne"
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Changes"
+msgstr "Modifications"
+
+msgid "Confirm the import"
+msgstr "Confirmer l'import"
+
+msgid "Import a CSV file"
+msgstr "Importer un fichier CSV"
+
+msgid "New phones and lines are created in this entity."
+msgstr "Les nouveaux téléphones et lignes sont créés dans cette entité."
+
+msgid "CSV file"
+msgstr "Fichier CSV"
+
+msgid ""
+"First line: column names. Separator: semicolon, comma or tab. 2 MB and 5000 "
+"phones at most."
+msgstr ""
+"Première ligne : noms des colonnes. Séparateur : point-virgule, virgule ou "
+"tabulation. 2 Mo et 5000 postes au plus."
+
+msgid "Recognised columns"
+msgstr "Colonnes reconnues"
+
+msgid "(a MAC address or a serial number is required on each line)"
+msgstr ""
+"(une adresse MAC ou un numéro de série est obligatoire sur chaque ligne)"
+
+msgid ""
+"Usual names in English or French are also recognised, such as \"MAC "
+"Address\", \"Directory Number\" or \"Adresse IP\"."
+msgstr ""
+"Les noms usuels en anglais ou en français sont aussi reconnus, comme « MAC "
+"Address », « Directory Number » ou « Adresse IP »."
+
+msgid "No IPBX information for this phone yet"
+msgstr "Aucune information de l'IPBX pour ce téléphone pour l'instant"
+
+msgid "Import the list of phones exported from your IPBX to fill in this tab."
+msgstr ""
+"Importez la liste des postes exportée de votre IPBX pour remplir cet onglet."
+
+#, php-format
+msgid ""
+"A phone with no SIP registration for more than %d days is shown as absent "
+"(setting of the plugin)."
+msgstr ""
+"Un poste sans enregistrement SIP depuis plus de %d jours est signalé absent "
+"(réglage du plugin)."

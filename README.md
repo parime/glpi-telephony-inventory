@@ -1,64 +1,69 @@
-# glpi-plugin-template
+# Inventaire téléphonie pour GLPI
 
 [![Licence: GPLv3](https://img.shields.io/badge/licence-GPLv3-blue)](LICENSE) [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777bb4)](setup.php) [![GLPI 11 | 12](https://img.shields.io/badge/GLPI-11%20%7C%2012-green)](setup.php) [![CI](https://img.shields.io/github/actions/workflow/status/parime/glpi-telephony-inventory/ci.yml?branch=main&label=CI)](https://github.com/parime/glpi-telephony-inventory/actions/workflows/ci.yml) [![Barrière qualité](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Couverture](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=coverage)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Sécurité](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Fiabilité](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Maintenabilité](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory)
 
-Modèle de plugin GLPI (11 et 12) de parime, conforme dès le départ à la
-**[charte commune des plugins](CHARTE.md)** (licence, traductions, sécurité, structure, logique,
-visuel, menus, documentation, publication) et avec les contrôles de sécurité communs déjà branchés
-([parime/glpi-plugin-security](https://github.com/parime/glpi-plugin-security)).
+Plugin GLPI (11 et 12) qui tient à jour les **téléphones IP** du parc depuis les IPBX : les postes
+(modèle, adresse MAC, adresse IP, firmware, extension, utilisateur, dernier enregistrement SIP)
+deviennent des objets **Téléphone** natifs de GLPI, sans saisie à la main.
 
-> **CHARTE.md est la référence unique de tous les plugins.** Contributeurs et assistants de code la
-> lisent avant toute modification d'un plugin.
+> English version: [README.en.md](README.en.md). Charte commune des plugins :
+> [CHARTE.md du modèle](https://github.com/parime/glpi-plugin-template/blob/main/CHARTE.md).
 
-## Ce que contient le modèle
+## Principes
 
-| Élément | Fichiers |
-|---|---|
-| Déclaration, une seule entrée de menu d'usage (Outils), page de configuration | `setup.php`, `src/Menu.php`, `front/menu.php`, `front/config.php`, `src/Config.php` |
-| Droits attribuables depuis les profils | `src/Profile.php`, `templates/profile_rights.html.twig` |
-| Installation, désinstallation sans reste | `hook.php` |
-| Visuel commun : encadré d'aide, badges, onglets de rubrique, configuration en onglets | `templates/_page_help.html.twig`, `_badge.html.twig`, `_section_nav.html.twig`, `menu.html.twig`, `config.html.twig` |
-| Classes `bg-X-subtle` / `text-X-emphasis` des couleurs nommées de Tabler (badges, clair et sombre) | `public/css/telephonyinventory.css` (hook `ADD_CSS`), `tests/Unit/SubtleColorClassesTest.php` |
-| 18 langues, msgid en anglais, `.pot`, variantes régionales | `locales/`, `.github/scripts/sync-locale-variants.sh` |
-| Licence et attribution | `LICENSE`, `NOTICE`, `CITATION.cff`, `AGENTS.md`, `tools/HEADER` |
-| Documentation | `README.md`, `README.en.md`, `CHANGELOG.md`, `SECURITY.md` |
-| CI | `.github/workflows/ci.yml` (syntaxe PHP 8.2 à 8.5, PHPUnit unitaires et intégration dans GLPI 11 avec couverture, traductions, analyse SonarQube Cloud), `security.yml` (contrôles communs) |
+- **Lecture seule vers les IPBX** : le plugin lit les postes, il ne modifie rien sur l'IPBX.
+- **Objets natifs de GLPI** : téléphones (`Phone`), ports réseau avec l'adresse MAC et l'adresse IP,
+  lignes (`Line`) des extensions, fabricants, modèles et lieux. Ce que GLPI n'a pas de champ pour
+  (firmware, dernier enregistrement SIP) est dans l'onglet **IPBX** de la fiche du téléphone.
+- **Imports idempotents avec aperçu** : un poste est rapproché par son adresse MAC, puis par son
+  numéro de série ; relancer le même import ne crée aucun doublon. Un aperçu montre ce qui sera créé
+  ou modifié avant toute écriture, et un journal garde le résultat de chaque import.
+- **Rien n'est effacé** : une valeur inconnue de la source ne remplace pas celle de GLPI, et le nom
+  d'un téléphone existant n'est pas modifié. Un poste qui ne s'enregistre plus est **signalé absent**,
+  jamais supprimé.
+- **Entités et droits respectés** : chaque téléphone trouvé doit être modifiable par l'utilisateur ;
+  les nouveaux sont créés dans l'entité choisie.
 
-## Démarrer un plugin
+## Compatibilité
 
-1. **Use this template** sur GitHub, puis cloner le nouveau dépôt.
-2. Remplacer `telephonyinventory` / `Telephonyinventory` / `TELEPHONYINVENTORY` / « Mon plugin » / « My plugin » par la clé et
-   le nom du plugin, dans les noms de fichiers comme dans le code, les Twig, les `.po` et
-   `.github/workflows/security.yml`. Adapter `NOTICE`, `CITATION.cff`, `tools/HEADER` (et l'en-tête
-   des fichiers), `AGENTS.md` et les README.
-3. **Supprimer `CHARTE.md`** du nouveau dépôt : la seule référence est celle de ce modèle, vers
-   laquelle pointent déjà `AGENTS.md` et les README.
-4. Dans **Settings > Branches**, protéger la branche principale et rendre obligatoires les jobs
-   « security / ... » et « CI ».
-5. Ajouter les workflows de publication (`auto-tag.yml`, `release.yml`) et le catalogue `<clé>.xml`
-   en les copiant depuis le plugin le plus récent (charte section 11), ainsi que les jobs de CI
-   complets (charte section 7).
+GLPI 11.0 à 12.x ; PHP 8.2 à 8.5 (GLPI 12 : 8.3 à 8.5).
 
-## Règles de sécurité à garder en tête
+## Installation
 
-Elles sont vérifiées à chaque push par le contrôle commun (détail dans son README) :
+Copier le dossier dans `plugins/telephonyinventory` (ou passer par la marketplace), puis
+**Configuration > Plugins** : installer et activer. Donner le droit **Inventaire téléphonie** aux
+profils concernés (onglet du plugin dans **Administration > Profils**) : lecture pour consulter,
+modification pour importer.
 
-- un droit global (`Session::haveRight`) ne dit rien de l'entité d'un enregistrement : utiliser
-  `$item->can($id, READ|UPDATE)` ;
-- le contenu d'un onglet (`displayTabContentForItem()`) contrôle lui-même le droit :
-  `ajax/common.tabs.php` ne consulte pas `getTabNameForItem()` ;
-- un document généré (rapport PDF) est créé non récursif, dans l'entité de son objet source, et
-  n'est lié qu'à lui ;
-- une cible de notification propre au plugin a un identifiant ≥ 1000 ;
-- la désinstallation retire tout ce que le plugin a écrit dans les tables du cœur ;
-- toute saisie affichée est échappée (`htmlescape()`, Twig sans `|raw`).
+## Utilisation
 
-Un faux positif se déclare dans `.glpi-security-exceptions`, avec sa justification.
+- **Parc > Inventaire téléphonie**, onglet **Postes** : les postes connus, les absents en premier
+  (badge orange), avec leur extension, leur utilisateur et leur dernier enregistrement SIP.
+- Onglet **Import** : choisir l'entité et le fichier CSV exporté de l'IPBX, vérifier l'aperçu, puis
+  confirmer. Première ligne : noms des colonnes ; séparateur point-virgule, virgule ou tabulation ;
+  2 Mo et 5000 postes au plus. Colonnes reconnues (en français ou en anglais, sans tenir compte de la
+  casse ni des accents) : adresse MAC, numéro de série, nom, fabricant, modèle, firmware, adresse IP,
+  extension (« Directory Number », « Poste »), utilisateur (adresse e-mail ou identifiant GLPI), lieu,
+  dernier enregistrement. Une adresse MAC ou un numéro de série est obligatoire sur chaque ligne.
+  Exemple fictif : [docs/examples/postes-exemple.csv](docs/examples/postes-exemple.csv).
+- Onglet **Journal des imports** : qui a importé quel fichier, quand, et le détail des lignes
+  refusées.
+- Fiche d'un téléphone, onglet **IPBX** : extension, adresses, firmware, dernier enregistrement SIP
+  et présence du poste.
+- **Configuration > Plugins > Inventaire téléphonie** : délai au-delà duquel un poste est absent
+  (30 jours par défaut), vérification des nouvelles versions.
+
+La lecture directe des IPBX (Mitel, FreePBX, Asterisk, Wazo) arrive par lots, voir l'issue #1.
+
+## Documentation
+
+- [CHANGELOG.md](CHANGELOG.md)
+- [SECURITY.md](SECURITY.md) : signalement d'une vulnérabilité.
 
 ## Réutilisation et citation
 
-Ce modèle et le code qu'il produit sont sous GPL-3.0-or-later : conserver l'en-tête de chaque
-fichier et `NOTICE`, et citer le projet d'origine (voir `CITATION.cff`).
+Ce plugin est sous GPL-3.0-or-later : conserver l'en-tête de chaque fichier et `NOTICE`, et citer
+le projet d'origine (voir `CITATION.cff`).
 
 ## Licence
 

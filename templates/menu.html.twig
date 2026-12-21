@@ -139,6 +139,9 @@
       </div>
 
    {% else %}
+      {% if expired %}
+         <div class="alert alert-warning" style="max-width: 1100px;"><i class="ti ti-alert-triangle me-1"></i>{{ __('This preview has expired. Choose the file again.', 'telephonyinventory') }}</div>
+      {% endif %}
       {% if preview is defined %}
          <div class="card mb-3">
             <div class="card-header">

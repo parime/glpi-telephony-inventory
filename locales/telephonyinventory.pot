@@ -5,13 +5,116 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-msgid "My plugin"
-msgstr ""
-
 msgid "Settings saved."
 msgstr ""
 
-msgid "Overview"
+msgid "Choose an entity you have access to."
+msgstr ""
+
+#, php-format
+msgid "Import done: %1$d created, %2$d updated, %3$d unchanged, %4$d refused."
+msgstr ""
+
+msgid "To create"
+msgstr ""
+
+msgid "To update"
+msgstr ""
+
+msgid "Unchanged"
+msgstr ""
+
+msgid "Refused"
+msgstr ""
+
+msgid "MAC address"
+msgstr ""
+
+msgid "IP address"
+msgstr ""
+
+msgid "Firmware"
+msgstr ""
+
+msgid "Extension"
+msgstr ""
+
+msgid "Last SIP registration"
+msgstr ""
+
+msgid "No MAC address nor serial number"
+msgstr ""
+
+msgid "Invalid MAC address"
+msgstr ""
+
+msgid "Invalid IP address"
+msgstr ""
+
+msgid "Invalid registration date"
+msgstr ""
+
+msgid "Same phone already on an earlier line"
+msgstr ""
+
+msgid "You cannot update this phone"
+msgstr ""
+
+msgid "You cannot create a phone in this entity"
+msgstr ""
+
+msgid "User not found in GLPI: imported without user"
+msgstr ""
+
+msgid "No right on lines: extension kept without a line"
+msgstr ""
+
+msgid "The file is empty."
+msgstr ""
+
+msgid "The file is larger than 2 MB."
+msgstr ""
+
+msgid "The file has more than 5000 phones."
+msgstr ""
+
+msgid "No \"MAC address\" or \"Serial number\" column was found in the first line."
+msgstr ""
+
+msgid "The file could not be received. Choose it again."
+msgstr ""
+
+msgid "Only CSV files (.csv or .txt, plain text) are accepted."
+msgstr ""
+
+msgid "This preview has expired. Choose the file again."
+msgstr ""
+
+msgid "Registered"
+msgstr ""
+
+msgid "Absent"
+msgstr ""
+
+msgid "Unknown"
+msgstr ""
+
+msgid "Telephony inventory"
+msgstr ""
+
+msgid "Phones"
+msgstr ""
+
+msgid "Import"
+msgstr ""
+
+msgid "Import log"
+msgstr ""
+
+msgid "IPBX"
+msgstr ""
+
+msgid "Up to date"
 msgstr ""
 
 msgid "What is this page for?"
@@ -20,61 +123,17 @@ msgstr ""
 msgid "What is expected:"
 msgstr ""
 
-msgid "This page gathers what the plugin follows for you."
-msgstr ""
-
-msgid "Review the items marked in orange or red first."
-msgstr ""
-
-msgid "Up to date"
-msgstr ""
-
-msgid "Nothing to show yet"
-msgstr ""
-
-msgid "Start by setting up the plugin in Setup > Plugins."
-msgstr ""
-
-msgid "All the settings of the plugin, and only here."
-msgstr ""
-
-msgid "Fill in each tab, then save."
-msgstr ""
-
-msgid "General"
-msgstr ""
-
-msgid "About"
-msgstr ""
-
-msgid "Enable the example"
-msgstr ""
-
-msgid "Example label"
-msgstr ""
-
-msgid "Shown on the overview page."
-msgstr ""
-
-msgid "Version"
-msgstr ""
-
-msgid "License"
-msgstr ""
-
-msgid "Check for new versions on GitHub"
-msgstr ""
-
-msgid "Reads the latest release published on GitHub at most every 12 hours, without sending any information about this GLPI. Turn it off on a server without Internet access."
-msgstr ""
-
 msgid "the check is turned off in the settings below"
 msgstr ""
 
-msgid "GitHub cannot be reached from the GLPI server (no Internet access, proxy or firewall)"
+msgid ""
+"GitHub cannot be reached from the GLPI server (no Internet access, proxy or "
+"firewall)"
 msgstr ""
 
-msgid "the GitHub request limit is reached, a new attempt will be made within an hour"
+msgid ""
+"the GitHub request limit is reached, a new attempt will be made within an "
+"hour"
 msgstr ""
 
 msgid "GitHub did not answer within 3 seconds"
@@ -132,4 +191,159 @@ msgstr ""
 
 #, php-format
 msgid "Last checked: %s (checked again every 12 hours)."
+msgstr ""
+
+msgid "All the settings of the plugin, and only here."
+msgstr ""
+
+msgid "Fill in each tab, then save."
+msgstr ""
+
+msgid "General"
+msgstr ""
+
+msgid "About"
+msgstr ""
+
+msgid "Absent after (days)"
+msgstr ""
+
+msgid ""
+"A phone with no SIP registration for longer than this is shown as absent. "
+"From 1 to 365 days."
+msgstr ""
+
+msgid "Check for new versions on GitHub"
+msgstr ""
+
+msgid ""
+"Reads the latest release published on GitHub at most every 12 hours, without"
+" sending any information about this GLPI. Turn it off on a server without "
+"Internet access."
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "License"
+msgstr ""
+
+msgid ""
+"Creates or updates the phones of GLPI from the list of phones exported from "
+"your IPBX (CSV file). Phones are matched by MAC address, then by serial "
+"number: importing the same file again creates no duplicate."
+msgstr ""
+
+msgid ""
+"Choose the entity and the file, check the preview, then confirm. Nothing is "
+"written before the confirmation."
+msgstr ""
+
+msgid ""
+"Keeps the result of each import: who imported which file, when, and what was"
+" created, updated or refused."
+msgstr ""
+
+msgid ""
+"Read the refused lines and fix them in the IPBX export before the next "
+"import."
+msgstr ""
+
+msgid ""
+"Lists the phones known from your IPBX, with their extension and their last "
+"SIP registration. Phones that have not registered for a while come first."
+msgstr ""
+
+msgid ""
+"Check the absent phones (in orange): unplugged, broken or to be removed from"
+" the inventory."
+msgstr ""
+
+#, php-format
+msgid "Absent: no SIP registration for more than %d days."
+msgstr ""
+
+msgid "No phone imported yet"
+msgstr ""
+
+msgid ""
+"Export the list of phones from your IPBX as a CSV file, then import it."
+msgstr ""
+
+msgid "Import phones"
+msgstr ""
+
+msgid "No import yet"
+msgstr ""
+
+#, php-format
+msgid "%d created"
+msgstr ""
+
+#, php-format
+msgid "%d updated"
+msgstr ""
+
+#, php-format
+msgid "%d unchanged"
+msgstr ""
+
+#, php-format
+msgid "%d refused"
+msgstr ""
+
+#, php-format
+msgid "Line %d:"
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Line"
+msgstr ""
+
+msgid "Action"
+msgstr ""
+
+msgid "Changes"
+msgstr ""
+
+msgid "Confirm the import"
+msgstr ""
+
+msgid "Import a CSV file"
+msgstr ""
+
+msgid "New phones and lines are created in this entity."
+msgstr ""
+
+msgid "CSV file"
+msgstr ""
+
+msgid ""
+"First line: column names. Separator: semicolon, comma or tab. 2 MB and 5000 "
+"phones at most."
+msgstr ""
+
+msgid "Recognised columns"
+msgstr ""
+
+msgid "(a MAC address or a serial number is required on each line)"
+msgstr ""
+
+msgid ""
+"Usual names in English or French are also recognised, such as \"MAC "
+"Address\", \"Directory Number\" or \"Adresse IP\"."
+msgstr ""
+
+msgid "No IPBX information for this phone yet"
+msgstr ""
+
+msgid "Import the list of phones exported from your IPBX to fill in this tab."
+msgstr ""
+
+#, php-format
+msgid ""
+"A phone with no SIP registration for more than %d days is shown as absent "
+"(setting of the plugin)."
 msgstr ""
