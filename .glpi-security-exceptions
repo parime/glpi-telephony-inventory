@@ -1,3 +1,4 @@
 # Exceptions justifiées aux contrôles de sécurité communs (voir parime/glpi-plugin-security).
 # Une ligne par exception : « <contrôle> <identifiant> : <raison> ». Exemple :
 # tab-content Computer/PluginTelephonyinventoryPassport$1 : contenu public par conception (droits du cœur)
+gitleaks dd6f347f74c0495555df51651bfdca9275c7cdc7:tests/Unit/WazoTest.php:generic-api-key:77 : jeton fictif d'un test unitaire (« 5c1f0e8a-jeton-fictif »), remplacé dans le commit suivant ; aucun secret réel

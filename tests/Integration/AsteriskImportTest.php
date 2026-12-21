@@ -33,6 +33,8 @@ use GlpiPlugin\Telephonyinventory\MenuPage;
 use GlpiPlugin\Telephonyinventory\PhoneImporter;
 use GlpiPlugin\Telephonyinventory\PhoneInventory;
 use GlpiPlugin\Telephonyinventory\PluginVersion;
+use GlpiPlugin\Telephonyinventory\WazoClient;
+use GlpiPlugin\Telephonyinventory\WazoReader;
 
 /**
  * Issue #24 : import des contacts PJSIP lus par l'AMI d'Asterisk. Création avec fabricant, modèle,
@@ -80,14 +82,14 @@ final class AsteriskImportTest extends IntegrationTestCase
     {
         $errors = Labels::sourceErrors();
         $reasons = Labels::reasons();
-        foreach ([AmiClient::class, FreePbxClient::class] as $class) {
+        foreach ([AmiClient::class, FreePbxClient::class, WazoClient::class] as $class) {
             foreach ((new \ReflectionClass($class))->getConstants() as $name => $code) {
                 if (str_starts_with($name, 'ERROR_')) {
                     $this->assertNotSame('', $errors[$code] ?? '', $class . '::' . $name);
                 }
             }
         }
-        foreach ([AmiReader::REJECT_ENDPOINT, FreePbxReader::REJECT_EXTENSION, FreePbxReader::REJECT_NO_DEVICE] as $code) {
+        foreach ([AmiReader::REJECT_ENDPOINT, FreePbxReader::REJECT_EXTENSION, FreePbxReader::REJECT_NO_DEVICE, WazoReader::REJECT_DEVICE] as $code) {
             $this->assertNotSame('', $reasons[$code] ?? '', $code);
         }
         $this->assertArrayHasKey('user_agent', Labels::fields());

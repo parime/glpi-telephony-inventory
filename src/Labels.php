@@ -93,6 +93,7 @@ final class Labels
             FreePbxReader::REJECT_EXTENSION       => __('Missing or invalid extension number', 'telephonyinventory'),
             FreePbxReader::REJECT_NO_DEVICE       => __('Extension without a device (no phone)', 'telephonyinventory'),
             AmiReader::REJECT_ENDPOINT            => __('Contact without a valid endpoint name', 'telephonyinventory'),
+            WazoReader::REJECT_DEVICE             => __('Device without a valid identifier', 'telephonyinventory'),
         ];
     }
 
@@ -196,6 +197,42 @@ final class Labels
             ),
             AmiClient::ERROR_RESPONSE            => __(
                 'Asterisk sent an unexpected answer.',
+                'telephonyinventory'
+            ),
+            WazoClient::ERROR_NOT_CONFIGURED     => __(
+                'Wazo is not set up: fill in its address, user and password in the plugin settings.',
+                'telephonyinventory'
+            ),
+            WazoClient::ERROR_HTTP_REFUSED       => __(
+                'Wazo uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin settings.',
+                'telephonyinventory'
+            ),
+            WazoClient::ERROR_URL_NOT_ALLOWED    => __(
+                'GLPI does not allow requests to this Wazo address (server-side URL allowlist of GLPI).',
+                'telephonyinventory'
+            ),
+            WazoClient::ERROR_PRIVATE_NETWORK    => sprintf(
+                __(
+                    'GLPI refuses private network addresses: add %1$s to %2$s in config/local_define.php.',
+                    'telephonyinventory'
+                ),
+                Http::CONTEXT,
+                'GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS'
+            ),
+            WazoClient::ERROR_UNREACHABLE        => __(
+                'Wazo could not be reached. Check its address and that GLPI can reach it.',
+                'telephonyinventory'
+            ),
+            WazoClient::ERROR_AUTH               => __(
+                'Wazo refused the user or password (wazo-auth).',
+                'telephonyinventory'
+            ),
+            WazoClient::ERROR_PERMISSION         => __(
+                'The Wazo user may not read the devices, lines or users: its policy needs confd.devices.read, confd.lines.read and confd.users.read, and the tenant must be its own or a sub-tenant.',
+                'telephonyinventory'
+            ),
+            WazoClient::ERROR_RESPONSE           => __(
+                'Wazo sent an unexpected answer. Check that the address is the one of the Wazo server, without /api.',
                 'telephonyinventory'
             ),
         ];

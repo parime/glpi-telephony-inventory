@@ -110,6 +110,14 @@ final class MenuPage
             && $values['asterisk_secret'] !== '';
     }
 
+    /** Wazo réglé (adresse, utilisateur et mot de passe) : le bouton de lecture est proposé. */
+    private static function wazoReady(): bool
+    {
+        $values = Config::load();
+
+        return $values['wazo_url'] !== '' && $values['wazo_username'] !== '' && $values['wazo_password'] !== '';
+    }
+
     /** @return array<string, mixed> */
     private static function importData(string $token): array
     {
@@ -121,6 +129,7 @@ final class MenuPage
             'expired'       => false,
             'freepbx_ready' => self::freepbxReady(),
             'asterisk_ready' => self::asteriskReady(),
+            'wazo_ready'    => self::wazoReady(),
             'can_configure' => (bool) Session::haveRight('config', UPDATE),
         ];
         if ($token === '') {
