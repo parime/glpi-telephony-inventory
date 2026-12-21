@@ -39,12 +39,21 @@ final class PhoneRecord
         public readonly string $user,
         public readonly string $location,
         public readonly ?string $lastRegistration,
+        public readonly string $sourceKey = '',
     ) {
     }
 
-    /** Clé de rapprochement stable : l'adresse MAC, sinon le numéro de série. */
+    /**
+     * Clé de rapprochement stable : celle de la source (par exemple « freepbx:1001 » pour un poste
+     * lu dans un IPBX qui ne donne ni adresse MAC ni numéro de série), sinon l'adresse MAC, sinon
+     * le numéro de série.
+     */
     public function key(): string
     {
+        if ($this->sourceKey !== '') {
+            return $this->sourceKey;
+        }
+
         return $this->mac !== null ? 'mac:' . $this->mac : 'serial:' . mb_strtolower($this->serial);
     }
 

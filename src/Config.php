@@ -131,7 +131,11 @@ final class Config
     {
         $key = new \GLPIKey();
 
-        return $key->isConfigSecured(self::CONTEXT, 'freepbx_client_secret') ? $secret : (string) $key->encrypt($secret);
+        if ($key->isConfigSecured(self::CONTEXT, 'freepbx_client_secret')) {
+            return $secret;
+        }
+
+        return (string) $key->encrypt($secret);
     }
 
     /** Délai d'absence borné entre 1 et 365 jours ; 30 par défaut. */

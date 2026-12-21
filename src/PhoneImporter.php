@@ -29,9 +29,11 @@ use User;
 
 /**
  * Rapproche des postes lus dans une source des objets Téléphone de GLPI, puis les crée ou les met à
- * jour. Rapprochement : adresse MAC déjà connue du plugin, puis adresse MAC d'un port réseau de
- * téléphone, puis numéro de série. plan() ne modifie rien (aperçu) ; apply() refait le plan et
- * l'écrit, si bien qu'un import relancé ne crée aucun doublon.
+ * jour. Rapprochement : clé de la source déjà connue du plugin (« freepbx:1001 »), adresse MAC déjà
+ * connue du plugin, adresse MAC d'un port réseau de téléphone, numéro de série, puis, pour un poste
+ * sans adresse MAC ni numéro de série, la seule extension connue du plugin. plan() ne modifie
+ * rien (aperçu) ; apply() refait le plan et l'écrit, si bien qu'un import relancé ne crée aucun
+ * doublon.
  *
  * Une valeur inconnue de la source n'efface jamais celle de GLPI. Le nom d'un téléphone existant
  * n'est pas modifié (il a pu être renommé dans GLPI).
@@ -39,6 +41,7 @@ use User;
 final class PhoneImporter
 {
     public const SOURCE_CSV = 'csv';
+    public const SOURCE_FREEPBX = 'freepbx';
 
     public const ACTION_CREATE = 'create';
     public const ACTION_UPDATE = 'update';
@@ -167,11 +170,17 @@ final class PhoneImporter
         ] + $plan;
     }
 
-    /** Téléphone correspondant au poste (MAC connue, MAC d'un port, numéro de série), 0 sinon. */
+    /** Téléphone correspondant au poste (clé de source, MAC, numéro de série, extension), 0 sinon. */
     private function findPhone(PhoneRecord $record): int
     {
         global $DB;
 
+        if ($record->sourceKey !== '') {
+            $known = PhoneInventory::phoneForSourceKey($record->sourceKey);
+            if ($known > 0 && (new Phone())->getFromDB($known)) {
+                return $known;
+            }
+        }
         if ($record->mac !== null) {
             $known = PhoneInventory::phoneForMac($record->mac);
             if ($known > 0 && (new Phone())->getFromDB($known)) {
@@ -197,6 +206,12 @@ final class PhoneImporter
             ]);
             foreach ($phones as $row) {
                 return (int) $row['id'];
+            }
+        }
+        if ($record->mac === null && $record->serial === '' && $record->extension !== '') {
+            $known = PhoneInventory::phoneForExtension($record->extension);
+            if ($known > 0 && (new Phone())->getFromDB($known)) {
+                return $known;
             }
         }
 
