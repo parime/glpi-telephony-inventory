@@ -106,6 +106,16 @@ final class ImportUpload
      */
     public static function records(array $stored): array
     {
+        if ($stored['source'] === PhoneImporter::SOURCE_ASTERISK) {
+            // Contacts lus et date de la lecture (dernier enregistrement des postes joignables).
+            $read = json_decode($stored['content'], true);
+            $read = is_array($read) ? $read : [];
+
+            return AmiReader::read(
+                is_array($read['contacts'] ?? null) ? $read['contacts'] : [],
+                is_string($read['read_at'] ?? null) ? $read['read_at'] : (string) \Session::getCurrentTime()
+            );
+        }
         if ($stored['source'] === PhoneImporter::SOURCE_FREEPBX) {
             $extensions = json_decode($stored['content'], true);
 

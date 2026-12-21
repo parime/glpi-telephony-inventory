@@ -42,6 +42,7 @@ final class PhoneImporter
 {
     public const SOURCE_CSV = 'csv';
     public const SOURCE_FREEPBX = 'freepbx';
+    public const SOURCE_ASTERISK = 'asterisk';
 
     public const ACTION_CREATE = 'create';
     public const ACTION_UPDATE = 'update';
@@ -254,6 +255,11 @@ final class PhoneImporter
         ];
         foreach ($dropdowns as $field => [$table, $key, $wanted]) {
             $current = self::dropdownNames($table, (int) ($phone[$key] ?? 0));
+            // Un IPBX (clé de source) déduit fabricant et modèle du User-Agent : il complète une fiche
+            // vide sans jamais contredire ce qu'un inventaire ou un fichier y a déjà mis.
+            if ($record->sourceKey !== '' && $current !== []) {
+                continue;
+            }
             if ($wanted !== '' && !in_array(mb_strtolower($wanted), array_map('mb_strtolower', $current), true)) {
                 $changes[$field] = [$current[0] ?? '', $wanted];
             }
@@ -266,6 +272,7 @@ final class PhoneImporter
             'mac'               => (string) $record->mac,
             'ip'                => (string) $record->ip,
             'firmware'          => $record->firmware,
+            'user_agent'        => $record->userAgent,
             'extension'         => $record->extension,
             'last_registration' => (string) $record->lastRegistration,
         ];

@@ -50,6 +50,7 @@ final class Installer
                 `source_key` varchar(255) NOT NULL DEFAULT '',
                 `mac` varchar(17) NOT NULL DEFAULT '',
                 `firmware` varchar(255) NOT NULL DEFAULT '',
+                `user_agent` varchar(255) NOT NULL DEFAULT '',
                 `ip` varchar(64) NOT NULL DEFAULT '',
                 `extension` varchar(64) NOT NULL DEFAULT '',
                 `last_registration` timestamp NULL DEFAULT NULL,
@@ -80,6 +81,8 @@ final class Installer
                 KEY `date_creation` (`date_creation`)
             ) ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation} ROW_FORMAT=DYNAMIC");
         }
+        // Lot Asterisk (#24) : User-Agent SIP du poste, pour une table créée par une version antérieure.
+        $migration->addField(self::PHONES, 'user_agent', "varchar(255) NOT NULL DEFAULT ''", ['after' => 'firmware']);
         $migration->executeMigration();
     }
 

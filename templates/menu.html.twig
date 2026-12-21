@@ -268,5 +268,37 @@
             {% endif %}
          </div>
       </form>
+
+      <form method="post" action="{{ import_url }}" class="mt-3">
+         <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
+         <div class="card" style="max-width: 1100px;">
+            <div class="card-header">
+               <h3 class="card-title"><i class="ti ti-network me-2"></i>{{ __('Read the registered phones from Asterisk', 'telephonyinventory') }}</h3>
+            </div>
+            <div class="card-body">
+               <p class="text-muted">{{ __('Reads the phones registered on Asterisk through the AMI (read only): IP address, SIP User-Agent (manufacturer, model and firmware of the usual brands) and registration. Phones are matched by endpoint, then by extension: a phone already imported from FreePBX or from a CSV file is completed, not duplicated.', 'telephonyinventory') }}</p>
+               {% if asterisk_ready %}
+                  {{ fields_macros.dropdownField('Entity', 'entities_id', entity, __('Entity'), {
+                     'rand': 'asterisk',
+                     'add_field_html': '<div class="form-hint">' ~ __('New phones and lines are created in this entity.', 'telephonyinventory')|e ~ '</div>',
+                  }) }}
+               {% else %}
+                  <div class="alert alert-info mb-0">
+                     <i class="ti ti-info-circle me-1"></i>{{ __('Asterisk is not set up yet: its host, AMI user and secret are entered in the Asterisk tab of the plugin settings.', 'telephonyinventory') }}
+                     {% if can_configure %}
+                        <a href="{{ config_url }}" class="ms-1">{{ __('Open the plugin settings', 'telephonyinventory') }}</a>
+                     {% endif %}
+                  </div>
+               {% endif %}
+            </div>
+            {% if asterisk_ready %}
+               <div class="card-footer">
+                  <button type="submit" name="asterisk" value="1" class="btn btn-primary">
+                     <i class="ti ti-eye me-1"></i>{{ __('Preview', 'telephonyinventory') }}
+                  </button>
+               </div>
+            {% endif %}
+         </div>
+      </form>
    {% endif %}
 </div>

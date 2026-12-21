@@ -40,6 +40,7 @@ final class PhoneRecord
         public readonly string $location,
         public readonly ?string $lastRegistration,
         public readonly string $sourceKey = '',
+        public readonly string $userAgent = '',
     ) {
     }
 

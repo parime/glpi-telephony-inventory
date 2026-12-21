@@ -15,6 +15,8 @@
  * -------------------------------------------------------------------------
  */
 
+use GlpiPlugin\Telephonyinventory\AmiClient;
+use GlpiPlugin\Telephonyinventory\AmiError;
 use GlpiPlugin\Telephonyinventory\FreePbxClient;
 use GlpiPlugin\Telephonyinventory\FreePbxError;
 use GlpiPlugin\Telephonyinventory\ImportUpload;
@@ -22,7 +24,7 @@ use GlpiPlugin\Telephonyinventory\Labels;
 use GlpiPlugin\Telephonyinventory\Menu;
 use GlpiPlugin\Telephonyinventory\PhoneImporter;
 
-// Import en deux temps : dépôt d'un fichier CSV ou lecture de FreePBX, puis aperçu (rien n'est
+// Import en deux temps : dépôt d'un fichier CSV ou lecture de FreePBX ou d'Asterisk, puis aperçu (rien n'est
 // écrit), puis confirmation, qui importe exactement ce que l'aperçu a montré.
 // POST seulement, jeton CSRF vérifié par GLPI (csrf_compliant) ; droit de modification du plugin ;
 // entité choisie vérifiée ; chaque téléphone est ensuite contrôlé par PhoneImporter (droits du cœur).
@@ -33,7 +35,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     Html::redirect($back);
 }
 
-if (isset($_POST['preview']) || isset($_POST['freepbx'])) {
+if (isset($_POST['preview']) || isset($_POST['freepbx']) || isset($_POST['asterisk'])) {
     $entityId = (int) ($_POST['entities_id'] ?? -1);
     if (!Session::haveAccessToEntity($entityId)) {
         Session::addMessageAfterRedirect(
@@ -42,6 +44,26 @@ if (isset($_POST['preview']) || isset($_POST['freepbx'])) {
             ERROR
         );
         Html::redirect($back);
+    }
+    if (isset($_POST['asterisk'])) {
+        // Lecture d'Asterisk sur demande (AMI : Login, PJSIPShowContacts, Logoff), réglages du plugin.
+        $client = AmiClient::fromConfig();
+        $contacts = null;
+        try {
+            $contacts = $client->contacts();
+        } catch (AmiError $e) {
+            Session::addMessageAfterRedirect(htmlescape(Labels::sourceErrors()[$e->reason]), false, ERROR);
+        }
+        if ($contacts === null) {
+            Html::redirect($back);
+        }
+        $token = ImportUpload::store(
+            (string) json_encode(['read_at' => Session::getCurrentTime(), 'contacts' => $contacts]),
+            'Asterisk ' . $client->host(),
+            $entityId,
+            PhoneImporter::SOURCE_ASTERISK
+        );
+        Html::redirect($back . '&preview=' . $token);
     }
     if (isset($_POST['freepbx'])) {
         // Lecture de FreePBX sur demande : réglages et secret de la page du plugin, jamais du formulaire.

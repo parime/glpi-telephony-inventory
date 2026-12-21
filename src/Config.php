@@ -41,10 +41,25 @@ final class Config
         'freepbx_client_secret' => '',
         // HTTP non chiffré refusé sauf choix explicite (réseau de labo, IPBX sans certificat).
         'freepbx_allow_http'    => '0',
+        // Source Asterisk (AMI, TCP) : hôte, port, compte AMI, secret chiffré, TLS facultatif.
+        'asterisk_host'         => '',
+        'asterisk_port'         => '5038',
+        'asterisk_username'     => '',
+        'asterisk_secret'       => '',
+        'asterisk_tls'          => '0',
     ];
 
-    /** Réglages chiffrés par la clé de GLPI (GLPIKey), déclarés par le crochet secured_configs. */
-    public const SECURED = ['freepbx_client_secret'];
+    /**
+     * Réglages chiffrés par la clé de GLPI (GLPIKey), déclarés par le crochet secured_configs, avec
+     * la case « oublier » de chacun.
+     */
+    public const SECURED = ['freepbx_client_secret', 'asterisk_secret'];
+
+    /** @var array<string, string> secret => case « oublier » et indicateur de présence */
+    private const SECRET_FIELDS = [
+        'freepbx_client_secret' => 'freepbx',
+        'asterisk_secret'       => 'asterisk',
+    ];
 
     /**
      * @return array<string, string>
@@ -65,14 +80,16 @@ final class Config
     public static function forDisplay(): array
     {
         $values = self::load();
-        $values['freepbx_has_secret'] = $values['freepbx_client_secret'] !== '' ? '1' : '0';
-        unset($values['freepbx_client_secret']);
+        foreach (self::SECRET_FIELDS as $field => $prefix) {
+            $values[$prefix . '_has_secret'] = $values[$field] !== '' ? '1' : '0';
+            unset($values[$field]);
+        }
 
         return $values;
     }
 
     /**
-     * Enregistre les réglages. Secret FreePBX : un champ vide garde le secret enregistré ; la case
+     * Enregistre les réglages. Secrets : un champ vide garde le secret enregistré ; la case
      * « oublier » l'efface.
      *
      * @param array<string, mixed> $input
@@ -85,12 +102,18 @@ final class Config
             'freepbx_url'        => self::url($input['freepbx_url'] ?? ''),
             'freepbx_client_id'  => mb_substr(trim((string) ($input['freepbx_client_id'] ?? '')), 0, 255),
             'freepbx_allow_http' => empty($input['freepbx_allow_http']) ? '0' : '1',
+            'asterisk_host'      => self::host($input['asterisk_host'] ?? ''),
+            'asterisk_port'      => (string) self::port($input['asterisk_port'] ?? null),
+            'asterisk_username'  => self::singleLine($input['asterisk_username'] ?? ''),
+            'asterisk_tls'       => empty($input['asterisk_tls']) ? '0' : '1',
         ];
-        $secret = trim((string) ($input['freepbx_client_secret'] ?? ''));
-        if (!empty($input['freepbx_forget_secret'])) {
-            $values['freepbx_client_secret'] = '';
-        } elseif ($secret !== '') {
-            $values['freepbx_client_secret'] = self::encrypted(mb_substr($secret, 0, 1024));
+        foreach (self::SECRET_FIELDS as $field => $prefix) {
+            $secret = self::singleLine($input[$field] ?? '', 1024);
+            if (!empty($input[$prefix . '_forget_secret'])) {
+                $values[$field] = '';
+            } elseif ($secret !== '') {
+                $values[$field] = self::encrypted($field, $secret);
+            }
         }
         \Config::setConfigurationValues(self::CONTEXT, $values);
     }
@@ -98,7 +121,51 @@ final class Config
     /** Secret du client FreePBX en clair, pour l'appel à l'API seulement ; vide s'il manque. */
     public static function freepbxSecret(): string
     {
-        $stored = self::load()['freepbx_client_secret'];
+        return self::secret('freepbx_client_secret');
+    }
+
+    /** Secret du compte AMI en clair, pour la connexion seulement ; vide s'il manque. */
+    public static function asteriskSecret(): string
+    {
+        return self::secret('asterisk_secret');
+    }
+
+    /**
+     * Nom d'hôte ou adresse IP de l'IPBX (IPv6 sans crochets) ; vide s'il est invalide.
+     */
+    public static function host(mixed $value): string
+    {
+        $host = trim(trim((string) $value), '[]');
+        if ($host === '' || strlen($host) > 253) {
+            return '';
+        }
+        if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            return $host;
+        }
+
+        return filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) !== false ? strtolower($host) : '';
+    }
+
+    /** Port TCP borné entre 1 et 65535 ; 5038 (port AMI par défaut) sinon. */
+    public static function port(mixed $value): int
+    {
+        $port = is_numeric($value) ? (int) $value : 0;
+
+        return $port >= 1 && $port <= 65535 ? $port : (int) self::DEFAULTS['asterisk_port'];
+    }
+
+    /**
+     * Texte sur une seule ligne : un retour à la ligne permettrait d'ajouter des champs à un
+     * message AMI. Tronqué à $max caractères.
+     */
+    private static function singleLine(mixed $value, int $max = 255): string
+    {
+        return mb_substr(trim((string) preg_replace('/[\x00-\x1F\x7F]+/', '', (string) $value)), 0, $max);
+    }
+
+    private static function secret(string $field): string
+    {
+        $stored = self::load()[$field];
         if ($stored === '') {
             return '';
         }
@@ -130,11 +197,11 @@ final class Config
      * Chiffre le secret, sauf si GLPI le fait lui-même (réglage déclaré par le crochet
      * secured_configs, chargé avec le plugin) : jamais de double chiffrement, jamais en clair.
      */
-    private static function encrypted(string $secret): string
+    private static function encrypted(string $field, string $secret): string
     {
         $key = new \GLPIKey();
 
-        if ($key->isConfigSecured(self::CONTEXT, 'freepbx_client_secret')) {
+        if ($key->isConfigSecured(self::CONTEXT, $field)) {
             return $secret;
         }
 
