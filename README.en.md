@@ -53,6 +53,12 @@ install and enable. Give the **Telephony inventory** right to the relevant profi
   Yealink, Poly, Cisco, Grandstream, Snom, Mitel, Fanvil), registration. Matched by the key
   `asterisk:<endpoint>` then by extension: a phone imported from FreePBX or a CSV file is completed,
   and a manufacturer or model already filled in GLPI is never replaced.
+- **Import** tab, **Read the phones from Wazo Platform** box: reads the devices of Wazo through its
+  REST API (wazo-auth token, then `GET` of the devices, lines and users of wazo-confd, no other
+  request): MAC address, IP address, serial number, manufacturer, model, firmware, with the
+  extension and the user (by email address) of the first line of the device. Matched by the key
+  `wazo:<device>` then by MAC address: a phone imported from a CSV file is completed. A line without
+  a device (WebRTC, softphone) is not a phone and is ignored.
 - **Import log** tab: who imported which file, when, and the refused lines.
 - Phone form, **IPBX** tab: extension, addresses, firmware, last SIP registration and presence.
 - **Setup > Plugins > Telephony inventory**: delay after which a phone is absent (30 days by
@@ -68,8 +74,15 @@ install and enable. Give the **Telephony inventory** right to the relevant profi
   `manager.conf`, a dedicated user with `write = system` (required by PJSIPShowContacts),
   `read = system` and a `permit` line for the GLPI server only. Bounded TCP connection (5 s to
   connect, 30 s for the whole exchange).
+- **Wazo** tab: address of the Wazo server (without `/api`), wazo-auth user and password (encrypted
+  with the GLPI key, never displayed again), optional tenant (UUID, `Wazo-Tenant` header),
+  unencrypted HTTP refused unless explicitly allowed. In Wazo, a dedicated wazo-auth user whose
+  policy only grants `confd.devices.read`, `confd.lines.read` and `confd.users.read`: the plugin
+  never calls `/devices/{id}/synchronize` nor `/autoprov`, which change the device. Token requested
+  for 5 minutes, not revoked (that would be a write). Same rule as FreePBX for private network
+  addresses under GLPI 12.
 
-Reading the other IPBX directly (Wazo, Mitel) comes in later batches, see issue #1.
+Reading Mitel directly awaits a contribution (no test hardware), see issue #26.
 
 ## Documentation
 

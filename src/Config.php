@@ -47,18 +47,26 @@ final class Config
         'asterisk_username'     => '',
         'asterisk_secret'       => '',
         'asterisk_tls'          => '0',
+        // Source Wazo Platform (wazo-auth et wazo-confd) : adresse, compte, mot de passe chiffré,
+        // tenant facultatif (UUID), HTTP non chiffré refusé sauf choix explicite.
+        'wazo_url'              => '',
+        'wazo_username'         => '',
+        'wazo_password'         => '',
+        'wazo_tenant'           => '',
+        'wazo_allow_http'       => '0',
     ];
 
     /**
      * Réglages chiffrés par la clé de GLPI (GLPIKey), déclarés par le crochet secured_configs, avec
      * la case « oublier » de chacun.
      */
-    public const SECURED = ['freepbx_client_secret', 'asterisk_secret'];
+    public const SECURED = ['freepbx_client_secret', 'asterisk_secret', 'wazo_password'];
 
     /** @var array<string, string> secret => case « oublier » et indicateur de présence */
     private const SECRET_FIELDS = [
         'freepbx_client_secret' => 'freepbx',
         'asterisk_secret'       => 'asterisk',
+        'wazo_password'         => 'wazo',
     ];
 
     /**
@@ -106,6 +114,10 @@ final class Config
             'asterisk_port'      => (string) self::port($input['asterisk_port'] ?? null),
             'asterisk_username'  => self::singleLine($input['asterisk_username'] ?? ''),
             'asterisk_tls'       => empty($input['asterisk_tls']) ? '0' : '1',
+            'wazo_url'           => self::url($input['wazo_url'] ?? ''),
+            'wazo_username'      => self::singleLine($input['wazo_username'] ?? ''),
+            'wazo_tenant'        => self::tenant($input['wazo_tenant'] ?? ''),
+            'wazo_allow_http'    => empty($input['wazo_allow_http']) ? '0' : '1',
         ];
         foreach (self::SECRET_FIELDS as $field => $prefix) {
             $secret = self::singleLine($input[$field] ?? '', 1024);
@@ -128,6 +140,20 @@ final class Config
     public static function asteriskSecret(): string
     {
         return self::secret('asterisk_secret');
+    }
+
+    /** Mot de passe du compte Wazo en clair, pour la demande de jeton seulement ; vide s'il manque. */
+    public static function wazoPassword(): string
+    {
+        return self::secret('wazo_password');
+    }
+
+    /** UUID de tenant de Wazo en minuscules ; vide s'il est absent ou invalide. */
+    public static function tenant(mixed $value): string
+    {
+        $tenant = strtolower(trim((string) $value));
+
+        return preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $tenant) === 1 ? $tenant : '';
     }
 
     /**

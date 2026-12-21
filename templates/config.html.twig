@@ -45,6 +45,11 @@
                   </button>
                </li>
                <li class="nav-item" role="presentation">
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-wazo" type="button" role="tab">
+                     <i class="ti ti-cloud me-1"></i>Wazo
+                  </button>
+               </li>
+               <li class="nav-item" role="presentation">
                   <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-about" type="button" role="tab">
                      <i class="ti ti-info-circle me-1"></i>{{ __('About', 'telephonyinventory') }}
                   </button>
@@ -110,6 +115,33 @@
                {% endif %}
                {{ fields.sliderField('asterisk_tls', values.asterisk_tls, __('Use TLS', 'telephonyinventory'), {
                   'add_field_html': '<div class="form-hint">' ~ __('Recommended outside a protected network: without TLS, the AMI secret travels in clear text. The certificate of Asterisk is checked.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+            </div>
+            <div class="tab-pane fade" id="telephonyinventory-config-wazo" role="tabpanel">
+               <p class="text-muted">{{ __('The devices of Wazo Platform are read on request from the Import tab, through its REST API: a wazo-auth token, then the devices, lines and users of wazo-confd, read only. In Wazo, create a dedicated wazo-auth user whose policy only grants confd.devices.read, confd.lines.read and confd.users.read.', 'telephonyinventory') }}</p>
+               {{ fields.textField('wazo_url', values.wazo_url, __('Wazo address', 'telephonyinventory'), {
+                  'placeholder': 'https://wazo.example.org',
+                  'add_field_html': '<div class="form-hint">' ~ __('Address of the Wazo server, without /api. The plugin calls /api/auth/0.1/token and /api/confd/1.1.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+               {{ fields.textField('wazo_username', values.wazo_username, __('Wazo user', 'telephonyinventory'), {
+                  'additional_attributes': {'autocomplete': 'off'},
+               }) }}
+               {{ fields.passwordField('wazo_password', '', __('Password'), {
+                  'clearable': false,
+                  'additional_attributes': {'autocomplete': 'new-password'},
+                  'add_field_html': '<div class="form-hint">' ~ (values.wazo_has_secret == '1'
+                     ? __('A password is saved (encrypted with the GLPI key, never displayed). Leave empty to keep it.', 'telephonyinventory')
+                     : __('No password saved yet.', 'telephonyinventory'))|e ~ '</div>',
+               }) }}
+               {% if values.wazo_has_secret == '1' %}
+                  {{ fields.sliderField('wazo_forget_secret', 0, __('Forget the saved password', 'telephonyinventory')) }}
+               {% endif %}
+               {{ fields.textField('wazo_tenant', values.wazo_tenant, __('Tenant', 'telephonyinventory'), {
+                  'placeholder': '00000000-0000-0000-0000-000000000000',
+                  'add_field_html': '<div class="form-hint">' ~ __('Optional UUID of the tenant to read (Wazo-Tenant header). Empty: the tenant of the Wazo user.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+               {{ fields.sliderField('wazo_allow_http', values.wazo_allow_http, __('Allow unencrypted HTTP', 'telephonyinventory'), {
+                  'add_field_html': '<div class="form-hint">' ~ __('Off: only HTTPS addresses are read. Turn it on only for a test network: the password and the token would travel in clear text.', 'telephonyinventory')|e ~ '</div>',
                }) }}
             </div>
             <div class="tab-pane fade" id="telephonyinventory-config-about" role="tabpanel">

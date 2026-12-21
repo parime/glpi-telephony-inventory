@@ -23,8 +23,10 @@ use GlpiPlugin\Telephonyinventory\ImportUpload;
 use GlpiPlugin\Telephonyinventory\Labels;
 use GlpiPlugin\Telephonyinventory\Menu;
 use GlpiPlugin\Telephonyinventory\PhoneImporter;
+use GlpiPlugin\Telephonyinventory\WazoClient;
+use GlpiPlugin\Telephonyinventory\WazoError;
 
-// Import en deux temps : dépôt d'un fichier CSV ou lecture de FreePBX ou d'Asterisk, puis aperçu (rien n'est
+// Import en deux temps : dépôt d'un fichier CSV ou lecture de FreePBX, d'Asterisk ou de Wazo, puis aperçu (rien n'est
 // écrit), puis confirmation, qui importe exactement ce que l'aperçu a montré.
 // POST seulement, jeton CSRF vérifié par GLPI (csrf_compliant) ; droit de modification du plugin ;
 // entité choisie vérifiée ; chaque téléphone est ensuite contrôlé par PhoneImporter (droits du cœur).
@@ -35,7 +37,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     Html::redirect($back);
 }
 
-if (isset($_POST['preview']) || isset($_POST['freepbx']) || isset($_POST['asterisk'])) {
+if (isset($_POST['preview']) || isset($_POST['freepbx']) || isset($_POST['asterisk']) || isset($_POST['wazo'])) {
     $entityId = (int) ($_POST['entities_id'] ?? -1);
     if (!Session::haveAccessToEntity($entityId)) {
         Session::addMessageAfterRedirect(
@@ -44,6 +46,26 @@ if (isset($_POST['preview']) || isset($_POST['freepbx']) || isset($_POST['asteri
             ERROR
         );
         Html::redirect($back);
+    }
+    if (isset($_POST['wazo'])) {
+        // Lecture de Wazo sur demande (jeton wazo-auth, puis GET de wazo-confd), réglages du plugin.
+        $client = WazoClient::fromConfig();
+        $inventory = null;
+        try {
+            $inventory = $client->inventory();
+        } catch (WazoError $e) {
+            Session::addMessageAfterRedirect(htmlescape(Labels::sourceErrors()[$e->reason]), false, ERROR);
+        }
+        if ($inventory === null) {
+            Html::redirect($back);
+        }
+        $token = ImportUpload::store(
+            (string) json_encode($inventory),
+            'Wazo ' . $client->host(),
+            $entityId,
+            PhoneImporter::SOURCE_WAZO
+        );
+        Html::redirect($back . '&preview=' . $token);
     }
     if (isset($_POST['asterisk'])) {
         // Lecture d'Asterisk sur demande (AMI : Login, PJSIPShowContacts, Logoff), réglages du plugin.

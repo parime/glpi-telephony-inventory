@@ -57,6 +57,12 @@ modification pour importer.
   courantes : Yealink, Poly, Cisco, Grandstream, Snom, Mitel, Fanvil), enregistrement. Rapprochement
   par la clé `asterisk:<endpoint>` puis par l'extension : un téléphone importé de FreePBX ou d'un CSV
   est complété, et un fabricant ou un modèle déjà renseigné dans GLPI n'est jamais remplacé.
+- Onglet **Import**, encadré **Lire les postes de Wazo Platform** : lit les appareils de Wazo par
+  son API REST (jeton wazo-auth, puis `GET` des appareils, lignes et utilisateurs de wazo-confd,
+  aucune autre requête) : adresse MAC, adresse IP, numéro de série, fabricant, modèle, firmware,
+  avec l'extension et l'utilisateur (par son adresse e-mail) de la première ligne de l'appareil.
+  Rapprochement par la clé `wazo:<appareil>` puis par l'adresse MAC : un téléphone importé d'un CSV
+  est complété. Une ligne sans appareil (WebRTC, softphone) n'est pas un téléphone et est ignorée.
 - Onglet **Journal des imports** : qui a importé quel fichier, quand, et le détail des lignes
   refusées.
 - Fiche d'un téléphone, onglet **IPBX** : extension, adresses, firmware, dernier enregistrement SIP
@@ -74,8 +80,15 @@ modification pour importer.
   `manager.conf`, un utilisateur dédié avec `write = system` (PJSIPShowContacts l'exige),
   `read = system` et une ligne `permit` pour le seul serveur GLPI. Connexion TCP bornée (5 s pour se
   connecter, 30 s pour tout l'échange).
+- Onglet **Wazo** : adresse du serveur Wazo (sans `/api`), utilisateur et mot de passe wazo-auth
+  (chiffré par la clé de GLPI, jamais réaffiché), tenant facultatif (UUID, en-tête `Wazo-Tenant`),
+  HTTP non chiffré refusé sauf choix explicite. Dans Wazo, un utilisateur wazo-auth dédié dont la
+  politique n'accorde que `confd.devices.read`, `confd.lines.read` et `confd.users.read` : le plugin
+  n'appelle jamais `/devices/{id}/synchronize` ni `/autoprov`, qui modifient l'appareil. Jeton
+  demandé pour 5 minutes, non révoqué (ce serait une écriture). Même règle que FreePBX pour les
+  adresses de réseau privé sous GLPI 12.
 
-La lecture directe des autres IPBX (Wazo, Mitel) arrive par lots, voir l'issue #1.
+La lecture directe de Mitel attend une contribution (matériel de test absent), voir l'issue #26.
 
 ## Documentation
 

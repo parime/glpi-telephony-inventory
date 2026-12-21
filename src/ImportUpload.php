@@ -116,6 +116,11 @@ final class ImportUpload
                 is_string($read['read_at'] ?? null) ? $read['read_at'] : (string) \Session::getCurrentTime()
             );
         }
+        if ($stored['source'] === PhoneImporter::SOURCE_WAZO) {
+            $inventory = json_decode($stored['content'], true);
+
+            return WazoReader::read(is_array($inventory) ? $inventory : []);
+        }
         if ($stored['source'] === PhoneImporter::SOURCE_FREEPBX) {
             $extensions = json_decode($stored['content'], true);
 

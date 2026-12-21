@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 16:15+0000\n"
+"POT-Creation-Date: 2026-12-21 17:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -273,6 +273,58 @@ msgid ""
 msgstr ""
 
 #: templates/config.html.twig
+msgid ""
+"The devices of Wazo Platform are read on request from the Import tab, "
+"through its REST API: a wazo-auth token, then the devices, lines and users "
+"of wazo-confd, read only. In Wazo, create a dedicated wazo-auth user whose "
+"policy only grants confd.devices.read, confd.lines.read and confd.users.read."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Wazo address"
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Address of the Wazo server, without /api. The plugin calls /api/auth/0.1/"
+"token and /api/confd/1.1."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Wazo user"
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"A password is saved (encrypted with the GLPI key, never displayed). Leave "
+"empty to keep it."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "No password saved yet."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Forget the saved password"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Tenant"
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Optional UUID of the tenant to read (Wazo-Tenant header). Empty: the tenant "
+"of the Wazo user."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Off: only HTTPS addresses are read. Turn it on only for a test network: the "
+"password and the token would travel in clear text."
+msgstr ""
+
+#: templates/config.html.twig
 msgid "Version"
 msgstr ""
 
@@ -367,7 +419,7 @@ msgstr ""
 msgid "Line %d:"
 msgstr ""
 
-#: templates/menu.html.twig src/Labels.php:119
+#: templates/menu.html.twig src/Labels.php:120
 msgid "This preview has expired. Choose the file again."
 msgstr ""
 
@@ -464,17 +516,36 @@ msgid ""
 "Asterisk tab of the plugin settings."
 msgstr ""
 
-#: front/config.php:30
-msgid "Settings saved."
+#: templates/menu.html.twig
+msgid "Read the phones from Wazo Platform"
 msgstr ""
 
-#: front/import.php:42
+#: templates/menu.html.twig
+msgid ""
+"Reads the devices of Wazo Platform through its REST API (wazo-confd, read "
+"only): MAC address, IP address, serial number, manufacturer, model and "
+"firmware, with the extension and the user of their first line. Phones are "
+"matched by device, then by MAC address: a phone already imported from a CSV "
+"file is completed, not duplicated."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Wazo is not set up yet: its address, user and password are entered in the "
+"Wazo tab of the plugin settings."
+msgstr ""
+
+#: front/import.php:44
 msgid "Choose an entity you have access to."
 msgstr ""
 
-#: front/import.php:125
+#: front/import.php:147
 #, php-format
 msgid "Import done: %1$d created, %2$d updated, %3$d unchanged, %4$d refused."
+msgstr ""
+
+#: front/config.php:30
+msgid "Settings saved."
 msgstr ""
 
 #: src/Labels.php:34
@@ -565,129 +636,172 @@ msgstr ""
 msgid "Contact without a valid endpoint name"
 msgstr ""
 
-#: src/Labels.php:103
-msgid "The file is empty."
+#: src/Labels.php:96
+msgid "Device without a valid identifier"
 msgstr ""
 
 #: src/Labels.php:104
-msgid "The file is larger than 2 MB."
+msgid "The file is empty."
 msgstr ""
 
 #: src/Labels.php:105
+msgid "The file is larger than 2 MB."
+msgstr ""
+
+#: src/Labels.php:106
 msgid "The file has more than 5000 phones."
 msgstr ""
 
-#: src/Labels.php:107
+#: src/Labels.php:108
 msgid ""
 "No \"MAC address\" or \"Serial number\" column was found in the first line."
 msgstr ""
 
-#: src/Labels.php:111
+#: src/Labels.php:112
 msgid "The file could not be received. Choose it again."
 msgstr ""
 
-#: src/Labels.php:115
+#: src/Labels.php:116
 msgid "Only CSV files (.csv or .txt, plain text) are accepted."
 msgstr ""
 
-#: src/Labels.php:134
+#: src/Labels.php:135
 msgid ""
 "FreePBX is not set up: fill in its address, client ID and secret in the "
 "plugin settings."
 msgstr ""
 
-#: src/Labels.php:138
+#: src/Labels.php:139
 msgid ""
 "FreePBX uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin "
 "settings."
 msgstr ""
 
-#: src/Labels.php:142
+#: src/Labels.php:143
 msgid ""
 "GLPI does not allow requests to this FreePBX address (server-side URL "
 "allowlist of GLPI)."
 msgstr ""
 
-#: src/Labels.php:147
+#: src/Labels.php:148 src/Labels.php:216
 #, php-format
 msgid ""
 "GLPI refuses private network addresses: add %1$s to %2$s in config/"
 "local_define.php."
 msgstr ""
 
-#: src/Labels.php:154
+#: src/Labels.php:155
 msgid ""
 "FreePBX could not be reached. Check its address and that GLPI can reach it."
 msgstr ""
 
-#: src/Labels.php:158
+#: src/Labels.php:159
 msgid ""
 "FreePBX refused the client ID or secret. Check the API application (scope "
 "gql:core) in FreePBX."
 msgstr ""
 
-#: src/Labels.php:162
+#: src/Labels.php:163
 msgid ""
 "FreePBX sent an unexpected answer. Check that the API module is up to date."
 msgstr ""
 
-#: src/Labels.php:166
+#: src/Labels.php:167
 msgid ""
 "Asterisk is not set up: fill in its host, AMI user and secret in the plugin "
 "settings."
 msgstr ""
 
-#: src/Labels.php:170
+#: src/Labels.php:171
 msgid ""
 "Asterisk could not be reached. Check the host, the AMI port (5038) and the "
 "firewall."
 msgstr ""
 
-#: src/Labels.php:174
+#: src/Labels.php:175
 msgid ""
 "The TLS connection to Asterisk failed. Check the certificate of the AMI "
 "(port 5039 by default)."
 msgstr ""
 
-#: src/Labels.php:178
+#: src/Labels.php:179
 msgid "The server at this address and port is not the AMI of Asterisk."
 msgstr ""
 
-#: src/Labels.php:182
+#: src/Labels.php:183
 msgid ""
 "Asterisk refused the AMI user or secret (manager.conf, and permit lines for "
 "the GLPI server)."
 msgstr ""
 
-#: src/Labels.php:186
+#: src/Labels.php:187
 msgid ""
 "The AMI user may not list the contacts: give it write = system in "
 "manager.conf."
 msgstr ""
 
-#: src/Labels.php:190
+#: src/Labels.php:191
 msgid ""
 "Asterisk does not know PJSIPShowContacts: the PJSIP channel driver "
 "(res_pjsip) is required."
 msgstr ""
 
-#: src/Labels.php:194
+#: src/Labels.php:195
 msgid "Asterisk did not answer in time."
 msgstr ""
 
-#: src/Labels.php:198
+#: src/Labels.php:199
 msgid "Asterisk sent an unexpected answer."
 msgstr ""
 
-#: src/Labels.php:208
+#: src/Labels.php:203
+msgid ""
+"Wazo is not set up: fill in its address, user and password in the plugin "
+"settings."
+msgstr ""
+
+#: src/Labels.php:207
+msgid ""
+"Wazo uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin settings."
+msgstr ""
+
+#: src/Labels.php:211
+msgid ""
+"GLPI does not allow requests to this Wazo address (server-side URL allowlist "
+"of GLPI)."
+msgstr ""
+
+#: src/Labels.php:223
+msgid ""
+"Wazo could not be reached. Check its address and that GLPI can reach it."
+msgstr ""
+
+#: src/Labels.php:227
+msgid "Wazo refused the user or password (wazo-auth)."
+msgstr ""
+
+#: src/Labels.php:231
+msgid ""
+"The Wazo user may not read the devices, lines or users: its policy needs "
+"confd.devices.read, confd.lines.read and confd.users.read, and the tenant "
+"must be its own or a sub-tenant."
+msgstr ""
+
+#: src/Labels.php:235
+msgid ""
+"Wazo sent an unexpected answer. Check that the address is the one of the "
+"Wazo server, without /api."
+msgstr ""
+
+#: src/Labels.php:245
 msgid "Registered"
 msgstr ""
 
-#: src/Labels.php:209
+#: src/Labels.php:246
 msgid "Absent"
 msgstr ""
 
-#: src/Labels.php:210
+#: src/Labels.php:247
 msgid "Unknown"
 msgstr ""
 
