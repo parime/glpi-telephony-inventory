@@ -7,8 +7,19 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21
+
+Première version publiée : import CSV, FreePBX, Asterisk et Wazo. La lecture directe de Mitel
+attend une contribution (#26).
+
 ### Added
 
+- **Publication automatique** : étiquette `vX.Y.Z` posée quand `setup.php` porte une nouvelle
+  version dont le CHANGELOG a une section datée (`auto-tag.yml`), puis archive construite par
+  `git archive` avec les `.mo` recompilés, installée sur GLPI 11 et 12, publiée avec sa somme
+  SHA-256 et une attestation de provenance, et PR du catalogue de la marketplace
+  (`telephonyinventory.xml`) ouverte (`release.yml`). Une PR qui touche à la publication lance
+  les mêmes contrôles à blanc.
 - **Import CSV des téléphones IP, premier lot de l'inventaire téléphonie** (#1). Un export CSV des
   postes de n'importe quel IPBX (séparateur « ; », « , » ou tabulation, en-têtes usuels en français
   ou en anglais, fichiers Windows-1252 acceptés) crée ou met à jour les **téléphones natifs de
