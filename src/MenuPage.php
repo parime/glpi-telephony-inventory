@@ -101,6 +101,15 @@ final class MenuPage
             && $values['freepbx_client_secret'] !== '';
     }
 
+    /** Asterisk réglé (hôte, compte et secret AMI) : le bouton de lecture est proposé. */
+    private static function asteriskReady(): bool
+    {
+        $values = Config::load();
+
+        return $values['asterisk_host'] !== '' && $values['asterisk_username'] !== ''
+            && $values['asterisk_secret'] !== '';
+    }
+
     /** @return array<string, mixed> */
     private static function importData(string $token): array
     {
@@ -111,6 +120,7 @@ final class MenuPage
             'action_badges' => Labels::actionBadges(),
             'expired'       => false,
             'freepbx_ready' => self::freepbxReady(),
+            'asterisk_ready' => self::asteriskReady(),
             'can_configure' => (bool) Session::haveRight('config', UPDATE),
         ];
         if ($token === '') {

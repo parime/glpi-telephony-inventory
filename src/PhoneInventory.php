@@ -105,6 +105,7 @@ final class PhoneInventory
             'mac'               => (string) $record->mac,
             'ip'                => (string) $record->ip,
             'firmware'          => $record->firmware,
+            'user_agent'        => $record->userAgent,
             'extension'         => $record->extension,
             'last_registration' => (string) $record->lastRegistration,
         ], static fn (string $value): bool => $value !== '');

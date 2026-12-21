@@ -47,6 +47,12 @@ install and enable. Give the **Telephony inventory** right to the relevant profi
   GraphQL API (API module, read only), with the same preview and confirmation. FreePBX gives neither
   MAC nor IP address: phones are matched by extension (key `freepbx:<extension>`), and a phone
   already imported from a CSV file with the same extension is completed, not duplicated.
+- **Import** tab, **Read the registered phones from Asterisk** box: reads the PJSIP contacts of
+  Asterisk (bare or under FreePBX) through the AMI, read only (Login, PJSIPShowContacts, Logoff, no
+  other action): IP address, SIP User-Agent (manufacturer, model and firmware of the usual brands:
+  Yealink, Poly, Cisco, Grandstream, Snom, Mitel, Fanvil), registration. Matched by the key
+  `asterisk:<endpoint>` then by extension: a phone imported from FreePBX or a CSV file is completed,
+  and a manufacturer or model already filled in GLPI is never replaced.
 - **Import log** tab: who imported which file, when, and the refused lines.
 - Phone form, **IPBX** tab: extension, addresses, firmware, last SIP registration and presence.
 - **Setup > Plugins > Telephony inventory**: delay after which a phone is absent (30 days by
@@ -57,7 +63,13 @@ install and enable. Give the **Telephony inventory** right to the relevant profi
   `GlpiPlugin\Telephonyinventory\Menu` to `GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS` in
   `config/local_define.php`.
 
-Reading the other IPBX directly (Asterisk, Wazo, Mitel) comes in later batches, see issue #1.
+- **Asterisk** tab of the same page: host, AMI port (5038, or 5039 with TLS), AMI user and secret
+  (encrypted with the GLPI key, never displayed again), TLS with certificate check. In
+  `manager.conf`, a dedicated user with `write = system` (required by PJSIPShowContacts),
+  `read = system` and a `permit` line for the GLPI server only. Bounded TCP connection (5 s to
+  connect, 30 s for the whole exchange).
+
+Reading the other IPBX directly (Wazo, Mitel) comes in later batches, see issue #1.
 
 ## Documentation
 

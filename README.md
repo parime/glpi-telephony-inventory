@@ -51,6 +51,12 @@ modification pour importer.
   FreePBX ne donne ni adresse MAC ni adresse IP : les postes sont rapprochés par leur extension
   (clé `freepbx:<extension>`), et un téléphone déjà importé d'un CSV avec la même extension est
   complété, pas dupliqué.
+- Onglet **Import**, encadré **Lire les postes enregistrés sur Asterisk** : lit les contacts PJSIP
+  d'Asterisk (seul ou sous FreePBX) par l'AMI, en lecture seule (Login, PJSIPShowContacts, Logoff,
+  aucune autre action) : adresse IP, User-Agent SIP (fabricant, modèle et firmware des marques
+  courantes : Yealink, Poly, Cisco, Grandstream, Snom, Mitel, Fanvil), enregistrement. Rapprochement
+  par la clé `asterisk:<endpoint>` puis par l'extension : un téléphone importé de FreePBX ou d'un CSV
+  est complété, et un fabricant ou un modèle déjà renseigné dans GLPI n'est jamais remplacé.
 - Onglet **Journal des imports** : qui a importé quel fichier, quand, et le détail des lignes
   refusées.
 - Fiche d'un téléphone, onglet **IPBX** : extension, adresses, firmware, dernier enregistrement SIP
@@ -63,7 +69,13 @@ modification pour importer.
   FreePBX du réseau local, ajouter `GlpiPlugin\Telephonyinventory\Menu` à
   `GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS` dans `config/local_define.php`.
 
-La lecture directe des autres IPBX (Asterisk, Wazo, Mitel) arrive par lots, voir l'issue #1.
+- Onglet **Asterisk** de la même page : hôte, port AMI (5038, ou 5039 en TLS), utilisateur et secret
+  AMI (chiffré par la clé de GLPI, jamais réaffiché), TLS avec vérification du certificat. Dans
+  `manager.conf`, un utilisateur dédié avec `write = system` (PJSIPShowContacts l'exige),
+  `read = system` et une ligne `permit` pour le seul serveur GLPI. Connexion TCP bornée (5 s pour se
+  connecter, 30 s pour tout l'échange).
+
+La lecture directe des autres IPBX (Wazo, Mitel) arrive par lots, voir l'issue #1.
 
 ## Documentation
 

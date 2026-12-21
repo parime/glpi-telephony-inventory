@@ -37,11 +37,31 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
   FreePBX de glpi-test-lab, bâti sur la documentation officielle. 23 chaînes traduites dans les
   18 langues.
 
+- **Lecture des postes enregistrés sur Asterisk par l'AMI** (#24). Dans l'onglet Import, un clic
+  lit les contacts PJSIP d'Asterisk (seul ou sous FreePBX) : connexion TCP ou TLS à délais bornés,
+  `Login`, `PJSIPShowContacts`, `Logoff`, aucune autre action. Adresse IP (ViaAddr derrière un NAT,
+  sinon l'URI du contact), User-Agent SIP gardé dans l'onglet IPBX, fabricant, modèle et firmware
+  déduits du User-Agent pour les marques courantes, dernier enregistrement pour les postes
+  joignables. Même aperçu, même confirmation et même journal que les autres sources ;
+  rapprochement par la clé `asterisk:<endpoint>` puis par l'extension (téléphone de FreePBX ou d'un
+  CSV complété). Un IPBX ne remplace jamais un fabricant ou un modèle déjà renseigné dans GLPI.
+  Réglages dans l'onglet **Asterisk** de la page du plugin. Testé contre le faux serveur AMI de
+  glpi-test-lab, bâti sur la documentation d'Asterisk. 23 chaînes traduites dans les 18 langues.
+
+### Fixed
+
+- Installation rejouée (mise à jour du plugin) : les droits déjà présents ne sont plus ajoutés de
+  nouveau, ce qui faisait échouer l'installation sur la clé unique de `glpi_profilerights` ; la
+  colonne `user_agent` est ajoutée par migration aux tables existantes (#24).
+
 ### Security
 
 - Secret du client FreePBX chiffré par la clé de GLPI (crochet `secured_configs`, rechiffré par
   `security:change_key`, masqué dans l'historique des réglages), jamais renvoyé au navigateur ;
   appels par le client HTTP de GLPI sans redirection (#23).
+- Secret du compte AMI d'Asterisk chiffré de la même façon ; identifiant et secret contenant un
+  retour à la ligne refusés (ils ajouteraient des champs au message AMI) ; certificat vérifié en
+  TLS (#24).
 
 - **Appels HTTP sortants soumis à la liste d'adresses autorisées de GLPI 11**
   (`GLPI_SERVERSIDE_URL_ALLOWLIST`, `Toolbox::isUrlSafe()`), comme les webhooks et flux RSS du cœur :

@@ -62,6 +62,7 @@ final class Labels
             'mac'               => __('MAC address', 'telephonyinventory'),
             'ip'                => __('IP address', 'telephonyinventory'),
             'firmware'          => __('Firmware', 'telephonyinventory'),
+            'user_agent'        => __('SIP User-Agent', 'telephonyinventory'),
             'extension'         => __('Extension', 'telephonyinventory'),
             'last_registration' => __('Last SIP registration', 'telephonyinventory'),
         ];
@@ -91,6 +92,7 @@ final class Labels
             ),
             FreePbxReader::REJECT_EXTENSION       => __('Missing or invalid extension number', 'telephonyinventory'),
             FreePbxReader::REJECT_NO_DEVICE       => __('Extension without a device (no phone)', 'telephonyinventory'),
+            AmiReader::REJECT_ENDPOINT            => __('Contact without a valid endpoint name', 'telephonyinventory'),
         ];
     }
 
@@ -158,6 +160,42 @@ final class Labels
             ),
             FreePbxClient::ERROR_RESPONSE        => __(
                 'FreePBX sent an unexpected answer. Check that the API module is up to date.',
+                'telephonyinventory'
+            ),
+            AmiClient::ERROR_NOT_CONFIGURED      => __(
+                'Asterisk is not set up: fill in its host, AMI user and secret in the plugin settings.',
+                'telephonyinventory'
+            ),
+            AmiClient::ERROR_UNREACHABLE         => __(
+                'Asterisk could not be reached. Check the host, the AMI port (5038) and the firewall.',
+                'telephonyinventory'
+            ),
+            AmiClient::ERROR_TLS                 => __(
+                'The TLS connection to Asterisk failed. Check the certificate of the AMI (port 5039 by default).',
+                'telephonyinventory'
+            ),
+            AmiClient::ERROR_NOT_AMI             => __(
+                'The server at this address and port is not the AMI of Asterisk.',
+                'telephonyinventory'
+            ),
+            AmiClient::ERROR_AUTH                => __(
+                'Asterisk refused the AMI user or secret (manager.conf, and permit lines for the GLPI server).',
+                'telephonyinventory'
+            ),
+            AmiClient::ERROR_PERMISSION          => __(
+                'The AMI user may not list the contacts: give it write = system in manager.conf.',
+                'telephonyinventory'
+            ),
+            AmiClient::ERROR_NO_PJSIP            => __(
+                'Asterisk does not know PJSIPShowContacts: the PJSIP channel driver (res_pjsip) is required.',
+                'telephonyinventory'
+            ),
+            AmiClient::ERROR_TIMEOUT             => __(
+                'Asterisk did not answer in time.',
+                'telephonyinventory'
+            ),
+            AmiClient::ERROR_RESPONSE            => __(
+                'Asterisk sent an unexpected answer.',
                 'telephonyinventory'
             ),
         ];

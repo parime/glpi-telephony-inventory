@@ -36,7 +36,7 @@
          </div>
          <div class="card-body">
             <dl class="row mb-0">
-               {% for field in ['extension', 'mac', 'ip', 'firmware', 'last_registration'] %}
+               {% for field in ['extension', 'mac', 'ip', 'firmware', 'user_agent', 'last_registration'] %}
                   <dt class="col-sm-4">{{ fields[field] }}</dt>
                   <dd class="col-sm-8">
                      {% if field == 'last_registration' and row[field] %}

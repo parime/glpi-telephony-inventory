@@ -40,6 +40,11 @@
                   </button>
                </li>
                <li class="nav-item" role="presentation">
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-asterisk" type="button" role="tab">
+                     <i class="ti ti-network me-1"></i>Asterisk
+                  </button>
+               </li>
+               <li class="nav-item" role="presentation">
                   <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-about" type="button" role="tab">
                      <i class="ti ti-info-circle me-1"></i>{{ __('About', 'telephonyinventory') }}
                   </button>
@@ -78,6 +83,33 @@
                {% endif %}
                {{ fields.sliderField('freepbx_allow_http', values.freepbx_allow_http, __('Allow unencrypted HTTP', 'telephonyinventory'), {
                   'add_field_html': '<div class="form-hint">' ~ __('Off: only HTTPS addresses are read. Turn it on only for a test network: the secret and the token would travel in clear text.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+            </div>
+            <div class="tab-pane fade" id="telephonyinventory-config-asterisk" role="tabpanel">
+               <p class="text-muted">{{ __('The registered phones of Asterisk (alone or under FreePBX) are read on request from the Import tab, through the Asterisk Manager Interface (AMI): IP address, SIP User-Agent and registration. The plugin only sends Login, PJSIPShowContacts and Logoff. In manager.conf, create a dedicated user with write = system, read = system and a permit line for the GLPI server only.', 'telephonyinventory') }}</p>
+               {{ fields.textField('asterisk_host', values.asterisk_host, __('Asterisk host', 'telephonyinventory'), {
+                  'placeholder': 'pbx.example.org',
+                  'add_field_html': '<div class="form-hint">' ~ __('Host name or IP address of the Asterisk server.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+               {{ fields.numberField('asterisk_port', values.asterisk_port, __('AMI port', 'telephonyinventory'), {
+                  'min': 1, 'max': 65535, 'step': 1,
+                  'add_field_html': '<div class="form-hint">' ~ __('5038 by default, 5039 with TLS.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+               {{ fields.textField('asterisk_username', values.asterisk_username, __('AMI user', 'telephonyinventory'), {
+                  'additional_attributes': {'autocomplete': 'off'},
+               }) }}
+               {{ fields.passwordField('asterisk_secret', '', __('AMI secret', 'telephonyinventory'), {
+                  'clearable': false,
+                  'additional_attributes': {'autocomplete': 'new-password'},
+                  'add_field_html': '<div class="form-hint">' ~ (values.asterisk_has_secret == '1'
+                     ? __('A secret is saved (encrypted with the GLPI key, never displayed). Leave empty to keep it.', 'telephonyinventory')
+                     : __('No secret saved yet.', 'telephonyinventory'))|e ~ '</div>',
+               }) }}
+               {% if values.asterisk_has_secret == '1' %}
+                  {{ fields.sliderField('asterisk_forget_secret', 0, __('Forget the saved secret', 'telephonyinventory')) }}
+               {% endif %}
+               {{ fields.sliderField('asterisk_tls', values.asterisk_tls, __('Use TLS', 'telephonyinventory'), {
+                  'add_field_html': '<div class="form-hint">' ~ __('Recommended outside a protected network: without TLS, the AMI secret travels in clear text. The certificate of Asterisk is checked.', 'telephonyinventory')|e ~ '</div>',
                }) }}
             </div>
             <div class="tab-pane fade" id="telephonyinventory-config-about" role="tabpanel">
