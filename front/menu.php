@@ -2,9 +2,9 @@
 
 /**
  * -------------------------------------------------------------------------
- * Mon plugin for GLPI
+ * Telephony inventory for GLPI
  * Copyright (C) 2026 Vincent GUILLOTTE
- * https://github.com/parime/glpi-plugin-template
+ * https://github.com/parime/glpi-telephony-inventory
  * -------------------------------------------------------------------------
  * LICENSE
  *
@@ -16,16 +16,16 @@
  */
 
 use Glpi\Application\View\TemplateRenderer;
-use GlpiPlugin\Monplugin\Menu;
+use GlpiPlugin\Telephonyinventory\Menu;
+use GlpiPlugin\Telephonyinventory\MenuPage;
 
-// Page d'usage, seule entrée de menu du plugin (Outils > Mon plugin) : droit de lecture du plugin.
+// Page d'usage, seule entrée de menu du plugin (Parc > Inventaire téléphonie) : droit de lecture du
+// plugin. Onglets : postes connus, import (droit de modification du plugin), journal des imports.
 Session::checkRight(Menu::RIGHTNAME, READ);
 
-Html::header(Menu::getTypeName(), '', 'tools', Menu::class);
-TemplateRenderer::getInstance()->display('@monplugin/menu.html.twig', [
-    // Onglets de la rubrique : un écran par onglet, selon les droits (ici un seul).
-    'tabs' => [
-        ['label' => __('Overview', 'monplugin'), 'icon' => 'ti ti-layout-dashboard', 'url' => Menu::getSearchURL(), 'active' => true],
-    ],
-]);
+$tab = MenuPage::tab((string) ($_GET['tab'] ?? ''));
+$data = MenuPage::data($tab, $tab === MenuPage::TAB_IMPORT ? (string) ($_GET['preview'] ?? '') : '');
+
+Html::header(Menu::getTypeName(), '', 'assets', Menu::class);
+TemplateRenderer::getInstance()->display('@telephonyinventory/menu.html.twig', $data);
 Html::footer();

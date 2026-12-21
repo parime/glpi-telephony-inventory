@@ -1,0 +1,4 @@
+Adresse MAC;Numéro de série;Nom;Fabricant;Modèle;Micrologiciel;Adresse IP;Poste;Utilisateur;Lieu;Dernier enregistrement
+00:1A:2B:3C:4D:01;EX-0001;Accueil;Exemple Telecom;ET-6930;6.3.1.1020;192.0.2.21;1001;alice.martin@example.org;Siège > Accueil;2026-03-09 17:42:00
+00-1A-2B-3C-4D-02;EX-0002;Salle de réunion;Exemple Telecom;ET-6920;6.3.1.1020;192.0.2.22;1002;;Siège > Salle 1;2026-03-09 18:05:00
+001a.2b3c.4d03;EX-0003;Atelier;Exemple Telecom;ET-6910;6.2.0.1010;192.0.2.23;1003;bruno.leroy;Atelier;2025-12-01 08:00:00

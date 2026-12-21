@@ -2,9 +2,9 @@
 
 /**
  * -------------------------------------------------------------------------
- * Mon plugin for GLPI
+ * Telephony inventory for GLPI
  * Copyright (C) 2026 Vincent GUILLOTTE
- * https://github.com/parime/glpi-plugin-template
+ * https://github.com/parime/glpi-telephony-inventory
  * -------------------------------------------------------------------------
  * LICENSE
  *
@@ -15,8 +15,9 @@
  * -------------------------------------------------------------------------
  */
 
-use GlpiPlugin\Monplugin\Config;
-use GlpiPlugin\Monplugin\PluginVersion;
+use GlpiPlugin\Telephonyinventory\Config;
+use GlpiPlugin\Telephonyinventory\Install\Installer;
+use GlpiPlugin\Telephonyinventory\PluginVersion;
 
 /**
  * Installation et désinstallation. Règles communes (vérifiées par le contrôle de sécurité) :
@@ -26,18 +27,20 @@ use GlpiPlugin\Monplugin\PluginVersion;
  *   classe du cœur quand elle existe.
  */
 
-function plugin_monplugin_install(): bool
+function plugin_telephonyinventory_install(): bool
 {
-    ProfileRight::addProfileRights(['plugin_monplugin']);
+    ProfileRight::addProfileRights(['plugin_telephonyinventory']);
+    Installer::install(new Migration(PLUGIN_TELEPHONYINVENTORY_VERSION));
 
     return true;
 }
 
-function plugin_monplugin_uninstall(): bool
+function plugin_telephonyinventory_uninstall(): bool
 {
-    ProfileRight::deleteProfileRights(['plugin_monplugin']);
+    ProfileRight::deleteProfileRights(['plugin_telephonyinventory']);
+    Installer::uninstall();
     Config::uninstall();
-    PluginVersion::uninstall('monplugin');
+    PluginVersion::uninstall('telephonyinventory');
 
     return true;
 }

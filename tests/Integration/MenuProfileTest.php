@@ -2,9 +2,9 @@
 
 /**
  * -------------------------------------------------------------------------
- * Mon plugin for GLPI
+ * Telephony inventory for GLPI
  * Copyright (C) 2026 Vincent GUILLOTTE
- * https://github.com/parime/glpi-plugin-template
+ * https://github.com/parime/glpi-telephony-inventory
  * -------------------------------------------------------------------------
  * LICENSE
  *
@@ -17,10 +17,10 @@
 
 declare(strict_types=1);
 
-namespace GlpiPlugin\Monplugin\Tests\Integration;
+namespace GlpiPlugin\Telephonyinventory\Tests\Integration;
 
-use GlpiPlugin\Monplugin\Menu;
-use GlpiPlugin\Monplugin\Profile;
+use GlpiPlugin\Telephonyinventory\Menu;
+use GlpiPlugin\Telephonyinventory\Profile;
 
 /**
  * Menu entry and rights tab of the profiles: shown only with the plugin right (and, for the tab,
@@ -36,7 +36,7 @@ final class MenuProfileTest extends IntegrationTestCase
         $this->withPluginRight(READ);
         $this->assertTrue(Menu::canView());
         $this->assertNotSame('', Menu::getTypeName());
-        $this->assertSame('ti ti-puzzle', Menu::getIcon());
+        $this->assertSame('ti ti-phone', Menu::getIcon());
     }
 
     public function testRightsTabOnlyOnAnExistingProfileWithThePluginRight(): void

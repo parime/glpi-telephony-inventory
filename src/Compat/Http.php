@@ -2,9 +2,9 @@
 
 /**
  * -------------------------------------------------------------------------
- * Mon plugin for GLPI
+ * Telephony inventory for GLPI
  * Copyright (C) 2026 Vincent GUILLOTTE
- * https://github.com/parime/glpi-plugin-template
+ * https://github.com/parime/glpi-telephony-inventory
  * -------------------------------------------------------------------------
  * LICENSE
  *
@@ -17,9 +17,9 @@
 
 declare(strict_types=1);
 
-namespace GlpiPlugin\Monplugin\Compat;
+namespace GlpiPlugin\Telephonyinventory\Compat;
 
-use GlpiPlugin\Monplugin\Menu;
+use GlpiPlugin\Telephonyinventory\Menu;
 
 /**
  * Point de passage des appels HTTP sortants du plugin (charte section 3), par le client du cœur

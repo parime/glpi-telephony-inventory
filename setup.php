@@ -2,9 +2,9 @@
 
 /**
  * -------------------------------------------------------------------------
- * Mon plugin for GLPI
+ * Telephony inventory for GLPI
  * Copyright (C) 2026 Vincent GUILLOTTE
- * https://github.com/parime/glpi-plugin-template
+ * https://github.com/parime/glpi-telephony-inventory
  * -------------------------------------------------------------------------
  * LICENSE
  *
@@ -16,61 +16,65 @@
  */
 
 /**
- * Modèle de plugin GLPI (parime/glpi-plugin-template).
- *
- * Après « Use this template » : remplacer « monplugin » / « Monplugin » / « MONPLUGIN » par la clé du
- * plugin (nom du dossier dans plugins/), dans les noms de fichiers comme dans le code, puis
- * renseigner plugin-key dans .github/workflows/security.yml. Voir README.md et CHARTE.md.
+ * Inventaire téléphonie : objets Téléphone natifs de GLPI tenus à jour depuis les IPBX (import CSV,
+ * puis Mitel, FreePBX, Asterisk, Wazo), en lecture seule vers les IPBX. Charte commune :
+ * https://github.com/parime/glpi-plugin-template/blob/main/CHARTE.md
  */
 
 use Glpi\Plugin\Hooks;
-use GlpiPlugin\Monplugin\Menu;
-use GlpiPlugin\Monplugin\Profile;
+use GlpiPlugin\Telephonyinventory\Menu;
+use GlpiPlugin\Telephonyinventory\PhoneInventory;
+use GlpiPlugin\Telephonyinventory\PhoneTab;
+use GlpiPlugin\Telephonyinventory\Profile;
 
-define('PLUGIN_MONPLUGIN_VERSION', '0.1.0');
-define('PLUGIN_MONPLUGIN_MIN_GLPI', '11.0.0');
-define('PLUGIN_MONPLUGIN_MAX_GLPI', '12.99.99');
+define('PLUGIN_TELEPHONYINVENTORY_VERSION', '0.1.0');
+define('PLUGIN_TELEPHONYINVENTORY_MIN_GLPI', '11.0.0');
+define('PLUGIN_TELEPHONYINVENTORY_MAX_GLPI', '12.99.99');
 
-function plugin_version_monplugin(): array
+function plugin_version_telephonyinventory(): array
 {
     return [
-        'name'         => 'Mon plugin',
-        'version'      => PLUGIN_MONPLUGIN_VERSION,
+        'name'         => 'Telephony inventory',
+        'version'      => PLUGIN_TELEPHONYINVENTORY_VERSION,
         'author'       => 'Vincent GUILLOTTE',
         'license'      => 'GPL-3.0-or-later',
-        'homepage'     => 'https://github.com/parime/glpi-plugin-template',
+        'homepage'     => 'https://github.com/parime/glpi-telephony-inventory',
         'requirements' => [
-            'glpi' => ['min' => PLUGIN_MONPLUGIN_MIN_GLPI, 'max' => PLUGIN_MONPLUGIN_MAX_GLPI],
+            'glpi' => ['min' => PLUGIN_TELEPHONYINVENTORY_MIN_GLPI, 'max' => PLUGIN_TELEPHONYINVENTORY_MAX_GLPI],
             'php'  => ['min' => '8.2'],
         ],
     ];
 }
 
-function plugin_monplugin_check_prerequisites(): bool
+function plugin_telephonyinventory_check_prerequisites(): bool
 {
     return true;
 }
 
-function plugin_monplugin_check_config($verbose = false): bool
+function plugin_telephonyinventory_check_config($verbose = false): bool
 {
     return true;
 }
 
-function plugin_init_monplugin(): void
+function plugin_init_telephonyinventory(): void
 {
     global $PLUGIN_HOOKS;
 
-    $PLUGIN_HOOKS['csrf_compliant']['monplugin'] = true;
+    $PLUGIN_HOOKS['csrf_compliant']['telephonyinventory'] = true;
     // Onglet des profils : attribuer les droits du plugin depuis l'interface.
     Plugin::registerClass(Profile::class, ['addtabon' => ['Profile']]);
+    // Onglet « IPBX » des téléphones : ce que les sources disent du poste.
+    Plugin::registerClass(PhoneTab::class, ['addtabon' => ['Phone']]);
+    // Un téléphone supprimé définitivement emporte sa ligne dans la table du plugin.
+    $PLUGIN_HOOKS[Hooks::ITEM_PURGE]['telephonyinventory'] = ['Phone' => [PhoneInventory::class, 'onPhonePurge']];
 
     // Charte, section 9 : tous les réglages dans la page du plugin (Configuration > Plugins)...
-    $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['monplugin'] = 'front/config.php';
+    $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['telephonyinventory'] = 'front/config.php';
     // ... et une seule entrée de menu d'usage, dans le secteur natif qui convient.
-    $PLUGIN_HOOKS[Hooks::MENU_TOADD]['monplugin'] = ['tools' => Menu::class];
+    $PLUGIN_HOOKS[Hooks::MENU_TOADD]['telephonyinventory'] = ['assets' => Menu::class];
 
     // Charte, section 8 : classes bg-X-subtle / text-X-emphasis / border-X-subtle des couleurs
     // nommées de Tabler (orange, blue, green...), absentes de GLPI et de Tabler. Chargée sur toutes
     // les pages, car les badges du plugin peuvent aussi apparaître dans les onglets des fiches du cœur.
-    $PLUGIN_HOOKS[Hooks::ADD_CSS]['monplugin'] = ['css/monplugin.css'];
+    $PLUGIN_HOOKS[Hooks::ADD_CSS]['telephonyinventory'] = ['css/telephonyinventory.css'];
 }

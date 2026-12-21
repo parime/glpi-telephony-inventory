@@ -2,9 +2,9 @@
 
 /**
  * -------------------------------------------------------------------------
- * Mon plugin for GLPI
+ * Telephony inventory for GLPI
  * Copyright (C) 2026 Vincent GUILLOTTE
- * https://github.com/parime/glpi-plugin-template
+ * https://github.com/parime/glpi-telephony-inventory
  * -------------------------------------------------------------------------
  * LICENSE
  *
@@ -17,9 +17,9 @@
 
 declare(strict_types=1);
 
-namespace GlpiPlugin\Monplugin;
+namespace GlpiPlugin\Telephonyinventory;
 
-use GlpiPlugin\Monplugin\Compat\Http;
+use GlpiPlugin\Telephonyinventory\Compat\Http;
 
 /**
  * Composant commun « Version du plugin » (charte section 9 bis, parime/glpi-plugin-template#12) :
@@ -41,9 +41,9 @@ use GlpiPlugin\Monplugin\Compat\Http;
  * écriture de configuration (et une ligne d'historique) à chaque vérification.
  *
  * Générique : la clé du plugin et le dépôt sont des paramètres. Usage (front/config.php) :
- *   $status = (new PluginVersion('monplugin', 'parime/glpi-plugin-template', PLUGIN_MONPLUGIN_VERSION))
+ *   $status = (new PluginVersion('telephonyinventory', 'parime/glpi-plugin-template', PLUGIN_TELEPHONYINVENTORY_VERSION))
  *       ->status($values['version_check'] === '1');
- * puis, dans le Twig : {% include '@monplugin/_plugin_version.html.twig' with {plugin_version: status} %}
+ * puis, dans le Twig : {% include '@telephonyinventory/_plugin_version.html.twig' with {plugin_version: status} %}
  */
 final class PluginVersion
 {
@@ -81,7 +81,7 @@ final class PluginVersion
     private \Closure $now;
 
     /**
-     * @param string $pluginKey        clé du plugin (nom du dossier dans plugins/), par exemple « monplugin »
+     * @param string $pluginKey        clé du plugin (nom du dossier dans plugins/), par exemple « telephonyinventory »
      * @param string $repository       dépôt GitHub « propriétaire/nom », par exemple « parime/glpi-plugin-template »
      * @param string $installedVersion version installée (constante PLUGIN_<CLÉ>_VERSION)
      * @param \Closure|null $fetch     tests : fn(string $url, array $headers, int $timeout): array{status, body,

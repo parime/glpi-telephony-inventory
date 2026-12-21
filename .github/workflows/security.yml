@@ -16,14 +16,14 @@ jobs:
   security:
     uses: parime/glpi-plugin-security/.github/workflows/plugin-security.yml@v1.15.2
     with:
-      plugin-key: monplugin
+      plugin-key: telephonyinventory
       # Passe des tests d'intégration en français (phpunit-integration.xml.dist, aussi lancés en
       # anglais avec couverture par le job integration de ci.yml). Le modèle n'a pas de
       # composer.json : PHPUnit 11 est installé par la commande ; un plugin qui a PHPUnit dans ses
       # dépendances de développement retire cette ligne (suite détectée, vendor/bin/phpunit).
       integration-command: COMPOSER_HOME=/tmp/composer-home php /tmp/composer.phar global require --quiet --no-interaction phpunit/phpunit:^11 && /tmp/composer-home/vendor/bin/phpunit -c phpunit-integration.xml.dist
       # Jeu de données créé avant la désinstallation (facultatif, conseillé dès qu'il existe) :
-      # seed-command: php plugins/monplugin/tests/security/setup.php
+      # seed-command: php plugins/telephonyinventory/tests/security/setup.php
       # Test de mise à jour depuis la dernière release (GLPI 11 et 12), actif par défaut :
       # upgrade-test: false pour le désactiver, upgrade-seed-command pour un autre jeu de données.
       # Parcours de toutes les pages (GLPI 11 et 12), actif par défaut : pages-test: false pour le

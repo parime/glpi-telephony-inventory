@@ -2,9 +2,9 @@
 
 /**
  * -------------------------------------------------------------------------
- * Mon plugin for GLPI
+ * Telephony inventory for GLPI
  * Copyright (C) 2026 Vincent GUILLOTTE
- * https://github.com/parime/glpi-plugin-template
+ * https://github.com/parime/glpi-telephony-inventory
  * -------------------------------------------------------------------------
  * LICENSE
  *
@@ -17,9 +17,9 @@
 
 declare(strict_types=1);
 
-namespace GlpiPlugin\Monplugin\Tests\Unit;
+namespace GlpiPlugin\Telephonyinventory\Tests\Unit;
 
-use GlpiPlugin\Monplugin\PluginVersion;
+use GlpiPlugin\Telephonyinventory\PluginVersion;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../../src/PluginVersion.php';
@@ -48,7 +48,7 @@ final class PluginVersionTest extends TestCase
     private function checker(string $installed = '1.2.0'): PluginVersion
     {
         return new PluginVersion(
-            'monplugin',
+            'telephonyinventory',
             'parime/glpi-plugin-template',
             $installed,
             function (string $url, array $headers, int $timeout): array {
@@ -82,7 +82,7 @@ final class PluginVersionTest extends TestCase
                     ['browser_download_url' => 'https://github.com/parime/glpi-plugin-template/releases/download/'
                         . $tag . '/checksums.txt'],
                     ['browser_download_url' => 'https://github.com/parime/glpi-plugin-template/releases/download/'
-                        . $tag . '/monplugin-' . $tag . '.tar.bz2'],
+                        . $tag . '/telephonyinventory-' . $tag . '.tar.bz2'],
                 ],
             ]),
         ];
@@ -113,7 +113,7 @@ final class PluginVersionTest extends TestCase
     public function testInvalidParametersAreRefused(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        new PluginVersion('monplugin', 'parime/../../evil?x=1', '1.0.0');
+        new PluginVersion('telephonyinventory', 'parime/../../evil?x=1', '1.0.0');
     }
 
     public function testUpdateAvailableWithLinks(): void
@@ -126,7 +126,7 @@ final class PluginVersionTest extends TestCase
         self::assertNull($status['reason']);
         self::assertFalse($status['stale']);
         self::assertSame('https://github.com/parime/glpi-plugin-template/releases/tag/v1.3.0', $status['release_url']);
-        self::assertStringEndsWith('/monplugin-v1.3.0.tar.bz2', (string) $status['download_url']);
+        self::assertStringEndsWith('/telephonyinventory-v1.3.0.tar.bz2', (string) $status['download_url']);
         self::assertSame(date('Y-m-d H:i:s', self::START), $status['last_success']);
 
         $call = $this->calls[0];
@@ -278,7 +278,7 @@ final class PluginVersionTest extends TestCase
             'body'    => (string) json_encode([
                 'tag_name' => 'v2.0.0',
                 'html_url' => 'https://evil.example.org/phishing',
-                'assets'   => [['browser_download_url' => 'https://evil.example.org/monplugin.tar.bz2']],
+                'assets'   => [['browser_download_url' => 'https://evil.example.org/telephonyinventory.tar.bz2']],
             ]),
         ]];
         $status = $this->checker()->status();
@@ -289,7 +289,7 @@ final class PluginVersionTest extends TestCase
     public function testBrokenStorageNeverBreaksThePage(): void
     {
         $checker = new PluginVersion(
-            'monplugin',
+            'telephonyinventory',
             'parime/glpi-plugin-template',
             '1.2.0',
             fn (): array => self::release('v1.2.0'),

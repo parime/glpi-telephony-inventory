@@ -7,6 +7,25 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Added
+
+- **Import CSV des téléphones IP, premier lot de l'inventaire téléphonie** (#1). Un export CSV des
+  postes de n'importe quel IPBX (séparateur « ; », « , » ou tabulation, en-têtes usuels en français
+  ou en anglais, fichiers Windows-1252 acceptés) crée ou met à jour les **téléphones natifs de
+  GLPI** : fabricant, modèle, lieu, utilisateur (par adresse e-mail ou identifiant), port réseau avec
+  l'adresse MAC et l'adresse IP, ligne GLPI de l'extension. Rapprochement par l'adresse MAC (déjà
+  importée, puis port réseau d'un téléphone), puis par le numéro de série : un import relancé ne
+  crée aucun doublon. **Aperçu** de ce qui sera créé, modifié, inchangé ou refusé avant toute
+  écriture, ligne par ligne avec le motif ; **journal des imports** (qui, quand, quel fichier,
+  détail des refus). Une valeur inconnue de la source n'efface rien et le nom d'un téléphone
+  existant est gardé ; chaque téléphone trouvé doit être modifiable par l'utilisateur.
+  Emplacement : **Parc > Inventaire téléphonie** (onglets Postes, Import, Journal des imports),
+  seule entrée de menu du plugin. Onglet **IPBX** sur la fiche du téléphone (extension, adresses,
+  firmware, dernier enregistrement SIP, présence). Les postes sans enregistrement SIP depuis
+  N jours (30 par défaut, réglable dans la page du plugin) sont **signalés absents**, jamais
+  supprimés. Fichier d'exemple fictif `docs/examples/postes-exemple.csv`. Clé du plugin
+  `telephonyinventory` à la place de celle du modèle. 67 chaînes traduites dans les 18 langues.
+
 ### Security
 
 - **Appels HTTP sortants soumis à la liste d'adresses autorisées de GLPI 11**
@@ -63,13 +82,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
   (`src/Compat/Http.php`, proxy respecté), délai de 3 s, cache de 12 h, ETag, dernier résultat
   réutilisé en cas d'échec, option pour désactiver. Tests `tests/Unit/PluginVersionTest.php`,
   22 chaînes traduites. Emplacement : Configuration > Plugins > Mon plugin > onglet Général.
-- Feuille commune `public/css/monplugin.css`, chargée par `Hooks::ADD_CSS` : classes `bg-X-subtle`,
+- Feuille commune `public/css/telephonyinventory.css`, chargée par `Hooks::ADD_CSS` : classes `bg-X-subtle`,
   `text-X-emphasis` et `border-X-subtle` des douze couleurs nommées de Tabler (blue, azure, indigo,
   purple, pink, red, orange, yellow, lime, green, teal, cyan), en thème clair et sombre, absentes de
   GLPI et de Tabler (badges sans fond sinon). Reprise de GRC. Test `tests/Unit/SubtleColorClassesTest.php`
   (job CI « PHPUnit ») et règle documentée dans la charte, section 8 (#10).
 - Charte commune des plugins (`CHARTE.md`), dont les traductions collaboratives (Hosted Weblate).
-- Modèle conforme à la charte : classes dans `src/` (`GlpiPlugin\Monplugin\`), une seule entrée de
+- Modèle conforme à la charte : classes dans `src/` (`GlpiPlugin\Telephonyinventory\`), une seule entrée de
   menu d'usage, page de configuration en onglets, encadré d'aide, badges, onglets de rubrique,
   18 langues avec msgid en anglais et `.pot`, script des variantes régionales, en-têtes de licence,
   `NOTICE`, `CITATION.cff`, `AGENTS.md`, README français et anglais.

@@ -1,0 +1,124 @@
+<?php
+
+/**
+ * -------------------------------------------------------------------------
+ * Telephony inventory for GLPI
+ * Copyright (C) 2026 Vincent GUILLOTTE
+ * https://github.com/parime/glpi-telephony-inventory
+ * -------------------------------------------------------------------------
+ * LICENSE
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version. See LICENSE for the full text.
+ * -------------------------------------------------------------------------
+ */
+
+declare(strict_types=1);
+
+namespace GlpiPlugin\Telephonyinventory;
+
+use Dropdown;
+use Session;
+
+/**
+ * Données de la page d'usage (Parc > Inventaire téléphonie) : onglets selon les droits, postes,
+ * formulaire d'import avec l'aperçu d'un fichier déposé, journal. Rendue par front/menu.php.
+ */
+final class MenuPage
+{
+    public const TAB_PHONES = 'phones';
+    public const TAB_IMPORT = 'import';
+    public const TAB_JOURNAL = 'journal';
+
+    /** Onglet demandé, ramené à un onglet permis. */
+    public static function tab(string $requested): string
+    {
+        if ($requested === self::TAB_IMPORT && self::canImport()) {
+            return self::TAB_IMPORT;
+        }
+
+        return $requested === self::TAB_JOURNAL ? self::TAB_JOURNAL : self::TAB_PHONES;
+    }
+
+    public static function canImport(): bool
+    {
+        return (bool) Session::haveRight(Menu::RIGHTNAME, UPDATE);
+    }
+
+    /**
+     * @param string $previewToken jeton d'un fichier déposé (onglet import), vide sinon
+     * @return array<string, mixed>
+     */
+    public static function data(string $tab, string $previewToken = ''): array
+    {
+        global $CFG_GLPI;
+
+        $url = Menu::getSearchURL();
+        $tabs = [];
+        $all = [
+            self::TAB_PHONES  => [__('Phones', 'telephonyinventory'), 'ti ti-phone'],
+            self::TAB_IMPORT  => [__('Import', 'telephonyinventory'), 'ti ti-file-import'],
+            self::TAB_JOURNAL => [__('Import log', 'telephonyinventory'), 'ti ti-history'],
+        ];
+        foreach ($all as $key => [$label, $icon]) {
+            if ($key !== self::TAB_IMPORT || self::canImport()) {
+                $tabs[] = [
+                    'label' => $label, 'icon' => $icon, 'url' => $url . '?tab=' . $key, 'active' => $key === $tab,
+                ];
+            }
+        }
+        $absentDays = Config::absentDays(Config::load()['absent_days']);
+        $data = [
+            'tab'         => $tab,
+            'tabs'        => $tabs,
+            'fields'      => Labels::fields(),
+            'presences'   => Labels::presences(),
+            'reasons'     => Labels::reasons(),
+            'absent_days' => $absentDays,
+            'import_url'  => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/import.php',
+        ];
+
+        return match ($tab) {
+            self::TAB_IMPORT  => $data + self::importData($previewToken),
+            self::TAB_JOURNAL => $data + ['imports' => ImportJournal::latest()],
+            default           => $data + [
+                'phones'         => PhoneInventory::overview($absentDays),
+                'can_import'     => self::canImport(),
+                'import_tab_url' => $url . '?tab=' . self::TAB_IMPORT,
+            ],
+        };
+    }
+
+    /** @return array<string, mixed> */
+    private static function importData(string $token): array
+    {
+        $data = [
+            'entity'        => (int) Session::getActiveEntity(),
+            'columns'       => array_keys(CsvReader::COLUMNS),
+            'actions'       => Labels::actions(),
+            'action_badges' => Labels::actionBadges(),
+            'expired'       => false,
+        ];
+        if ($token === '') {
+            return $data;
+        }
+        // Aperçu d'un fichier déposé : relu depuis la session, rien n'est encore écrit.
+        $stored = ImportUpload::get($token);
+        if ($stored === null || !Session::haveAccessToEntity($stored['entities_id'])) {
+            return ['expired' => true] + $data;
+        }
+        $read = CsvReader::read($stored['content']);
+        $data['preview'] = [
+            'token'    => $token,
+            'filename' => $stored['filename'],
+            'entity'   => Dropdown::getDropdownName('glpi_entities', $stored['entities_id']),
+            'error'    => $read['error'] !== null ? Labels::fileErrors()[$read['error']] : '',
+            'rejected' => $read['rejected'],
+            'plans'    => (new PhoneImporter($stored['entities_id']))->plan($read['records']),
+        ];
+
+        return $data;
+    }
+}

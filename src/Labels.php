@@ -1,0 +1,128 @@
+<?php
+
+/**
+ * -------------------------------------------------------------------------
+ * Telephony inventory for GLPI
+ * Copyright (C) 2026 Vincent GUILLOTTE
+ * https://github.com/parime/glpi-telephony-inventory
+ * -------------------------------------------------------------------------
+ * LICENSE
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version. See LICENSE for the full text.
+ * -------------------------------------------------------------------------
+ */
+
+declare(strict_types=1);
+
+namespace GlpiPlugin\Telephonyinventory;
+
+/**
+ * Libellés traduits des codes stables du plugin (actions, champs, refus, présence), pour les
+ * écrans. Les classes métier ne manipulent que les codes.
+ */
+final class Labels
+{
+    /** @return array<string, string> */
+    public static function actions(): array
+    {
+        return [
+            PhoneImporter::ACTION_CREATE    => __('To create', 'telephonyinventory'),
+            PhoneImporter::ACTION_UPDATE    => __('To update', 'telephonyinventory'),
+            PhoneImporter::ACTION_UNCHANGED => __('Unchanged', 'telephonyinventory'),
+            PhoneImporter::ACTION_REFUSED   => __('Refused', 'telephonyinventory'),
+        ];
+    }
+
+    /** Badge commun de chaque action (charte, section 8). @return array<string, string> */
+    public static function actionBadges(): array
+    {
+        return [
+            PhoneImporter::ACTION_CREATE    => 'info',
+            PhoneImporter::ACTION_UPDATE    => 'warning',
+            PhoneImporter::ACTION_UNCHANGED => 'ok',
+            PhoneImporter::ACTION_REFUSED   => 'danger',
+        ];
+    }
+
+    /** @return array<string, string> */
+    public static function fields(): array
+    {
+        return [
+            'name'              => __('Name'),
+            'serial'            => __('Serial number'),
+            'manufacturer'      => __('Manufacturer'),
+            'model'             => __('Model'),
+            'location'          => __('Location'),
+            'user'              => __('User'),
+            'mac'               => __('MAC address', 'telephonyinventory'),
+            'ip'                => __('IP address', 'telephonyinventory'),
+            'firmware'          => __('Firmware', 'telephonyinventory'),
+            'extension'         => __('Extension', 'telephonyinventory'),
+            'last_registration' => __('Last SIP registration', 'telephonyinventory'),
+        ];
+    }
+
+    /** @return array<string, string> */
+    public static function reasons(): array
+    {
+        return [
+            CsvReader::REJECT_IDENTIFIER          => __('No MAC address nor serial number', 'telephonyinventory'),
+            CsvReader::REJECT_MAC                 => __('Invalid MAC address', 'telephonyinventory'),
+            CsvReader::REJECT_IP                  => __('Invalid IP address', 'telephonyinventory'),
+            CsvReader::REJECT_DATE                => __('Invalid registration date', 'telephonyinventory'),
+            CsvReader::REJECT_DUPLICATE           => __('Same phone already on an earlier line', 'telephonyinventory'),
+            PhoneImporter::REFUSE_NO_UPDATE_RIGHT => __('You cannot update this phone', 'telephonyinventory'),
+            PhoneImporter::REFUSE_NO_CREATE_RIGHT => __(
+                'You cannot create a phone in this entity',
+                'telephonyinventory'
+            ),
+            PhoneImporter::WARN_USER_UNKNOWN      => __(
+                'User not found in GLPI: imported without user',
+                'telephonyinventory'
+            ),
+            PhoneImporter::WARN_NO_LINE_RIGHT     => __(
+                'No right on lines: extension kept without a line',
+                'telephonyinventory'
+            ),
+        ];
+    }
+
+    /** @return array<string, string> */
+    public static function fileErrors(): array
+    {
+        return [
+            CsvReader::ERROR_EMPTY                => __('The file is empty.', 'telephonyinventory'),
+            CsvReader::ERROR_TOO_LARGE            => __('The file is larger than 2 MB.', 'telephonyinventory'),
+            CsvReader::ERROR_TOO_MANY_ROWS        => __('The file has more than 5000 phones.', 'telephonyinventory'),
+            CsvReader::ERROR_NO_IDENTIFIER_COLUMN => __(
+                'No "MAC address" or "Serial number" column was found in the first line.',
+                'telephonyinventory'
+            ),
+            ImportUpload::ERROR_UPLOAD            => __(
+                'The file could not be received. Choose it again.',
+                'telephonyinventory'
+            ),
+            ImportUpload::ERROR_TYPE              => __(
+                'Only CSV files (.csv or .txt, plain text) are accepted.',
+                'telephonyinventory'
+            ),
+            ImportUpload::ERROR_EXPIRED           => __(
+                'This preview has expired. Choose the file again.',
+                'telephonyinventory'
+            ),
+        ];
+    }
+
+    /** @return array<string, string> */
+    public static function presences(): array
+    {
+        return [
+            Presence::REGISTERED => __('Registered', 'telephonyinventory'),
+            Presence::ABSENT     => __('Absent', 'telephonyinventory'),
+            Presence::UNKNOWN    => __('Unknown', 'telephonyinventory'),
+        ];
+    }
+}

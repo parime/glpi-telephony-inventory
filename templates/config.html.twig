@@ -1,8 +1,8 @@
 {#
  # -------------------------------------------------------------------------
- # Mon plugin for GLPI
+ # Telephony inventory for GLPI
  # Copyright (C) 2026 Vincent GUILLOTTE
- # https://github.com/parime/glpi-plugin-template
+ # https://github.com/parime/glpi-telephony-inventory
  # -------------------------------------------------------------------------
  # LICENSE
  #
@@ -18,10 +18,10 @@
 {% import 'components/form/fields_macros.html.twig' as fields %}
 
 <div class="container-fluid mt-2">
-   {% include '@monplugin/_page_help.html.twig' with {
+   {% include '@telephonyinventory/_page_help.html.twig' with {
       page: 'config',
-      purpose: __('All the settings of the plugin, and only here.', 'monplugin'),
-      expected: __('Fill in each tab, then save.', 'monplugin'),
+      purpose: __('All the settings of the plugin, and only here.', 'telephonyinventory'),
+      expected: __('Fill in each tab, then save.', 'telephonyinventory'),
    } %}
 
    <form method="post" action="">
@@ -30,31 +30,31 @@
          <div class="card-header">
             <ul class="nav nav-tabs card-header-tabs" role="tablist">
                <li class="nav-item" role="presentation">
-                  <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#monplugin-config-general" type="button" role="tab">
-                     <i class="ti ti-settings me-1"></i>{{ __('General', 'monplugin') }}
+                  <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-general" type="button" role="tab">
+                     <i class="ti ti-settings me-1"></i>{{ __('General', 'telephonyinventory') }}
                   </button>
                </li>
                <li class="nav-item" role="presentation">
-                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#monplugin-config-about" type="button" role="tab">
-                     <i class="ti ti-info-circle me-1"></i>{{ __('About', 'monplugin') }}
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-about" type="button" role="tab">
+                     <i class="ti ti-info-circle me-1"></i>{{ __('About', 'telephonyinventory') }}
                   </button>
                </li>
             </ul>
          </div>
          <div class="card-body tab-content">
-            <div class="tab-pane fade show active" id="monplugin-config-general" role="tabpanel">
-               {% include '@monplugin/_plugin_version.html.twig' with {plugin_version: plugin_version} %}
-               {{ fields.sliderField('example_enabled', values.example_enabled, __('Enable the example', 'monplugin')) }}
-               {{ fields.textField('example_label', values.example_label, __('Example label', 'monplugin'), {
-                  'add_field_html': '<div class="form-hint">' ~ __('Shown on the overview page.', 'monplugin')|e ~ '</div>',
+            <div class="tab-pane fade show active" id="telephonyinventory-config-general" role="tabpanel">
+               {% include '@telephonyinventory/_plugin_version.html.twig' with {plugin_version: plugin_version} %}
+               {{ fields.numberField('absent_days', values.absent_days, __('Absent after (days)', 'telephonyinventory'), {
+                  'min': 1, 'max': 365, 'step': 1,
+                  'add_field_html': '<div class="form-hint">' ~ __('A phone with no SIP registration for longer than this is shown as absent. From 1 to 365 days.', 'telephonyinventory')|e ~ '</div>',
                }) }}
-               {{ fields.sliderField('version_check', values.version_check, __('Check for new versions on GitHub', 'monplugin'), {
-                  'add_field_html': '<div class="form-hint">' ~ __('Reads the latest release published on GitHub at most every 12 hours, without sending any information about this GLPI. Turn it off on a server without Internet access.', 'monplugin')|e ~ '</div>',
+               {{ fields.sliderField('version_check', values.version_check, __('Check for new versions on GitHub', 'telephonyinventory'), {
+                  'add_field_html': '<div class="form-hint">' ~ __('Reads the latest release published on GitHub at most every 12 hours, without sending any information about this GLPI. Turn it off on a server without Internet access.', 'telephonyinventory')|e ~ '</div>',
                }) }}
             </div>
-            <div class="tab-pane fade" id="monplugin-config-about" role="tabpanel">
-               <p><strong>{{ __('Version', 'monplugin') }}</strong> {{ version }}</p>
-               <p><strong>{{ __('License', 'monplugin') }}</strong> GPL-3.0-or-later</p>
+            <div class="tab-pane fade" id="telephonyinventory-config-about" role="tabpanel">
+               <p><strong>{{ __('Version', 'telephonyinventory') }}</strong> {{ version }}</p>
+               <p><strong>{{ __('License', 'telephonyinventory') }}</strong> GPL-3.0-or-later</p>
             </div>
          </div>
          <div class="card-footer">

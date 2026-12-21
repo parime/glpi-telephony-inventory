@@ -1,26 +1,65 @@
-# glpi-plugin-template
+# Telephony inventory for GLPI
 
 [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE) [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777bb4)](setup.php) [![GLPI 11 | 12](https://img.shields.io/badge/GLPI-11%20%7C%2012-green)](setup.php) [![CI](https://img.shields.io/github/actions/workflow/status/parime/glpi-telephony-inventory/ci.yml?branch=main&label=CI)](https://github.com/parime/glpi-telephony-inventory/actions/workflows/ci.yml) [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=coverage)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Security](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Reliability](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Maintainability](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory)
 
-GLPI (11 and 12) plugin template by parime. A new plugin starts compliant with the
-[common plugin charter](CHARTE.md) (in French: licence, translations, security, structure, logic,
-visual rules, menus, documentation, release) and with the common security checks
-([parime/glpi-plugin-security](https://github.com/parime/glpi-plugin-security)).
+GLPI (11 and 12) plugin that keeps the **IP phones** of the inventory up to date from the IPBX: the
+phones (model, MAC address, IP address, firmware, extension, user, last SIP registration) become
+native GLPI **Phone** items, with no manual entry.
 
-## Getting started
+> Version française : [README.md](README.md). Common plugin charter (in French):
+> [template CHARTE.md](https://github.com/parime/glpi-plugin-template/blob/main/CHARTE.md).
 
-1. **Use this template** on GitHub, then clone the new repository.
-2. Replace `monplugin` / `Monplugin` / `MONPLUGIN` / "Mon plugin" / "My plugin" with the plugin key
-   and name everywhere (file names, code, Twig, `.po`, `.github/workflows/security.yml`), and adapt
-   `NOTICE`, `CITATION.cff`, `tools/HEADER`, `AGENTS.md` and both READMEs.
-3. Delete `CHARTE.md` from the new repository: the single reference is the template's one.
-4. Protect the main branch and require the "security" and "CI" jobs.
+## Principles
+
+- **Read-only towards the IPBX**: the plugin reads the phones, it changes nothing on the IPBX.
+- **Native GLPI items**: phones, network ports with the MAC and IP address, lines for the
+  extensions, manufacturers, models and locations. What GLPI has no field for (firmware, last SIP
+  registration) is in the **IPBX** tab of the phone.
+- **Idempotent imports with a preview**: a phone is matched by its MAC address, then by its serial
+  number; running the same import again creates no duplicate. A preview shows what will be created
+  or changed before anything is written, and a log keeps the result of each import.
+- **Nothing is erased**: a value unknown to the source never replaces the GLPI one, and the name of
+  an existing phone is kept. A phone that no longer registers is **shown as absent**, never deleted.
+- **Entities and rights respected**: each matched phone must be updatable by the user; new phones
+  are created in the chosen entity.
+
+## Compatibility
+
+GLPI 11.0 to 12.x; PHP 8.2 to 8.5 (GLPI 12: 8.3 to 8.5).
+
+## Installation
+
+Copy the folder to `plugins/telephonyinventory` (or use the marketplace), then **Setup > Plugins**:
+install and enable. Give the **Telephony inventory** right to the relevant profiles (plugin tab in
+**Administration > Profiles**): read to consult, update to import.
+
+## Usage
+
+- **Assets > Telephony inventory**, **Phones** tab: the known phones, absent ones first (orange
+  badge), with their extension, user and last SIP registration.
+- **Import** tab: choose the entity and the CSV file exported from the IPBX, check the preview, then
+  confirm. First line: column names; separator semicolon, comma or tab; 2 MB and 5000 phones at most.
+  Recognised columns (English or French, case and accents ignored): MAC address, serial number,
+  name, manufacturer, model, firmware, IP address, extension ("Directory Number"), user (email
+  address or GLPI login), location, last registration. A MAC address or a serial number is required
+  on each line. Fictitious example: [docs/examples/postes-exemple.csv](docs/examples/postes-exemple.csv).
+- **Import log** tab: who imported which file, when, and the refused lines.
+- Phone form, **IPBX** tab: extension, addresses, firmware, last SIP registration and presence.
+- **Setup > Plugins > Telephony inventory**: delay after which a phone is absent (30 days by
+  default), check for new versions.
+
+Reading the IPBX directly (Mitel, FreePBX, Asterisk, Wazo) comes in later batches, see issue #1.
+
+## Documentation
+
+- [CHANGELOG.md](CHANGELOG.md) (in French)
+- [SECURITY.md](SECURITY.md): reporting a vulnerability.
 
 ## Reuse and citation
 
-GPL-3.0-or-later: keep each file header and `NOTICE`, and cite the original project (see
-`CITATION.cff`).
+This plugin is licensed under GPL-3.0-or-later: keep the header of each file and `NOTICE`, and cite
+the original project (see `CITATION.cff`).
 
-## Licence
+## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).

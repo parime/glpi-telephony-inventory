@@ -1,0 +1,136 @@
+<?php
+
+/**
+ * -------------------------------------------------------------------------
+ * Telephony inventory for GLPI
+ * Copyright (C) 2026 Vincent GUILLOTTE
+ * https://github.com/parime/glpi-telephony-inventory
+ * -------------------------------------------------------------------------
+ * LICENSE
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version. See LICENSE for the full text.
+ * -------------------------------------------------------------------------
+ */
+
+declare(strict_types=1);
+
+namespace GlpiPlugin\Telephonyinventory;
+
+use GlpiPlugin\Telephonyinventory\Install\Installer;
+use Phone;
+use Session;
+
+/**
+ * Ce que les sources disent de chaque téléphone de GLPI : adresse MAC, adresse IP, firmware,
+ * extension et dernier enregistrement SIP (table du plugin, une ligne par téléphone). La fiche du
+ * téléphone reste celle de GLPI ; ces valeurs s'affichent dans son onglet « IPBX ».
+ */
+final class PhoneInventory
+{
+    /** @return array<string, mixed>|null */
+    public static function forPhone(int $phonesId): ?array
+    {
+        global $DB;
+
+        $criteria = ['FROM' => Installer::PHONES, 'WHERE' => ['phones_id' => $phonesId], 'LIMIT' => 1];
+        foreach ($DB->request($criteria) as $row) {
+            return $row;
+        }
+
+        return null;
+    }
+
+    /** Téléphone déjà rapproché d'une adresse MAC lors d'un import précédent, 0 sinon. */
+    public static function phoneForMac(string $mac): int
+    {
+        global $DB;
+
+        $criteria = ['SELECT' => ['phones_id'], 'FROM' => Installer::PHONES, 'WHERE' => ['mac' => $mac], 'LIMIT' => 1];
+        foreach ($DB->request($criteria) as $row) {
+            return (int) $row['phones_id'];
+        }
+
+        return 0;
+    }
+
+    /**
+     * Enregistre ce que la source dit du téléphone. Une valeur inconnue de la source (chaîne vide,
+     * null) ne remplace pas la valeur connue.
+     */
+    public static function save(int $phonesId, PhoneRecord $record, string $source, int $importId): void
+    {
+        global $DB;
+
+        $values = array_filter([
+            'mac'               => (string) $record->mac,
+            'ip'                => (string) $record->ip,
+            'firmware'          => $record->firmware,
+            'extension'         => $record->extension,
+            'last_registration' => (string) $record->lastRegistration,
+        ], static fn (string $value): bool => $value !== '');
+        $values += [
+            'source'                               => $source,
+            'source_key'                           => $record->key(),
+            'plugin_telephonyinventory_imports_id' => $importId,
+            'date_mod'                             => Session::getCurrentTime(),
+        ];
+        if (self::forPhone($phonesId) === null) {
+            $DB->insert(Installer::PHONES, ['phones_id' => $phonesId] + $values);
+
+            return;
+        }
+        $DB->update(Installer::PHONES, $values, ['phones_id' => $phonesId]);
+    }
+
+    /** Hooks::ITEM_PURGE : un téléphone supprimé définitivement emporte sa ligne. */
+    public static function onPhonePurge(\CommonDBTM $item): void
+    {
+        global $DB;
+
+        if ($item instanceof Phone) {
+            $DB->delete(Installer::PHONES, ['phones_id' => (int) $item->getID()]);
+        }
+    }
+
+    /**
+     * Postes connus du plugin, dans les entités de la session, des plus anciennement enregistrés
+     * aux plus récents (les absents d'abord).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function overview(int $absentDays, int $limit = 500): array
+    {
+        global $DB;
+
+        $now = (string) Session::getCurrentTime();
+        $rows = [];
+        $iterator = $DB->request([
+            'SELECT'    => [
+                'glpi_phones.id AS phones_id', 'glpi_phones.name', 'glpi_phones.users_id',
+                Installer::PHONES . '.mac', Installer::PHONES . '.ip', Installer::PHONES . '.extension',
+                Installer::PHONES . '.firmware', Installer::PHONES . '.last_registration',
+            ],
+            'FROM'      => Installer::PHONES,
+            'INNER JOIN' => [
+                'glpi_phones' => ['ON' => [Installer::PHONES => 'phones_id', 'glpi_phones' => 'id']],
+            ],
+            'WHERE'     => ['glpi_phones.is_deleted' => 0] + getEntitiesRestrictCriteria('glpi_phones'),
+            'ORDER'     => [Installer::PHONES . '.last_registration ASC', 'glpi_phones.name ASC'],
+            'LIMIT'     => $limit,
+        ]);
+        foreach ($iterator as $row) {
+            $presence = Presence::of($row['last_registration'], $now, $absentDays);
+            $rows[] = $row + [
+                'url'      => Phone::getFormURLWithID((int) $row['phones_id']),
+                'user'     => (int) $row['users_id'] > 0 ? getUserName((int) $row['users_id']) : '',
+                'presence' => $presence,
+                'badge'    => Presence::badge($presence),
+            ];
+        }
+
+        return $rows;
+    }
+}

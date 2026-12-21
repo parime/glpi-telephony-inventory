@@ -2,9 +2,9 @@
 
 /**
  * -------------------------------------------------------------------------
- * Mon plugin for GLPI
+ * Telephony inventory for GLPI
  * Copyright (C) 2026 Vincent GUILLOTTE
- * https://github.com/parime/glpi-plugin-template
+ * https://github.com/parime/glpi-telephony-inventory
  * -------------------------------------------------------------------------
  * LICENSE
  *
@@ -17,9 +17,9 @@
 
 declare(strict_types=1);
 
-namespace GlpiPlugin\Monplugin\Tests\Integration;
+namespace GlpiPlugin\Telephonyinventory\Tests\Integration;
 
-use GlpiPlugin\Monplugin\Menu;
+use GlpiPlugin\Telephonyinventory\Menu;
 use PHPUnit\Framework\TestCase;
 
 /**
