@@ -635,3 +635,66 @@ msgstr "O Asterisk não respondeu a tempo."
 
 msgid "Asterisk sent an unexpected answer."
 msgstr "O Asterisk enviou uma resposta inesperada."
+
+msgid "The devices of Wazo Platform are read on request from the Import tab, through its REST API: a wazo-auth token, then the devices, lines and users of wazo-confd, read only. In Wazo, create a dedicated wazo-auth user whose policy only grants confd.devices.read, confd.lines.read and confd.users.read."
+msgstr "Os dispositivos do Wazo Platform são lidos sob demanda na aba Importar, pela sua API REST: um token do wazo-auth e depois os dispositivos, linhas e usuários do wazo-confd, somente leitura. No Wazo, crie um usuário wazo-auth dedicado cuja política conceda apenas confd.devices.read, confd.lines.read e confd.users.read."
+
+msgid "Wazo address"
+msgstr "Endereço do Wazo"
+
+msgid "Address of the Wazo server, without /api. The plugin calls /api/auth/0.1/token and /api/confd/1.1."
+msgstr "Endereço do servidor Wazo, sem /api. O plugin chama /api/auth/0.1/token e /api/confd/1.1."
+
+msgid "Wazo user"
+msgstr "Usuário do Wazo"
+
+msgid "A password is saved (encrypted with the GLPI key, never displayed). Leave empty to keep it."
+msgstr "Há uma senha salva (criptografada com a chave do GLPI, nunca exibida). Deixe em branco para mantê-la."
+
+msgid "No password saved yet."
+msgstr "Nenhuma senha salva ainda."
+
+msgid "Forget the saved password"
+msgstr "Esquecer a senha salva"
+
+msgid "Tenant"
+msgstr "Locatário"
+
+msgid "Optional UUID of the tenant to read (Wazo-Tenant header). Empty: the tenant of the Wazo user."
+msgstr "UUID opcional do locatário a ler (cabeçalho Wazo-Tenant). Vazio: o locatário do usuário do Wazo."
+
+msgid "Off: only HTTPS addresses are read. Turn it on only for a test network: the password and the token would travel in clear text."
+msgstr "Desativado: apenas endereços HTTPS são lidos. Ative somente em uma rede de testes: a senha e o token trafegariam em texto claro."
+
+msgid "Read the phones from Wazo Platform"
+msgstr "Ler os telefones do Wazo Platform"
+
+msgid "Reads the devices of Wazo Platform through its REST API (wazo-confd, read only): MAC address, IP address, serial number, manufacturer, model and firmware, with the extension and the user of their first line. Phones are matched by device, then by MAC address: a phone already imported from a CSV file is completed, not duplicated."
+msgstr "Lê os dispositivos do Wazo Platform pela sua API REST (wazo-confd, somente leitura): endereço MAC, endereço IP, número de série, fabricante, modelo e firmware, com o ramal e o usuário da sua primeira linha. Os telefones são associados pelo dispositivo e depois pelo endereço MAC: um telefone já importado de um arquivo CSV é completado, não duplicado."
+
+msgid "Wazo is not set up yet: its address, user and password are entered in the Wazo tab of the plugin settings."
+msgstr "O Wazo ainda não está configurado: endereço, usuário e senha são informados na aba Wazo das configurações do plugin."
+
+msgid "Device without a valid identifier"
+msgstr "Dispositivo sem identificador válido"
+
+msgid "Wazo is not set up: fill in its address, user and password in the plugin settings."
+msgstr "O Wazo não está configurado: informe endereço, usuário e senha nas configurações do plugin."
+
+msgid "Wazo uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin settings."
+msgstr "O Wazo usa HTTP sem criptografia: use HTTPS ou permita HTTP nas configurações do plugin."
+
+msgid "GLPI does not allow requests to this Wazo address (server-side URL allowlist of GLPI)."
+msgstr "O GLPI não permite requisições para este endereço do Wazo (lista de endereços permitidos do servidor do GLPI)."
+
+msgid "Wazo could not be reached. Check its address and that GLPI can reach it."
+msgstr "Não foi possível acessar o Wazo. Verifique o endereço e se o GLPI consegue alcançá-lo."
+
+msgid "Wazo refused the user or password (wazo-auth)."
+msgstr "O Wazo recusou o usuário ou a senha (wazo-auth)."
+
+msgid "The Wazo user may not read the devices, lines or users: its policy needs confd.devices.read, confd.lines.read and confd.users.read, and the tenant must be its own or a sub-tenant."
+msgstr "O usuário do Wazo não pode ler os dispositivos, linhas ou usuários: sua política precisa de confd.devices.read, confd.lines.read e confd.users.read, e o locatário deve ser o seu ou um sublocatário."
+
+msgid "Wazo sent an unexpected answer. Check that the address is the one of the Wazo server, without /api."
+msgstr "O Wazo enviou uma resposta inesperada. Verifique se o endereço é o do servidor Wazo, sem /api."

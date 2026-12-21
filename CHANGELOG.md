@@ -47,6 +47,16 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
   CSV complété). Un IPBX ne remplace jamais un fabricant ou un modèle déjà renseigné dans GLPI.
   Réglages dans l'onglet **Asterisk** de la page du plugin. Testé contre le faux serveur AMI de
   glpi-test-lab, bâti sur la documentation d'Asterisk. 23 chaînes traduites dans les 18 langues.
+- **Lecture des postes de Wazo Platform** (#25). Dans l'onglet Import, un clic lit les appareils de
+  Wazo par son API REST : jeton wazo-auth (`POST /api/auth/0.1/token`), puis `GET` des appareils,
+  lignes et utilisateurs (vue `directory`) de wazo-confd, page par page, et aucune autre requête.
+  Adresse MAC, adresse IP, numéro de série, fabricant, modèle et firmware de chaque appareil ;
+  extension, nom et utilisateur (par son adresse e-mail) de sa première ligne. Rapprochement par la
+  clé `wazo:<appareil>` puis par l'adresse MAC ; une ligne sans appareil (WebRTC) est ignorée. Même
+  aperçu, même confirmation et même journal que les autres sources. Réglages dans l'onglet **Wazo**
+  de la page du plugin : adresse, utilisateur, mot de passe, tenant facultatif, HTTP non chiffré
+  refusé sauf choix explicite. Testé contre le faux serveur Wazo de glpi-test-lab, bâti sur les
+  spécifications OpenAPI publiées par Wazo.
 
 ### Fixed
 
@@ -62,6 +72,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 - Secret du compte AMI d'Asterisk chiffré de la même façon ; identifiant et secret contenant un
   retour à la ligne refusés (ils ajouteraient des champs au message AMI) ; certificat vérifié en
   TLS (#24).
+- Mot de passe du compte Wazo chiffré de la même façon, jamais renvoyé au navigateur ; client HTTP
+  de GLPI sans redirection ; seules les ACL de lecture `confd.devices.read`, `confd.lines.read` et
+  `confd.users.read` sont nécessaires, et les `GET` qui modifient un appareil (`synchronize`,
+  `autoprov`) ne sont jamais appelés (#25).
 
 - **Appels HTTP sortants soumis à la liste d'adresses autorisées de GLPI 11**
   (`GLPI_SERVERSIDE_URL_ALLOWLIST`, `Toolbox::isUrlSafe()`), comme les webhooks et flux RSS du cœur :

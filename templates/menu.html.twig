@@ -300,5 +300,37 @@
             {% endif %}
          </div>
       </form>
+
+      <form method="post" action="{{ import_url }}" class="mt-3">
+         <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
+         <div class="card" style="max-width: 1100px;">
+            <div class="card-header">
+               <h3 class="card-title"><i class="ti ti-cloud me-2"></i>{{ __('Read the phones from Wazo Platform', 'telephonyinventory') }}</h3>
+            </div>
+            <div class="card-body">
+               <p class="text-muted">{{ __('Reads the devices of Wazo Platform through its REST API (wazo-confd, read only): MAC address, IP address, serial number, manufacturer, model and firmware, with the extension and the user of their first line. Phones are matched by device, then by MAC address: a phone already imported from a CSV file is completed, not duplicated.', 'telephonyinventory') }}</p>
+               {% if wazo_ready %}
+                  {{ fields_macros.dropdownField('Entity', 'entities_id', entity, __('Entity'), {
+                     'rand': 'wazo',
+                     'add_field_html': '<div class="form-hint">' ~ __('New phones and lines are created in this entity.', 'telephonyinventory')|e ~ '</div>',
+                  }) }}
+               {% else %}
+                  <div class="alert alert-info mb-0">
+                     <i class="ti ti-info-circle me-1"></i>{{ __('Wazo is not set up yet: its address, user and password are entered in the Wazo tab of the plugin settings.', 'telephonyinventory') }}
+                     {% if can_configure %}
+                        <a href="{{ config_url }}" class="ms-1">{{ __('Open the plugin settings', 'telephonyinventory') }}</a>
+                     {% endif %}
+                  </div>
+               {% endif %}
+            </div>
+            {% if wazo_ready %}
+               <div class="card-footer">
+                  <button type="submit" name="wazo" value="1" class="btn btn-primary">
+                     <i class="ti ti-eye me-1"></i>{{ __('Preview', 'telephonyinventory') }}
+                  </button>
+               </div>
+            {% endif %}
+         </div>
+      </form>
    {% endif %}
 </div>
