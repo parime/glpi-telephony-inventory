@@ -2,9 +2,9 @@
 
 /**
  * -------------------------------------------------------------------------
- * Mon plugin for GLPI
+ * Telephony inventory for GLPI
  * Copyright (C) 2026 Vincent GUILLOTTE
- * https://github.com/parime/glpi-plugin-template
+ * https://github.com/parime/glpi-telephony-inventory
  * -------------------------------------------------------------------------
  * LICENSE
  *
@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace GlpiPlugin\Monplugin;
+namespace GlpiPlugin\Telephonyinventory;
 
 use CommonGLPI;
 use Glpi\Application\View\TemplateRenderer;
@@ -41,7 +41,7 @@ class Profile extends CommonGLPI
         if (!self::canManage($item)) {
             return false;
         }
-        TemplateRenderer::getInstance()->display('@monplugin/profile_rights.html.twig', [
+        TemplateRenderer::getInstance()->display('@telephonyinventory/profile_rights.html.twig', [
             'item'   => $item,
             'title'  => Menu::getTypeName(),
             'rights' => [

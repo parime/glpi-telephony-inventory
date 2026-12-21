@@ -2,9 +2,9 @@
 
 /**
  * -------------------------------------------------------------------------
- * Mon plugin for GLPI
+ * Telephony inventory for GLPI
  * Copyright (C) 2026 Vincent GUILLOTTE
- * https://github.com/parime/glpi-plugin-template
+ * https://github.com/parime/glpi-telephony-inventory
  * -------------------------------------------------------------------------
  * LICENSE
  *
@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace GlpiPlugin\Monplugin\Tests\Unit;
+namespace GlpiPlugin\Telephonyinventory\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 
@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class SubtleColorClassesTest extends TestCase
 {
-    private const PLUGIN_KEY = 'monplugin';
+    private const PLUGIN_KEY = 'telephonyinventory';
 
     private const ROOT = __DIR__ . '/../..';
 

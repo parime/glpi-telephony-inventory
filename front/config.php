@@ -2,7 +2,7 @@
 
 /**
  * -------------------------------------------------------------------------
- * Mon plugin for GLPI
+ * Telephony inventory for GLPI
  * Copyright (C) 2026 Vincent GUILLOTTE
  * https://github.com/parime/glpi-telephony-inventory
  * -------------------------------------------------------------------------
@@ -16,9 +16,9 @@
  */
 
 use Glpi\Application\View\TemplateRenderer;
-use GlpiPlugin\Monplugin\Config;
-use GlpiPlugin\Monplugin\Menu;
-use GlpiPlugin\Monplugin\PluginVersion;
+use GlpiPlugin\Telephonyinventory\Config;
+use GlpiPlugin\Telephonyinventory\Menu;
+use GlpiPlugin\Telephonyinventory\PluginVersion;
 
 // Page de configuration du plugin (Configuration > Plugins > Mon plugin) : le seul endroit où le
 // plugin se règle (charte section 9). Réservée au droit de configuration de GLPI.
@@ -27,19 +27,19 @@ Session::checkRight('config', UPDATE);
 if (isset($_POST['update'])) {
     // Jeton CSRF vérifié par GLPI (csrf_compliant) ; valeurs validées par Config::save().
     Config::save($_POST);
-    Session::addMessageAfterRedirect(__('Settings saved.', 'monplugin'));
+    Session::addMessageAfterRedirect(__('Settings saved.', 'telephonyinventory'));
     Html::back();
 }
 
 $values = Config::load();
 // Encadré « Version du plugin » (charte section 9 bis) : clé du plugin et dépôt GitHub en paramètres.
-$pluginVersion = (new PluginVersion('monplugin', 'parime/glpi-telephony-inventory', PLUGIN_MONPLUGIN_VERSION))
+$pluginVersion = (new PluginVersion('telephonyinventory', 'parime/glpi-telephony-inventory', PLUGIN_TELEPHONYINVENTORY_VERSION))
     ->status($values['version_check'] === '1');
 
 Html::header(Menu::getTypeName(), '', 'config', 'plugin');
-TemplateRenderer::getInstance()->display('@monplugin/config.html.twig', [
+TemplateRenderer::getInstance()->display('@telephonyinventory/config.html.twig', [
     'values'         => $values,
-    'version'        => PLUGIN_MONPLUGIN_VERSION,
+    'version'        => PLUGIN_TELEPHONYINVENTORY_VERSION,
     'plugin_version' => $pluginVersion,
 ]);
 Html::footer();

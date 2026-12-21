@@ -2,9 +2,9 @@
 
 /**
  * -------------------------------------------------------------------------
- * Mon plugin for GLPI
+ * Telephony inventory for GLPI
  * Copyright (C) 2026 Vincent GUILLOTTE
- * https://github.com/parime/glpi-plugin-template
+ * https://github.com/parime/glpi-telephony-inventory
  * -------------------------------------------------------------------------
  * LICENSE
  *
@@ -49,7 +49,7 @@ if (!class_exists(HttpClient::class, false)) {
     }
 }
 
-namespace GlpiPlugin\Monplugin\Tests\Unit\Fixtures;
+namespace GlpiPlugin\Telephonyinventory\Tests\Unit\Fixtures;
 
 /** Réponse du client Symfony : seules les méthodes lues par Http::getWithGlpi12(). */
 final class FakeResponse

@@ -73,8 +73,8 @@ jobs:
     name: "PHPUnit (intégration, GLPI 11, couverture)"
     runs-on: ubuntu-latest
     env:
-      # Clé du plugin : dossier dans plugins/ (à remplacer avec « monplugin » partout ailleurs).
-      PLUGIN_KEY: monplugin
+      # Clé du plugin : dossier dans plugins/ (à remplacer avec « telephonyinventory » partout ailleurs).
+      PLUGIN_KEY: telephonyinventory
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (SHA pinned)
         with:
@@ -145,4 +145,4 @@ jobs:
       unit-command: composer global require --quiet phpunit/phpunit:^11 && "$(composer global config bin-dir --absolute --quiet)/phpunit"
       coverage-artifacts: coverage-integration-*
       # Dossier du plugin dans le conteneur GLPI du job integration.
-      coverage-source-root: /var/www/glpi/plugins/monplugin
+      coverage-source-root: /var/www/glpi/plugins/telephonyinventory

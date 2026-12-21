@@ -18,7 +18,7 @@ visuel, menus, documentation, publication) et avec les contrôles de sécurité 
 | Droits attribuables depuis les profils | `src/Profile.php`, `templates/profile_rights.html.twig` |
 | Installation, désinstallation sans reste | `hook.php` |
 | Visuel commun : encadré d'aide, badges, onglets de rubrique, configuration en onglets | `templates/_page_help.html.twig`, `_badge.html.twig`, `_section_nav.html.twig`, `menu.html.twig`, `config.html.twig` |
-| Classes `bg-X-subtle` / `text-X-emphasis` des couleurs nommées de Tabler (badges, clair et sombre) | `public/css/monplugin.css` (hook `ADD_CSS`), `tests/Unit/SubtleColorClassesTest.php` |
+| Classes `bg-X-subtle` / `text-X-emphasis` des couleurs nommées de Tabler (badges, clair et sombre) | `public/css/telephonyinventory.css` (hook `ADD_CSS`), `tests/Unit/SubtleColorClassesTest.php` |
 | 18 langues, msgid en anglais, `.pot`, variantes régionales | `locales/`, `.github/scripts/sync-locale-variants.sh` |
 | Licence et attribution | `LICENSE`, `NOTICE`, `CITATION.cff`, `AGENTS.md`, `tools/HEADER` |
 | Documentation | `README.md`, `README.en.md`, `CHANGELOG.md`, `SECURITY.md` |
@@ -27,7 +27,7 @@ visuel, menus, documentation, publication) et avec les contrôles de sécurité 
 ## Démarrer un plugin
 
 1. **Use this template** sur GitHub, puis cloner le nouveau dépôt.
-2. Remplacer `monplugin` / `Monplugin` / `MONPLUGIN` / « Mon plugin » / « My plugin » par la clé et
+2. Remplacer `telephonyinventory` / `Telephonyinventory` / `TELEPHONYINVENTORY` / « Mon plugin » / « My plugin » par la clé et
    le nom du plugin, dans les noms de fichiers comme dans le code, les Twig, les `.po` et
    `.github/workflows/security.yml`. Adapter `NOTICE`, `CITATION.cff`, `tools/HEADER` (et l'en-tête
    des fichiers), `AGENTS.md` et les README.

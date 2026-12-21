@@ -2,9 +2,9 @@
 
 /**
  * -------------------------------------------------------------------------
- * Mon plugin for GLPI
+ * Telephony inventory for GLPI
  * Copyright (C) 2026 Vincent GUILLOTTE
- * https://github.com/parime/glpi-plugin-template
+ * https://github.com/parime/glpi-telephony-inventory
  * -------------------------------------------------------------------------
  * LICENSE
  *
@@ -17,10 +17,10 @@
 
 declare(strict_types=1);
 
-namespace GlpiPlugin\Monplugin\Tests\Integration;
+namespace GlpiPlugin\Telephonyinventory\Tests\Integration;
 
-use GlpiPlugin\Monplugin\Compat\Http;
-use GlpiPlugin\Monplugin\PluginVersion;
+use GlpiPlugin\Telephonyinventory\Compat\Http;
+use GlpiPlugin\Telephonyinventory\PluginVersion;
 
 /**
  * "Plugin version" component with the real GLPI cache (storage and removal on uninstall), and the
@@ -43,18 +43,18 @@ final class VersionCacheHttpTest extends IntegrationTestCase
                 'assets'   => [],
             ])];
         };
-        PluginVersion::uninstall('monplugin');
+        PluginVersion::uninstall('telephonyinventory');
 
-        $status = (new PluginVersion('monplugin', 'parime/glpi-plugin-template', '0.1.0', $fetch))->status();
+        $status = (new PluginVersion('telephonyinventory', 'parime/glpi-plugin-template', '0.1.0', $fetch))->status();
         $this->assertSame(PluginVersion::STATE_UPDATE_AVAILABLE, $status['state']);
-        $this->assertIsArray($GLPI_CACHE->get(PluginVersion::cacheKey('monplugin')));
+        $this->assertIsArray($GLPI_CACHE->get(PluginVersion::cacheKey('telephonyinventory')));
 
         // Second display within 12 hours: read from the cache, GitHub is not called again.
-        (new PluginVersion('monplugin', 'parime/glpi-plugin-template', '0.1.0', $fetch))->status();
+        (new PluginVersion('telephonyinventory', 'parime/glpi-plugin-template', '0.1.0', $fetch))->status();
         $this->assertSame(1, $calls);
 
-        PluginVersion::uninstall('monplugin');
-        $this->assertNull($GLPI_CACHE->get(PluginVersion::cacheKey('monplugin')));
+        PluginVersion::uninstall('telephonyinventory');
+        $this->assertNull($GLPI_CACHE->get(PluginVersion::cacheKey('telephonyinventory')));
     }
 
     public function testHttpReturnsStatusCodesAndThrowsOnNetworkFailure(): void
@@ -63,13 +63,13 @@ final class VersionCacheHttpTest extends IntegrationTestCase
             $this->markTestSkipped('GLPI 12: the core client refuses localhost (private network) by design.');
         }
 
-        $missing = Http::get('http://localhost/plugins/monplugin/front/does-not-exist.php', [], 5);
+        $missing = Http::get('http://localhost/plugins/telephonyinventory/front/does-not-exist.php', [], 5);
         $this->assertSame(404, $missing['status']);
         $this->assertIsString($missing['body']);
         $this->assertIsArray($missing['headers']);
 
         $this->expectException(\Throwable::class);
-        Http::get('http://monplugin-test.invalid/', [], 2);
+        Http::get('http://telephonyinventory-test.invalid/', [], 2);
     }
 
     public function testUrlRefusedByGlpiAllowlistIsNeverFetched(): void

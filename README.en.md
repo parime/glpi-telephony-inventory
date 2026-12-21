@@ -10,7 +10,7 @@ visual rules, menus, documentation, release) and with the common security checks
 ## Getting started
 
 1. **Use this template** on GitHub, then clone the new repository.
-2. Replace `monplugin` / `Monplugin` / `MONPLUGIN` / "Mon plugin" / "My plugin" with the plugin key
+2. Replace `telephonyinventory` / `Telephonyinventory` / `TELEPHONYINVENTORY` / "Mon plugin" / "My plugin" with the plugin key
    and name everywhere (file names, code, Twig, `.po`, `.github/workflows/security.yml`), and adapt
    `NOTICE`, `CITATION.cff`, `tools/HEADER`, `AGENTS.md` and both READMEs.
 3. Delete `CHARTE.md` from the new repository: the single reference is the template's one.

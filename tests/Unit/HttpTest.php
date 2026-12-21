@@ -2,9 +2,9 @@
 
 /**
  * -------------------------------------------------------------------------
- * Mon plugin for GLPI
+ * Telephony inventory for GLPI
  * Copyright (C) 2026 Vincent GUILLOTTE
- * https://github.com/parime/glpi-plugin-template
+ * https://github.com/parime/glpi-telephony-inventory
  * -------------------------------------------------------------------------
  * LICENSE
  *
@@ -17,13 +17,13 @@
 
 declare(strict_types=1);
 
-namespace GlpiPlugin\Monplugin\Tests\Unit;
+namespace GlpiPlugin\Telephonyinventory\Tests\Unit;
 
 use Glpi\Toolbox\HttpClient;
-use GlpiPlugin\Monplugin\Compat\Http;
-use GlpiPlugin\Monplugin\Menu;
-use GlpiPlugin\Monplugin\Tests\Unit\Fixtures\FakeHttpException;
-use GlpiPlugin\Monplugin\Tests\Unit\Fixtures\FakeResponse;
+use GlpiPlugin\Telephonyinventory\Compat\Http;
+use GlpiPlugin\Telephonyinventory\Menu;
+use GlpiPlugin\Telephonyinventory\Tests\Unit\Fixtures\FakeHttpException;
+use GlpiPlugin\Telephonyinventory\Tests\Unit\Fixtures\FakeResponse;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../../src/Compat/Http.php';

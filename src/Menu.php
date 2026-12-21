@@ -2,9 +2,9 @@
 
 /**
  * -------------------------------------------------------------------------
- * Mon plugin for GLPI
+ * Telephony inventory for GLPI
  * Copyright (C) 2026 Vincent GUILLOTTE
- * https://github.com/parime/glpi-plugin-template
+ * https://github.com/parime/glpi-telephony-inventory
  * -------------------------------------------------------------------------
  * LICENSE
  *
@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace GlpiPlugin\Monplugin;
+namespace GlpiPlugin\Telephonyinventory;
 
 use CommonGLPI;
 
@@ -28,7 +28,7 @@ use CommonGLPI;
  */
 class Menu extends CommonGLPI
 {
-    public const RIGHTNAME = 'plugin_monplugin';
+    public const RIGHTNAME = 'plugin_telephonyinventory';
 
     /*
      * Pas de redéclaration de $rightname : CommonGLPI la déclare sans type en GLPI 11 et typée
@@ -42,7 +42,7 @@ class Menu extends CommonGLPI
 
     public static function getTypeName($nb = 0)
     {
-        return __('My plugin', 'monplugin');
+        return __('My plugin', 'telephonyinventory');
     }
 
     public static function getIcon()

@@ -2,9 +2,9 @@
 
 /**
  * -------------------------------------------------------------------------
- * Mon plugin for GLPI
+ * Telephony inventory for GLPI
  * Copyright (C) 2026 Vincent GUILLOTTE
- * https://github.com/parime/glpi-plugin-template
+ * https://github.com/parime/glpi-telephony-inventory
  * -------------------------------------------------------------------------
  * LICENSE
  *
@@ -17,16 +17,16 @@
 
 declare(strict_types=1);
 
-namespace GlpiPlugin\Monplugin;
+namespace GlpiPlugin\Telephonyinventory;
 
 /**
- * Réglages du plugin, dans la table de configuration du cœur (contexte « plugin:monplugin »).
+ * Réglages du plugin, dans la table de configuration du cœur (contexte « plugin:telephonyinventory »).
  * Saisis uniquement depuis la page du plugin (front/config.php), retirés à la désinstallation.
  * Chaque valeur est validée ici, jamais reprise telle quelle de la requête.
  */
 final class Config
 {
-    private const CONTEXT = 'plugin:monplugin';
+    private const CONTEXT = 'plugin:telephonyinventory';
 
     /** @var array<string, string> */
     public const DEFAULTS = [

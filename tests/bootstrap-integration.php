@@ -2,9 +2,9 @@
 
 /**
  * -------------------------------------------------------------------------
- * Mon plugin for GLPI
+ * Telephony inventory for GLPI
  * Copyright (C) 2026 Vincent GUILLOTTE
- * https://github.com/parime/glpi-plugin-template
+ * https://github.com/parime/glpi-telephony-inventory
  * -------------------------------------------------------------------------
  * LICENSE
  *
@@ -24,7 +24,7 @@ declare(strict_types=1);
  * each test rolls its database changes back, but GLPI itself may write elsewhere (cache, files).
  *
  * GLPI_ROOT_DIR: GLPI root (the folder with vendor/ and bin/console); default: this plugin
- * installed in <glpi>/plugins/monplugin/.
+ * installed in <glpi>/plugins/telephonyinventory/.
  */
 
 $glpiRoot = getenv('GLPI_ROOT_DIR') ?: dirname(__DIR__, 3);
@@ -40,8 +40,8 @@ $kernel = new \Glpi\Kernel\Kernel();
 $GLOBALS['kernel'] = $kernel;
 $kernel->boot();
 
-if (!\Plugin::isPluginActive('monplugin')) {
-    fwrite(STDERR, "Plugin 'monplugin' is not installed and active on this GLPI instance.\n");
+if (!\Plugin::isPluginActive('telephonyinventory')) {
+    fwrite(STDERR, "Plugin 'telephonyinventory' is not installed and active on this GLPI instance.\n");
     exit(1);
 }
 
