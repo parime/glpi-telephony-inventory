@@ -5,33 +5,55 @@
     <state>stable</state>
     <description>
         <short>
-            <fr>Inventaire automatique des téléphones IP depuis les IPBX (CSV, FreePBX, Asterisk, Wazo), en objets Téléphone natifs.</fr>
-            <en>Automatic inventory of IP phones from the IPBX (CSV, FreePBX, Asterisk, Wazo), as native GLPI phones.</en>
+            <fr>Arrêtez de saisir vos téléphones IP à la main : GLPI les crée et les tient à jour depuis FreePBX, Asterisk, Wazo ou l’export CSV de n’importe quel IPBX.</fr>
+            <en>Stop typing your IP phones by hand: GLPI creates and updates them from FreePBX, Asterisk, Wazo or the CSV export of any IPBX.</en>
         </short>
         <long>
             <fr>
-                Inventaire téléphonie tient à jour les téléphones IP du parc depuis les IPBX, en lecture seule
-                vers l'IPBX : les postes deviennent des objets Téléphone natifs de GLPI (fabricant, modèle,
-                adresse MAC et adresse IP sur un port réseau, ligne de l'extension, utilisateur), sans saisie à
-                la main.
+Les téléphones IP sont souvent les grands absents du parc : saisis à la main, jamais à jour, sans lien avec l’utilisateur ni la ligne. Inventaire téléphonie les lit dans vos IPBX et en fait de vrais objets Téléphone de GLPI.
 
-                Sources : export CSV de n'importe quel IPBX, API GraphQL de FreePBX, AMI d'Asterisk (contacts
-                PJSIP, User-Agent SIP) et API REST de Wazo Platform (wazo-auth et wazo-confd). Chaque import
-                montre un aperçu de ce qui sera créé ou modifié avant toute écriture, rapproche les postes sans
-                doublon (clé de la source, adresse MAC, numéro de série, extension) et garde un journal. Les
-                secrets des IPBX sont chiffrés par la clé de GLPI. Un poste qui ne s'enregistre plus est
-                signalé absent, jamais supprimé.
+Compatible GLPI 11 et 12, PHP 8.2 et plus.
+
+**De vrais téléphones GLPI, pas une liste à part**
+
+- Fabricant, modèle, adresse MAC et adresse IP sur un port réseau, ligne de l’extension, utilisateur et lieu, dans les objets natifs de GLPI.
+- Firmware, dernier enregistrement SIP et présence du poste dans l’onglet IPBX de la fiche.
+
+**Vos IPBX, en lecture seule**
+
+- FreePBX par son API GraphQL, Asterisk par l’AMI (contacts PJSIP, modèle et firmware déduits du User-Agent), Wazo Platform par son API REST.
+- N’importe quel autre IPBX par un export CSV, colonnes reconnues en français ou en anglais.
+
+**Des imports sans mauvaise surprise**
+
+- Aperçu de ce qui sera créé ou modifié avant toute écriture, rapprochement sans doublon (adresse MAC, numéro de série, extension), journal des imports.
+- Un poste qui ne s’enregistre plus est signalé absent, jamais supprimé ; une valeur déjà saisie dans GLPI n’est pas écrasée par une valeur inconnue.
+- Secrets des IPBX chiffrés par la clé de GLPI, jamais réaffichés ; entités et droits respectés.
+
+Logiciel libre (GPL), auto-hébergé.
             </fr>
             <en>
-                Telephony inventory keeps the IP phones of the fleet up to date from the IPBX, read only towards
-                the IPBX: phones become native GLPI Phone objects (manufacturer, model, MAC and IP address on a
-                network port, line of the extension, user), with no manual entry.
+IP phones are often missing from the asset inventory: typed by hand, never up to date, with no link to the user or the line. Telephony inventory reads them from your IPBX and turns them into real GLPI Phone items.
 
-                Sources: CSV export of any IPBX, FreePBX GraphQL API, Asterisk AMI (PJSIP contacts, SIP
-                User-Agent) and the Wazo Platform REST API (wazo-auth and wazo-confd). Every import shows a
-                preview of what will be created or changed before writing anything, matches phones without
-                duplicates (source key, MAC address, serial number, extension) and keeps a log. IPBX secrets are
-                encrypted with the GLPI key. A phone that no longer registers is flagged absent, never deleted.
+Compatible with GLPI 11 and 12, PHP 8.2 and later.
+
+**Real GLPI phones, not a separate list**
+
+- Manufacturer, model, MAC and IP address on a network port, line of the extension, user and location, in native GLPI objects.
+- Firmware, last SIP registration and presence of the phone in the IPBX tab of the item.
+
+**Your IPBX, read only**
+
+- FreePBX through its GraphQL API, Asterisk through the AMI (PJSIP contacts, model and firmware derived from the User-Agent), Wazo Platform through its REST API.
+- Any other IPBX through a CSV export, columns recognised in English or French.
+
+**Imports without bad surprises**
+
+- Preview of what will be created or changed before writing anything, matching without duplicates (MAC address, serial number, extension), import log.
+- A phone that no longer registers is flagged absent, never deleted; a value already set in GLPI is not overwritten by an unknown one.
+- IPBX secrets encrypted with the GLPI key, never shown again; entities and rights respected.
+
+Free software (GPL), self-hosted.
             </en>
         </long>
     </description>
@@ -69,20 +91,30 @@
         <fr>
             <tag>téléphonie</tag>
             <tag>téléphone IP</tag>
+            <tag>VoIP</tag>
+            <tag>SIP</tag>
             <tag>inventaire</tag>
             <tag>IPBX</tag>
             <tag>Asterisk</tag>
             <tag>FreePBX</tag>
             <tag>Wazo</tag>
+            <tag>import CSV</tag>
+            <tag>adresse MAC</tag>
+            <tag>gestion de parc</tag>
         </fr>
         <en>
             <tag>telephony</tag>
             <tag>IP phone</tag>
+            <tag>VoIP</tag>
+            <tag>SIP</tag>
             <tag>inventory</tag>
             <tag>IPBX</tag>
             <tag>Asterisk</tag>
             <tag>FreePBX</tag>
             <tag>Wazo</tag>
+            <tag>CSV import</tag>
+            <tag>MAC address</tag>
+            <tag>asset management</tag>
         </en>
     </tags>
 </root>

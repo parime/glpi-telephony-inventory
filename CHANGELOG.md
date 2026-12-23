@@ -7,6 +7,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Documentation
+
+- **Présentation du plugin revue** (catalogue des plugins GLPI et README). La description longue du
+  catalogue était indentée de 16 espaces, ce que le rendu Markdown du catalogue affiche en bloc de
+  code à police fixe : elle est réécrite sans indentation, en sections avec de vraies listes.
+  Mots-clés : 12 par langue, alignés FR/EN (VoIP, SIP, import CSV, adresse MAC, gestion de parc).
+  README : accroche en tête.
+
 ## [1.0.1] - 2026-12-21
 
 ### Fixed
