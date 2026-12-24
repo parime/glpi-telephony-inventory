@@ -14,6 +14,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
   code à police fixe : elle est réécrite sans indentation, en sections avec de vraies listes.
   Mots-clés : 12 par langue, alignés FR/EN (VoIP, SIP, import CSV, adresse MAC, gestion de parc).
   README : accroche en tête.
+- **Captures d'écran pour le catalogue** (`docs/screenshots/`), prises sur la version publiée
+  avec des données fictives (société « Démo SA ») : sources IPBX (FreePBX, Asterisk, Wazo),
+  réglage d'une connexion Asterisk, aperçu avant écriture, postes avec leur dernier
+  enregistrement SIP, téléphones créés dans GLPI, journal des imports.
 
 ## [1.0.1] - 2026-12-21
 
