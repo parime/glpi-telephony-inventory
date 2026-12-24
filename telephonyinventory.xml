@@ -117,4 +117,12 @@ Free software (GPL), self-hosted.
             <tag>asset management</tag>
         </en>
     </tags>
+    <screenshots>
+        <screenshot>https://raw.githubusercontent.com/parime/glpi-telephony-inventory/main/docs/screenshots/01-sources-ipbx.png</screenshot>
+        <screenshot>https://raw.githubusercontent.com/parime/glpi-telephony-inventory/main/docs/screenshots/02-connexion-asterisk.png</screenshot>
+        <screenshot>https://raw.githubusercontent.com/parime/glpi-telephony-inventory/main/docs/screenshots/03-apercu-avant-ecriture.png</screenshot>
+        <screenshot>https://raw.githubusercontent.com/parime/glpi-telephony-inventory/main/docs/screenshots/04-postes-et-enregistrement-sip.png</screenshot>
+        <screenshot>https://raw.githubusercontent.com/parime/glpi-telephony-inventory/main/docs/screenshots/05-telephones-glpi.png</screenshot>
+        <screenshot>https://raw.githubusercontent.com/parime/glpi-telephony-inventory/main/docs/screenshots/06-journal-des-imports.png</screenshot>
+    </screenshots>
 </root>

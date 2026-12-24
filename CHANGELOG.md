@@ -18,6 +18,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
   avec des données fictives (société « Démo SA ») : sources IPBX (FreePBX, Asterisk, Wazo),
   réglage d'une connexion Asterisk, aperçu avant écriture, postes avec leur dernier
   enregistrement SIP, téléphones créés dans GLPI, journal des imports.
+- **Catalogue des plugins** : `telephonyinventory.xml` déclare les six captures.
 
 ## [1.0.1] - 2026-12-21
 
