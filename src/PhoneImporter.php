@@ -58,6 +58,26 @@ final class PhoneImporter
     public const WARN_USER_UNKNOWN = 'user_unknown';
     public const WARN_NO_LINE_RIGHT = 'no_line_right';
 
+    /**
+     * Postes écrits par transaction (#40). Sans transaction, chaque écriture de GLPI (téléphone, port
+     * réseau, nom réseau, adresse IP, ligne, historique...) est validée seule : sur un serveur dont le
+     * disque synchronise lentement, 12 postes prenaient plus de 30 secondes. Par lots, un import de
+     * 5 000 lignes ne garde pas les tables verrouillées d'un bout à l'autre.
+     */
+    public const BATCH_SIZE = 50;
+
+    /** @var array<string, int> utilisateur de GLPI par adresse e-mail ou identifiant */
+    private array $users = [];
+
+    /** @var array<string, int> identifiant d'intitulé par type et valeur (fabricant, modèle, lieu) */
+    private array $dropdownIds = [];
+
+    /** @var array<string, list<string>> noms d'intitulé par table et identifiant */
+    private array $dropdownNames = [];
+
+    /** @var array<string, int> ligne téléphonique par extension */
+    private array $lines = [];
+
     public function __construct(private readonly int $entityId)
     {
     }
@@ -86,47 +106,91 @@ final class PhoneImporter
         $counts = ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'rejected' => count($rejected)];
         $details = $rejected;
         $done = [];
-        foreach ($this->plan($records) as $plan) {
-            $record = $plan['record'];
-            foreach ($plan['warnings'] as $warning) {
-                $details[] = ['line' => $record->line, 'reason' => $warning, 'value' => $record->user];
-            }
-            switch ($plan['action']) {
-                case self::ACTION_REFUSED:
-                    $counts['rejected']++;
-                    $details[] = [
-                        'line' => $record->line, 'reason' => $plan['reason'], 'value' => $record->displayName(),
-                    ];
-                    break;
-                case self::ACTION_CREATE:
-                    $phonesId = $this->create($record);
-                    if ($phonesId === 0) {
-                        $counts['rejected']++;
-                        $details[] = [
-                            'line' => $record->line, 'reason' => self::REFUSE_NO_CREATE_RIGHT,
-                            'value' => $record->displayName(),
-                        ];
-                        break;
-                    }
-                    $counts['created']++;
-                    $done[] = [$phonesId, $record];
-                    break;
-                case self::ACTION_UPDATE:
-                    $this->update($plan['phones_id'], $record, $plan['changes']);
-                    $counts['updated']++;
-                    $done[] = [$plan['phones_id'], $record];
-                    break;
-                default:
-                    $counts['unchanged']++;
-            }
+        foreach (array_chunk($this->plan($records), self::BATCH_SIZE) as $batch) {
+            $this->inTransaction(function () use ($batch, &$counts, &$details, &$done): void {
+                foreach ($batch as $plan) {
+                    $this->applyOne($plan, $counts, $details, $done);
+                }
+            });
         }
         usort($details, static fn (array $a, array $b): int => $a['line'] <=> $b['line']);
-        $importId = ImportJournal::record($this->entityId, $source, $filename, $counts, $details);
-        foreach ($done as [$phonesId, $record]) {
-            PhoneInventory::save($phonesId, $record, $source, $importId);
-        }
+        $importId = (int) $this->inTransaction(function () use ($source, $filename, $counts, $details, $done): int {
+            $importId = ImportJournal::record($this->entityId, $source, $filename, $counts, $details);
+            foreach ($done as [$phonesId, $record]) {
+                PhoneInventory::save($phonesId, $record, $source, $importId);
+            }
+
+            return $importId;
+        });
 
         return ['id' => $importId] + $counts;
+    }
+
+    /**
+     * Exécute $write dans une transaction (un point de sauvegarde si une transaction est déjà ouverte),
+     * annulée si une erreur survient. Rend ce que rend $write.
+     */
+    private function inTransaction(callable $write): mixed
+    {
+        global $DB;
+
+        $DB->beginTransaction();
+        try {
+            $result = $write();
+        } catch (\Throwable $e) {
+            $DB->rollBack();
+            throw $e;
+        }
+        $DB->commit();
+
+        return $result;
+    }
+
+    /**
+     * Écrit un poste du plan et met à jour les compteurs, le détail et la liste des postes écrits.
+     *
+     * @param array{
+     *     record: PhoneRecord, action: string, phones_id: int, reason: string,
+     *     changes: array<string, array{0: string, 1: string}>, warnings: list<string>
+     * } $plan
+     * @param array{created: int, updated: int, unchanged: int, rejected: int} $counts
+     * @param list<array{line: int, reason: string, value: string}> $details
+     * @param list<array{0: int, 1: PhoneRecord}> $done
+     */
+    private function applyOne(array $plan, array &$counts, array &$details, array &$done): void
+    {
+        $record = $plan['record'];
+        foreach ($plan['warnings'] as $warning) {
+            $details[] = ['line' => $record->line, 'reason' => $warning, 'value' => $record->user];
+        }
+        switch ($plan['action']) {
+            case self::ACTION_REFUSED:
+                $counts['rejected']++;
+                $details[] = [
+                    'line' => $record->line, 'reason' => $plan['reason'], 'value' => $record->displayName(),
+                ];
+                break;
+            case self::ACTION_CREATE:
+                $phonesId = $this->create($record);
+                if ($phonesId === 0) {
+                    $counts['rejected']++;
+                    $details[] = [
+                        'line' => $record->line, 'reason' => self::REFUSE_NO_CREATE_RIGHT,
+                        'value' => $record->displayName(),
+                    ];
+                    break;
+                }
+                $counts['created']++;
+                $done[] = [$phonesId, $record];
+                break;
+            case self::ACTION_UPDATE:
+                $this->update($plan['phones_id'], $record, $plan['changes']);
+                $counts['updated']++;
+                $done[] = [$plan['phones_id'], $record];
+                break;
+            default:
+                $counts['unchanged']++;
+        }
     }
 
     /**
@@ -226,10 +290,13 @@ final class PhoneImporter
         if ($value === '') {
             return 0;
         }
-        $user = new User();
-        $found = str_contains($value, '@') ? $user->getFromDBbyEmail($value) : $user->getFromDBbyName($value);
+        if (!isset($this->users[$value])) {
+            $user = new User();
+            $found = str_contains($value, '@') ? $user->getFromDBbyEmail($value) : $user->getFromDBbyName($value);
+            $this->users[$value] = $found && !$user->fields['is_deleted'] ? (int) $user->getID() : 0;
+        }
 
-        return $found && !$user->fields['is_deleted'] ? (int) $user->getID() : 0;
+        return $this->users[$value];
     }
 
     /**
@@ -255,7 +322,7 @@ final class PhoneImporter
             'location'     => ['glpi_locations', 'locations_id', $record->location],
         ];
         foreach ($dropdowns as $field => [$table, $key, $wanted]) {
-            $current = self::dropdownNames($table, (int) ($phone[$key] ?? 0));
+            $current = $this->dropdownNames($table, (int) ($phone[$key] ?? 0));
             // Un IPBX (clé de source) déduit fabricant et modèle du User-Agent : il complète une fiche
             // vide sans jamais contredire ce qu'un inventaire ou un fichier y a déjà mis.
             if ($record->sourceKey !== '' && $current !== []) {
@@ -292,19 +359,25 @@ final class PhoneImporter
      *
      * @return list<string>
      */
-    private static function dropdownNames(string $table, int $id): array
+    private function dropdownNames(string $table, int $id): array
     {
         global $DB;
 
         if ($id <= 0) {
             return [];
         }
-        $fields = $DB->fieldExists($table, 'completename') ? ['name', 'completename'] : ['name'];
-        foreach ($DB->request(['SELECT' => $fields, 'FROM' => $table, 'WHERE' => ['id' => $id]]) as $row) {
-            return array_values(array_unique(array_filter(array_map('strval', array_reverse($row)))));
+        $key = $table . ':' . $id;
+        if (!isset($this->dropdownNames[$key])) {
+            $this->dropdownNames[$key] = [];
+            $fields = $DB->fieldExists($table, 'completename') ? ['name', 'completename'] : ['name'];
+            foreach ($DB->request(['SELECT' => $fields, 'FROM' => $table, 'WHERE' => ['id' => $id]]) as $row) {
+                $this->dropdownNames[$key] = array_values(
+                    array_unique(array_filter(array_map('strval', array_reverse($row))))
+                );
+            }
         }
 
-        return [];
+        return $this->dropdownNames[$key];
     }
 
     private function create(PhoneRecord $record): int
@@ -361,11 +434,14 @@ final class PhoneImporter
         $input = [];
         foreach ($fields as $field) {
             [$itemtype, $key, $value] = $map[$field];
-            if ($value !== '') {
-                $id = (int) Dropdown::importExternal($itemtype, $value, $this->entityId);
-                if ($id > 0) {
-                    $input[$key] = $id;
-                }
+            if ($value === '') {
+                continue;
+            }
+            // Une valeur déjà vue dans cet import n'est pas recherchée (ni passée aux règles) à nouveau.
+            $cacheKey = $itemtype . ':' . mb_strtolower($value);
+            $this->dropdownIds[$cacheKey] ??= (int) Dropdown::importExternal($itemtype, $value, $this->entityId);
+            if ($this->dropdownIds[$cacheKey] > 0) {
+                $input[$key] = $this->dropdownIds[$cacheKey];
             }
         }
 
@@ -412,15 +488,17 @@ final class PhoneImporter
         if ($record->extension === '' || !Line::canCreate()) {
             return;
         }
-        $lineId = 0;
-        $lines = $DB->request([
-            'SELECT' => ['id'],
-            'FROM'   => Line::getTable(),
-            'WHERE'  => ['name' => $record->extension, 'is_deleted' => 0, 'entities_id' => $this->entityId],
-            'LIMIT'  => 1,
-        ]);
-        foreach ($lines as $row) {
-            $lineId = (int) $row['id'];
+        $lineId = $this->lines[$record->extension] ?? 0;
+        if ($lineId === 0) {
+            $lines = $DB->request([
+                'SELECT' => ['id'],
+                'FROM'   => Line::getTable(),
+                'WHERE'  => ['name' => $record->extension, 'is_deleted' => 0, 'entities_id' => $this->entityId],
+                'LIMIT'  => 1,
+            ]);
+            foreach ($lines as $row) {
+                $lineId = (int) $row['id'];
+            }
         }
         if ($lineId === 0) {
             $lineId = (int) (new Line())->add([
@@ -429,6 +507,7 @@ final class PhoneImporter
                 'entities_id' => $this->entityId,
             ]);
         }
+        $this->lines[$record->extension] = $lineId;
         $link = ['itemtype' => Phone::class, 'items_id' => $phonesId, 'lines_id' => $lineId];
         if ($lineId > 0 && countElementsInTable(Item_Line::getTable(), $link) === 0) {
             (new Item_Line())->add($link);

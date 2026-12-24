@@ -255,4 +255,31 @@ final class PhoneImporterTest extends IntegrationTestCase
 
         $this->assertNull(PhoneInventory::forPhone($phonesId));
     }
+
+    public function testImportsSeveralBatchesAndReusesTheDropdownsAndTheLine(): void
+    {
+        // Issue #40 : écriture par lots de PhoneImporter::BATCH_SIZE postes, dans la transaction du
+        // test (points de sauvegarde). Les intitulés vus une fois sont réutilisés, pas recréés.
+        $count = PhoneImporter::BATCH_SIZE + 3;
+        $csv = "mac;serial;manufacturer;model;extension\n";
+        for ($i = 1; $i <= $count; $i++) {
+            $csv .= sprintf("02:40:00:00:%02x:%02x;PHPUNIT-LOT-%03d;PHPUnit Lot Telecom;PHPUnit LOT-1;%s\n",
+                intdiv($i, 256), $i % 256, $i, $i % 2 === 0 ? '4001' : (string) (4100 + $i));
+        }
+
+        $result = (new PhoneImporter(0))->apply($this->records($csv), PhoneImporter::SOURCE_CSV, 'lots.csv');
+
+        $this->assertSame(
+            ['created' => $count, 'updated' => 0, 'unchanged' => 0, 'rejected' => 0],
+            array_diff_key($result, ['id' => 1])
+        );
+        $this->assertSame($count, countElementsInTable('glpi_phones', ['serial' => ['LIKE', 'PHPUNIT-LOT-%']]));
+        $this->assertSame($count, countElementsInTable(Installer::PHONES, ['plugin_telephonyinventory_imports_id' => $result['id']]));
+        $this->assertSame(1, countElementsInTable('glpi_manufacturers', ['name' => 'PHPUnit Lot Telecom']));
+        $this->assertSame(1, countElementsInTable('glpi_phonemodels', ['name' => 'PHPUnit LOT-1']));
+        // L'extension partagée par les postes pairs : une seule ligne, liée à chacun d'eux.
+        $lines = (new \Line())->find(['name' => '4001', 'entities_id' => 0]);
+        $this->assertCount(1, $lines);
+        $this->assertSame(intdiv($count, 2), countElementsInTable('glpi_items_lines', ['lines_id' => array_key_first($lines)]));
+    }
 }

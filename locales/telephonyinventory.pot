@@ -444,6 +444,10 @@ msgid "Confirm the import"
 msgstr ""
 
 #: templates/menu.html.twig
+msgid "Import in progress, please wait. It can take a minute for several hundred phones."
+msgstr ""
+
+#: templates/menu.html.twig
 msgid "Import a CSV file"
 msgstr ""
 

@@ -196,8 +196,8 @@
                   </table>
                </div>
             {% endif %}
-            <div class="card-footer d-flex gap-2">
-               <form method="post" action="{{ import_url }}">
+            <div class="card-footer d-flex flex-wrap align-items-center gap-2">
+               <form method="post" action="{{ import_url }}" id="telephonyinventory-confirm-form">
                   <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
                   <input type="hidden" name="token" value="{{ preview.token }}" />
                   {% if not preview.error and preview.plans is not empty %}
@@ -205,7 +205,28 @@
                   {% endif %}
                   <button type="submit" name="cancel" value="1" class="btn btn-outline-secondary"><i class="ti ti-x me-1"></i>{{ __('Cancel') }}</button>
                </form>
+               <div class="text-muted d-none" id="telephonyinventory-import-progress" role="status" aria-live="polite">
+                  <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                  {{ __('Import in progress, please wait. It can take a minute for several hundred phones.', 'telephonyinventory') }}
+               </div>
             </div>
+            <script>
+               (function () {
+                  // Import long (#40) : message d'attente, et boutons désactivés une fois le formulaire
+                  // parti (pas avant : le bouton cliqué doit être envoyé avec le formulaire).
+                  const form = document.getElementById('telephonyinventory-confirm-form');
+                  const progress = document.getElementById('telephonyinventory-import-progress');
+                  form.addEventListener('submit', function (event) {
+                     if (!event.submitter || event.submitter.name !== 'confirm') {
+                        return;
+                     }
+                     progress.classList.remove('d-none');
+                     window.setTimeout(function () {
+                        form.querySelectorAll('button').forEach(function (button) { button.disabled = true; });
+                     }, 0);
+                  });
+               })();
+            </script>
          </div>
       {% endif %}
 
