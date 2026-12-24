@@ -7,6 +7,17 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Fixed
+
+- **Import lent** (#40) : confirmer l'import de 12 postes prenait plus de 30 secondes sur une
+  instance de test. Chaque écriture de GLPI (téléphone, port réseau, nom réseau, adresse IP, ligne,
+  lien, historique) était validée seule, et chaque validation attend l'écriture sur disque. Les
+  postes sont désormais écrits par lots de 50 dans une transaction (annulée en cas d'erreur), et
+  les fabricants, modèles, lieux, utilisateurs et lignes déjà vus dans l'import ne sont plus
+  recherchés à nouveau. Mesures sur GLPI 12 : 12 postes en 2 secondes environ au lieu de 37 à 40,
+  200 postes en 21 secondes environ. Pendant l'import, un message d'attente s'affiche et les
+  boutons sont désactivés.
+
 ### Documentation
 
 - **Présentation du plugin revue** (catalogue des plugins GLPI et README). La description longue du

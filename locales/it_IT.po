@@ -341,6 +341,9 @@ msgstr "Modifiche"
 msgid "Confirm the import"
 msgstr "Conferma l'importazione"
 
+msgid "Import in progress, please wait. It can take a minute for several hundred phones."
+msgstr "Importazione in corso, attendere. Può richiedere un minuto per diverse centinaia di telefoni."
+
 msgid "Import a CSV file"
 msgstr "Importa un file CSV"
 
