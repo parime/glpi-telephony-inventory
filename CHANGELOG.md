@@ -7,6 +7,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-24
+
 ### Fixed
 
 - **Import lent** (#40) : confirmer l'import de 12 postes prenait plus de 30 secondes sur une
