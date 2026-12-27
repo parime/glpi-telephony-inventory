@@ -125,7 +125,10 @@ final class Config
             'wazo_username'      => self::singleLine($input['wazo_username'] ?? ''),
             'wazo_tenant'        => self::tenant($input['wazo_tenant'] ?? ''),
             'wazo_allow_http'    => empty($input['wazo_allow_http']) ? '0' : '1',
-            'threecx_url'        => self::url($input['threecx_url'] ?? ''),
+            // Adresse copiée avec le chemin de l'API (« .../xapi/v1 ») : ramenée à celle de 3CX.
+            'threecx_url'        => self::url(
+                preg_replace('#/xapi(?:/v1)?/*$#i', '', trim((string) ($input['threecx_url'] ?? '')))
+            ),
             'threecx_client_id'  => self::singleLine($input['threecx_client_id'] ?? ''),
             'threecx_allow_http' => empty($input['threecx_allow_http']) ? '0' : '1',
         ];
