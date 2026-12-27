@@ -4,13 +4,23 @@
 name: CI
 
 on:
+  # Push : seulement la branche principale ; les branches de travail sont contrôlées par leur PR
+  # (comme security.yml), où une PR de documentation seule ne lance pas les jobs lourds.
   push:
+    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
+  # PR de documentation seule (liste blanche commune @documentation de glpi-plugin-security : README
+  # et .md de la racine, docs/, captures, fragments de CHANGELOG, fiche du catalogue) : les jobs
+  # lourds ne tournent pas ; un job à matrice exigé sous son nom développé passe en vert sans rien
+  # lancer. Push, nuit, lancement manuel, publication, tout autre fichier : tout tourne.
+  changes:
+    uses: parime/glpi-plugin-security/.github/workflows/changes.yml@v1.16.1
+
   lint:
     name: "Syntaxe PHP ${{ matrix.php }}"
     runs-on: ubuntu-latest
@@ -27,6 +37,8 @@ jobs:
 
   phpunit:
     name: "PHPUnit (unitaires)"
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.heavy != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (SHA pinned)
@@ -40,6 +52,8 @@ jobs:
 
   locales:
     name: "Traductions complètes"
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.heavy != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (SHA pinned)
@@ -71,6 +85,8 @@ jobs:
   # a besoin de GLPI (configuration, droits, menu, onglets).
   integration:
     name: "PHPUnit (intégration, GLPI 11, couverture)"
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.heavy != 'false' }}
     runs-on: ubuntu-latest
     env:
       # Clé du plugin : dossier dans plugins/ (à remplacer avec « telephonyinventory » partout ailleurs).
@@ -80,11 +96,11 @@ jobs:
         with:
           path: plugin
           persist-credentials: false
-      # Commit de l'étiquette v1.15.1, même version que le job sonar et security.yml.
+      # Commit de l'étiquette v1.16.1, même version que le job sonar et security.yml.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (SHA pinned)
         with:
           repository: parime/glpi-plugin-security
-          ref: 498302ee2c21949e62b8605702b10e8be62f0b47 # v1.15.1
+          ref: 7e39001211f329e5e248fdda4dd506820a619fd6 # v1.16.1
           path: security
           persist-credentials: false
       - name: "GLPI 11 officiel (MariaDB, auto-installation)"
@@ -136,7 +152,7 @@ jobs:
     needs: integration
     if: ${{ !cancelled() && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') }}
     # Même version que security.yml.
-    uses: parime/glpi-plugin-security/.github/workflows/sonar.yml@v1.15.2
+    uses: parime/glpi-plugin-security/.github/workflows/sonar.yml@v1.16.1
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     with:
