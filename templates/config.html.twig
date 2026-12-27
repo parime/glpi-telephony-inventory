@@ -50,6 +50,11 @@
                   </button>
                </li>
                <li class="nav-item" role="presentation">
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-threecx" type="button" role="tab">
+                     <i class="ti ti-phone-call me-1"></i>3CX
+                  </button>
+               </li>
+               <li class="nav-item" role="presentation">
                   <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-about" type="button" role="tab">
                      <i class="ti ti-info-circle me-1"></i>{{ __('About', 'telephonyinventory') }}
                   </button>
@@ -142,6 +147,29 @@
                }) }}
                {{ fields.sliderField('wazo_allow_http', values.wazo_allow_http, __('Allow unencrypted HTTP', 'telephonyinventory'), {
                   'add_field_html': '<div class="form-hint">' ~ __('Off: only HTTPS addresses are read. Turn it on only for a test network: the password and the token would travel in clear text.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+            </div>
+            <div class="tab-pane fade" id="telephonyinventory-config-threecx" role="tabpanel">
+               <p class="text-muted">{{ __('The SIP phones of 3CX (version 20 or later) are read on request from the Import tab, through its Configuration API (XAPI), read only: a token for an API client, then the SIP devices and the users. In the 3CX Admin Console, Integrations, API: add a client, check 3CX Configuration API Access and choose its department and role. The 3CX license must include the Configuration API (8SC or higher).', 'telephonyinventory') }}</p>
+               {{ fields.textField('threecx_url', values.threecx_url, __('3CX address', 'telephonyinventory'), {
+                  'placeholder': 'https://pbx.example.org',
+                  'add_field_html': '<div class="form-hint">' ~ __('Address of the 3CX web client, without /xapi. The plugin calls /connect/token and /xapi/v1.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+               {{ fields.textField('threecx_client_id', values.threecx_client_id, __('API client ID', 'telephonyinventory'), {
+                  'additional_attributes': {'autocomplete': 'off'},
+               }) }}
+               {{ fields.passwordField('threecx_client_secret', '', __('API key', 'telephonyinventory'), {
+                  'clearable': false,
+                  'additional_attributes': {'autocomplete': 'new-password'},
+                  'add_field_html': '<div class="form-hint">' ~ (values.threecx_has_secret == '1'
+                     ? __('An API key is saved (encrypted with the GLPI key, never displayed). Leave empty to keep it.', 'telephonyinventory')
+                     : __('No API key saved yet. 3CX shows it only once, when the API client is created.', 'telephonyinventory'))|e ~ '</div>',
+               }) }}
+               {% if values.threecx_has_secret == '1' %}
+                  {{ fields.sliderField('threecx_forget_secret', 0, __('Forget the saved API key', 'telephonyinventory')) }}
+               {% endif %}
+               {{ fields.sliderField('threecx_allow_http', values.threecx_allow_http, __('Allow unencrypted HTTP', 'telephonyinventory'), {
+                  'add_field_html': '<div class="form-hint">' ~ __('Off: only HTTPS addresses are read. Turn it on only for a test network: the API key and the token would travel in clear text.', 'telephonyinventory')|e ~ '</div>',
                }) }}
             </div>
             <div class="tab-pane fade" id="telephonyinventory-config-about" role="tabpanel">
