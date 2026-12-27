@@ -7,6 +7,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-27
+
 ### Added
 
 - **Lecture des postes de 3CX** (#36), version 20 et suivantes. Dans l'onglet Import, un clic lit
