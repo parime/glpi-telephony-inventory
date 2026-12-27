@@ -7,6 +7,29 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Added
+
+- **Lecture des postes de 3CX** (#36), version 20 et suivantes. Dans l'onglet Import, un clic lit
+  les postes SIP de 3CX par son API de configuration (XAPI) : jeton d'un client d'API
+  (`POST /connect/token`, `client_credentials`), puis `GET /xapi/v1/SipDevices` et
+  `GET /xapi/v1/Users`, page par page, et aucune autre requête. Adresse MAC, adresse IP, fabricant,
+  modèle, firmware et User-Agent de chaque poste ; son extension, et le nom et l'utilisateur (par
+  son adresse e-mail) de l'utilisateur 3CX de cette extension. 3CX ne donne pas de numéro de série
+  dans ces ressources. Rapprochement par la clé `3cx:<poste>` puis par l'adresse MAC. Même aperçu,
+  même confirmation (une transaction par lot de 50 postes) et même journal que les autres sources.
+  Réglages dans l'onglet **3CX** de la page du plugin : adresse, identifiant du client d'API, clé
+  d'API, HTTP non chiffré refusé sauf choix explicite. Testé contre un faux serveur bâti sur la
+  documentation officielle de 3CX et sa spécification OpenAPI ; la validation sur un vrai 3CX est
+  une **contribution attendue**. 19 chaînes traduites dans les 18 langues.
+
+### Security
+
+- Clé d'API du client 3CX chiffrée par la clé de GLPI, jamais renvoyée au navigateur ; client HTTP
+  de GLPI sans redirection ; `$select` ne demande que les champs lus, si bien que le mot de passe
+  de l'interface web des postes (`PhoneWebPassword`) et leur lien de provisionnement (`ProvLink`)
+  ne quittent jamais 3CX ; aucune action (`Pbx.PushFirmware`, `Pbx.MovePhone`...) n'est appelée
+  (#36).
+
 ## [1.0.2] - 2026-12-24
 
 ### Fixed

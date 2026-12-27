@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 17:17+0000\n"
+"POT-Creation-Date: 2026-12-27 11:22+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -325,6 +325,55 @@ msgid ""
 msgstr ""
 
 #: templates/config.html.twig
+msgid ""
+"The SIP phones of 3CX (version 20 or later) are read on request from the "
+"Import tab, through its Configuration API (XAPI), read only: a token for an "
+"API client, then the SIP devices and the users. In the 3CX Admin Console, "
+"Integrations, API: add a client, check 3CX Configuration API Access and "
+"choose its department and role. The 3CX license must include the "
+"Configuration API (8SC or higher)."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "3CX address"
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Address of the 3CX web client, without /xapi. The plugin calls /connect/"
+"token and /xapi/v1."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "API client ID"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "API key"
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"An API key is saved (encrypted with the GLPI key, never displayed). Leave "
+"empty to keep it."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"No API key saved yet. 3CX shows it only once, when the API client is created."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Forget the saved API key"
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Off: only HTTPS addresses are read. Turn it on only for a test network: the "
+"API key and the token would travel in clear text."
+msgstr ""
+
+#: templates/config.html.twig
 msgid "Version"
 msgstr ""
 
@@ -419,7 +468,7 @@ msgstr ""
 msgid "Line %d:"
 msgstr ""
 
-#: templates/menu.html.twig src/Labels.php:120
+#: templates/menu.html.twig src/Labels.php:121
 msgid "This preview has expired. Choose the file again."
 msgstr ""
 
@@ -444,7 +493,9 @@ msgid "Confirm the import"
 msgstr ""
 
 #: templates/menu.html.twig
-msgid "Import in progress, please wait. It can take a minute for several hundred phones."
+msgid ""
+"Import in progress, please wait. It can take a minute for several hundred "
+"phones."
 msgstr ""
 
 #: templates/menu.html.twig
@@ -539,17 +590,36 @@ msgid ""
 "Wazo tab of the plugin settings."
 msgstr ""
 
-#: front/import.php:44
-msgid "Choose an entity you have access to."
+#: templates/menu.html.twig
+msgid "Read the phones from 3CX"
 msgstr ""
 
-#: front/import.php:147
-#, php-format
-msgid "Import done: %1$d created, %2$d updated, %3$d unchanged, %4$d refused."
+#: templates/menu.html.twig
+msgid ""
+"Reads the SIP phones of 3CX through its Configuration API (read only): MAC "
+"address, IP address, manufacturer, model, firmware and User-Agent, with "
+"their extension and the 3CX user of that extension. Phones are matched by "
+"device, then by MAC address: a phone already imported from a CSV file or "
+"another IP PBX is completed, not duplicated."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"3CX is not set up yet: its address, API client ID and API key are entered in "
+"the 3CX tab of the plugin settings."
 msgstr ""
 
 #: front/config.php:30
 msgid "Settings saved."
+msgstr ""
+
+#: front/import.php:47
+msgid "Choose an entity you have access to."
+msgstr ""
+
+#: front/import.php:170
+#, php-format
+msgid "Import done: %1$d created, %2$d updated, %3$d unchanged, %4$d refused."
 msgstr ""
 
 #: src/Labels.php:34
@@ -640,172 +710,212 @@ msgstr ""
 msgid "Contact without a valid endpoint name"
 msgstr ""
 
-#: src/Labels.php:96
+#: src/Labels.php:96 src/Labels.php:97
 msgid "Device without a valid identifier"
 msgstr ""
 
-#: src/Labels.php:104
+#: src/Labels.php:105
 msgid "The file is empty."
 msgstr ""
 
-#: src/Labels.php:105
+#: src/Labels.php:106
 msgid "The file is larger than 2 MB."
 msgstr ""
 
-#: src/Labels.php:106
+#: src/Labels.php:107
 msgid "The file has more than 5000 phones."
 msgstr ""
 
-#: src/Labels.php:108
+#: src/Labels.php:109
 msgid ""
 "No \"MAC address\" or \"Serial number\" column was found in the first line."
 msgstr ""
 
-#: src/Labels.php:112
+#: src/Labels.php:113
 msgid "The file could not be received. Choose it again."
 msgstr ""
 
-#: src/Labels.php:116
+#: src/Labels.php:117
 msgid "Only CSV files (.csv or .txt, plain text) are accepted."
 msgstr ""
 
-#: src/Labels.php:135
+#: src/Labels.php:136
 msgid ""
 "FreePBX is not set up: fill in its address, client ID and secret in the "
 "plugin settings."
 msgstr ""
 
-#: src/Labels.php:139
+#: src/Labels.php:140
 msgid ""
 "FreePBX uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin "
 "settings."
 msgstr ""
 
-#: src/Labels.php:143
+#: src/Labels.php:144
 msgid ""
 "GLPI does not allow requests to this FreePBX address (server-side URL "
 "allowlist of GLPI)."
 msgstr ""
 
-#: src/Labels.php:148 src/Labels.php:216
+#: src/Labels.php:149 src/Labels.php:217 src/Labels.php:253
 #, php-format
 msgid ""
 "GLPI refuses private network addresses: add %1$s to %2$s in config/"
 "local_define.php."
 msgstr ""
 
-#: src/Labels.php:155
+#: src/Labels.php:156
 msgid ""
 "FreePBX could not be reached. Check its address and that GLPI can reach it."
 msgstr ""
 
-#: src/Labels.php:159
+#: src/Labels.php:160
 msgid ""
 "FreePBX refused the client ID or secret. Check the API application (scope "
 "gql:core) in FreePBX."
 msgstr ""
 
-#: src/Labels.php:163
+#: src/Labels.php:164
 msgid ""
 "FreePBX sent an unexpected answer. Check that the API module is up to date."
 msgstr ""
 
-#: src/Labels.php:167
+#: src/Labels.php:168
 msgid ""
 "Asterisk is not set up: fill in its host, AMI user and secret in the plugin "
 "settings."
 msgstr ""
 
-#: src/Labels.php:171
+#: src/Labels.php:172
 msgid ""
 "Asterisk could not be reached. Check the host, the AMI port (5038) and the "
 "firewall."
 msgstr ""
 
-#: src/Labels.php:175
+#: src/Labels.php:176
 msgid ""
 "The TLS connection to Asterisk failed. Check the certificate of the AMI "
 "(port 5039 by default)."
 msgstr ""
 
-#: src/Labels.php:179
+#: src/Labels.php:180
 msgid "The server at this address and port is not the AMI of Asterisk."
 msgstr ""
 
-#: src/Labels.php:183
+#: src/Labels.php:184
 msgid ""
 "Asterisk refused the AMI user or secret (manager.conf, and permit lines for "
 "the GLPI server)."
 msgstr ""
 
-#: src/Labels.php:187
+#: src/Labels.php:188
 msgid ""
 "The AMI user may not list the contacts: give it write = system in "
 "manager.conf."
 msgstr ""
 
-#: src/Labels.php:191
+#: src/Labels.php:192
 msgid ""
 "Asterisk does not know PJSIPShowContacts: the PJSIP channel driver "
 "(res_pjsip) is required."
 msgstr ""
 
-#: src/Labels.php:195
+#: src/Labels.php:196
 msgid "Asterisk did not answer in time."
 msgstr ""
 
-#: src/Labels.php:199
+#: src/Labels.php:200
 msgid "Asterisk sent an unexpected answer."
 msgstr ""
 
-#: src/Labels.php:203
+#: src/Labels.php:204
 msgid ""
 "Wazo is not set up: fill in its address, user and password in the plugin "
 "settings."
 msgstr ""
 
-#: src/Labels.php:207
+#: src/Labels.php:208
 msgid ""
 "Wazo uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin settings."
 msgstr ""
 
-#: src/Labels.php:211
+#: src/Labels.php:212
 msgid ""
 "GLPI does not allow requests to this Wazo address (server-side URL allowlist "
 "of GLPI)."
 msgstr ""
 
-#: src/Labels.php:223
+#: src/Labels.php:224
 msgid ""
 "Wazo could not be reached. Check its address and that GLPI can reach it."
 msgstr ""
 
-#: src/Labels.php:227
+#: src/Labels.php:228
 msgid "Wazo refused the user or password (wazo-auth)."
 msgstr ""
 
-#: src/Labels.php:231
+#: src/Labels.php:232
 msgid ""
 "The Wazo user may not read the devices, lines or users: its policy needs "
 "confd.devices.read, confd.lines.read and confd.users.read, and the tenant "
 "must be its own or a sub-tenant."
 msgstr ""
 
-#: src/Labels.php:235
+#: src/Labels.php:236
 msgid ""
 "Wazo sent an unexpected answer. Check that the address is the one of the "
 "Wazo server, without /api."
 msgstr ""
 
-#: src/Labels.php:245
+#: src/Labels.php:240
+msgid ""
+"3CX is not set up: fill in its address, API client ID and API key in the "
+"plugin settings."
+msgstr ""
+
+#: src/Labels.php:244
+msgid ""
+"3CX uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin settings."
+msgstr ""
+
+#: src/Labels.php:248
+msgid ""
+"GLPI does not allow requests to this 3CX address (server-side URL allowlist "
+"of GLPI)."
+msgstr ""
+
+#: src/Labels.php:260
+msgid "3CX could not be reached. Check its address and that GLPI can reach it."
+msgstr ""
+
+#: src/Labels.php:264
+msgid ""
+"3CX refused the API client ID or API key (Admin Console, Integrations, API)."
+msgstr ""
+
+#: src/Labels.php:268
+msgid ""
+"The 3CX API client may not read the phones or users: check the 3CX "
+"Configuration API Access box and give it a role that can read them (System "
+"Owner or System Admin for the whole system)."
+msgstr ""
+
+#: src/Labels.php:272
+msgid ""
+"3CX sent an unexpected answer. Check that the address is the one of the 3CX "
+"web client, without /xapi, and that the 3CX license includes the "
+"Configuration API (8SC or higher)."
+msgstr ""
+
+#: src/Labels.php:282
 msgid "Registered"
 msgstr ""
 
-#: src/Labels.php:246
+#: src/Labels.php:283
 msgid "Absent"
 msgstr ""
 
-#: src/Labels.php:247
+#: src/Labels.php:284
 msgid "Unknown"
 msgstr ""
 

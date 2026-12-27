@@ -2,7 +2,7 @@
 
 [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE) [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777bb4)](setup.php) [![GLPI 11 | 12](https://img.shields.io/badge/GLPI-11%20%7C%2012-green)](setup.php) [![CI](https://img.shields.io/github/actions/workflow/status/parime/glpi-telephony-inventory/ci.yml?branch=main&label=CI)](https://github.com/parime/glpi-telephony-inventory/actions/workflows/ci.yml) [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=coverage)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Security](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Reliability](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Maintainability](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory)
 
-<p align="center"><strong>Stop typing your IP phones by hand: GLPI creates and updates them from FreePBX, Asterisk, Wazo or the CSV export of any IPBX.</strong></p>
+<p align="center"><strong>Stop typing your IP phones by hand: GLPI creates and updates them from FreePBX, Asterisk, Wazo, 3CX or the CSV export of any IPBX.</strong></p>
 
 GLPI (11 and 12) plugin that keeps the **IP phones** of the inventory up to date from the IPBX: the
 phones (model, MAC address, IP address, firmware, extension, user, last SIP registration) become
@@ -63,6 +63,12 @@ An update never changes rights already set.
   extension and the user (by email address) of the first line of the device. Matched by the key
   `wazo:<device>` then by MAC address: a phone imported from a CSV file is completed. A line without
   a device (WebRTC, softphone) is not a phone and is ignored.
+- **Import** tab, **Read the phones from 3CX** box (version 20 or later): reads the SIP phones of 3CX
+  through its Configuration API (API client token, then `GET /xapi/v1/SipDevices` and
+  `GET /xapi/v1/Users`, no other request): MAC address, IP address, manufacturer, model, firmware
+  and User-Agent, with the extension of the phone and the 3CX user of that extension (by email
+  address). Matched by the key `3cx:<device>` then by MAC address: a phone imported from a CSV file
+  or another IPBX is completed.
 - **Import log** tab: who imported which file, when, and the refused lines.
 - Phone form, **IPBX** tab: extension, addresses, firmware, last SIP registration and presence.
 - **Setup > Plugins > Telephony inventory**: delay after which a phone is absent (30 days by
@@ -85,6 +91,13 @@ An update never changes rights already set.
   never calls `/devices/{id}/synchronize` nor `/autoprov`, which change the device. Token requested
   for 5 minutes, not revoked (that would be a write). Same rule as FreePBX for private network
   addresses under GLPI 12.
+- **3CX** tab: address of the 3CX web client (without `/xapi`), ID and key of an API client (key
+  encrypted with the GLPI key, never displayed again), unencrypted HTTP refused unless explicitly
+  allowed. In the 3CX Admin Console, **Integrations > API**: add a client, check **3CX Configuration
+  API Access**, choose its department and role (System Owner or System Admin to read the whole
+  system; another role limits the reading to its department). 3CX shows the key only once. The
+  license must include the Configuration API (8SC or higher, according to the 3CX documentation).
+  Same rule as FreePBX for private network addresses under GLPI 12.
 
 Reading Mitel directly awaits a contribution (no test hardware), see issue #26.
 

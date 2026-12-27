@@ -44,6 +44,7 @@ final class PhoneImporter
     public const SOURCE_FREEPBX = 'freepbx';
     public const SOURCE_ASTERISK = 'asterisk';
     public const SOURCE_WAZO = 'wazo';
+    public const SOURCE_3CX = '3cx';
 
     public const ACTION_CREATE = 'create';
     public const ACTION_UPDATE = 'update';

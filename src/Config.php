@@ -54,19 +54,26 @@ final class Config
         'wazo_password'         => '',
         'wazo_tenant'           => '',
         'wazo_allow_http'       => '0',
+        // Source 3CX (API de configuration XAPI, version 20 et suivantes) : adresse, client d'API,
+        // clé d'API chiffrée, HTTP non chiffré refusé sauf choix explicite.
+        'threecx_url'           => '',
+        'threecx_client_id'     => '',
+        'threecx_client_secret' => '',
+        'threecx_allow_http'    => '0',
     ];
 
     /**
      * Réglages chiffrés par la clé de GLPI (GLPIKey), déclarés par le crochet secured_configs, avec
      * la case « oublier » de chacun.
      */
-    public const SECURED = ['freepbx_client_secret', 'asterisk_secret', 'wazo_password'];
+    public const SECURED = ['freepbx_client_secret', 'asterisk_secret', 'wazo_password', 'threecx_client_secret'];
 
     /** @var array<string, string> secret => case « oublier » et indicateur de présence */
     private const SECRET_FIELDS = [
         'freepbx_client_secret' => 'freepbx',
         'asterisk_secret'       => 'asterisk',
         'wazo_password'         => 'wazo',
+        'threecx_client_secret' => 'threecx',
     ];
 
     /**
@@ -118,6 +125,12 @@ final class Config
             'wazo_username'      => self::singleLine($input['wazo_username'] ?? ''),
             'wazo_tenant'        => self::tenant($input['wazo_tenant'] ?? ''),
             'wazo_allow_http'    => empty($input['wazo_allow_http']) ? '0' : '1',
+            // Adresse copiée avec le chemin de l'API (« .../xapi/v1 ») : ramenée à celle de 3CX.
+            'threecx_url'        => self::url(
+                preg_replace('#/xapi(?:/v1)?/*$#i', '', trim((string) ($input['threecx_url'] ?? '')))
+            ),
+            'threecx_client_id'  => self::singleLine($input['threecx_client_id'] ?? ''),
+            'threecx_allow_http' => empty($input['threecx_allow_http']) ? '0' : '1',
         ];
         foreach (self::SECRET_FIELDS as $field => $prefix) {
             $secret = self::singleLine($input[$field] ?? '', 1024);
@@ -146,6 +159,12 @@ final class Config
     public static function wazoPassword(): string
     {
         return self::secret('wazo_password');
+    }
+
+    /** Clé d'API du client 3CX en clair, pour la demande de jeton seulement ; vide si elle manque. */
+    public static function threecxSecret(): string
+    {
+        return self::secret('threecx_client_secret');
     }
 
     /** UUID de tenant de Wazo en minuscules ; vide s'il est absent ou invalide. */

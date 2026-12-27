@@ -118,6 +118,15 @@ final class MenuPage
         return $values['wazo_url'] !== '' && $values['wazo_username'] !== '' && $values['wazo_password'] !== '';
     }
 
+    /** 3CX réglé (adresse, client et clé d'API) : le bouton de lecture est proposé. */
+    private static function threecxReady(): bool
+    {
+        $values = Config::load();
+
+        return $values['threecx_url'] !== '' && $values['threecx_client_id'] !== ''
+            && $values['threecx_client_secret'] !== '';
+    }
+
     /** @return array<string, mixed> */
     private static function importData(string $token): array
     {
@@ -130,6 +139,7 @@ final class MenuPage
             'freepbx_ready' => self::freepbxReady(),
             'asterisk_ready' => self::asteriskReady(),
             'wazo_ready'    => self::wazoReady(),
+            'threecx_ready' => self::threecxReady(),
             'can_configure' => (bool) Session::haveRight('config', UPDATE),
         ];
         if ($token === '') {

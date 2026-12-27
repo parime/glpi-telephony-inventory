@@ -702,3 +702,60 @@ msgstr "El usuario de Wazo no puede leer los dispositivos, líneas o usuarios: s
 
 msgid "Wazo sent an unexpected answer. Check that the address is the one of the Wazo server, without /api."
 msgstr "Wazo envió una respuesta inesperada. Compruebe que la dirección es la del servidor Wazo, sin /api."
+
+msgid "The SIP phones of 3CX (version 20 or later) are read on request from the Import tab, through its Configuration API (XAPI), read only: a token for an API client, then the SIP devices and the users. In the 3CX Admin Console, Integrations, API: add a client, check 3CX Configuration API Access and choose its department and role. The 3CX license must include the Configuration API (8SC or higher)."
+msgstr "Los teléfonos SIP de 3CX (versión 20 o posterior) se leen a petición desde la pestaña Importar, mediante su API de configuración (XAPI), en solo lectura: un token para un cliente de API y luego los dispositivos SIP y los usuarios. En la consola de administración de 3CX, Integraciones, API: añada un cliente, marque 3CX Configuration API Access y elija su departamento y su rol. La licencia de 3CX debe incluir la API de configuración (8SC o superior)."
+
+msgid "3CX address"
+msgstr "Dirección de 3CX"
+
+msgid "Address of the 3CX web client, without /xapi. The plugin calls /connect/token and /xapi/v1."
+msgstr "Dirección del cliente web de 3CX, sin /xapi. El plugin llama a /connect/token y /xapi/v1."
+
+msgid "API client ID"
+msgstr "ID del cliente de API"
+
+msgid "API key"
+msgstr "Clave de API"
+
+msgid "An API key is saved (encrypted with the GLPI key, never displayed). Leave empty to keep it."
+msgstr "Hay una clave de API guardada (cifrada con la clave de GLPI, nunca mostrada). Déjelo vacío para conservarla."
+
+msgid "No API key saved yet. 3CX shows it only once, when the API client is created."
+msgstr "Aún no hay ninguna clave de API guardada. 3CX solo la muestra una vez, al crear el cliente de API."
+
+msgid "Forget the saved API key"
+msgstr "Olvidar la clave de API guardada"
+
+msgid "Off: only HTTPS addresses are read. Turn it on only for a test network: the API key and the token would travel in clear text."
+msgstr "Desactivado: solo se leen direcciones HTTPS. Actívelo solo en una red de pruebas: la clave de API y el token viajarían en texto claro."
+
+msgid "Read the phones from 3CX"
+msgstr "Leer los teléfonos de 3CX"
+
+msgid "Reads the SIP phones of 3CX through its Configuration API (read only): MAC address, IP address, manufacturer, model, firmware and User-Agent, with their extension and the 3CX user of that extension. Phones are matched by device, then by MAC address: a phone already imported from a CSV file or another IP PBX is completed, not duplicated."
+msgstr "Lee los teléfonos SIP de 3CX mediante su API de configuración (solo lectura): dirección MAC, dirección IP, fabricante, modelo, firmware y User-Agent, con su extensión y el usuario de 3CX de esa extensión. Los teléfonos se emparejan por dispositivo y luego por dirección MAC: un teléfono ya importado de un archivo CSV o de otra centralita IP se completa, no se duplica."
+
+msgid "3CX is not set up yet: its address, API client ID and API key are entered in the 3CX tab of the plugin settings."
+msgstr "3CX aún no está configurado: su dirección, el ID del cliente de API y la clave de API se introducen en la pestaña 3CX de los ajustes del plugin."
+
+msgid "3CX is not set up: fill in its address, API client ID and API key in the plugin settings."
+msgstr "3CX no está configurado: indique su dirección, el ID del cliente de API y la clave de API en los ajustes del plugin."
+
+msgid "3CX uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin settings."
+msgstr "3CX usa HTTP sin cifrar: use HTTPS o permita HTTP en los ajustes del plugin."
+
+msgid "GLPI does not allow requests to this 3CX address (server-side URL allowlist of GLPI)."
+msgstr "GLPI no permite solicitudes a esta dirección de 3CX (lista de URL permitidas del lado del servidor de GLPI)."
+
+msgid "3CX could not be reached. Check its address and that GLPI can reach it."
+msgstr "No se pudo contactar con 3CX. Compruebe su dirección y que GLPI pueda alcanzarlo."
+
+msgid "3CX refused the API client ID or API key (Admin Console, Integrations, API)."
+msgstr "3CX rechazó el ID del cliente de API o la clave de API (consola de administración, Integraciones, API)."
+
+msgid "The 3CX API client may not read the phones or users: check the 3CX Configuration API Access box and give it a role that can read them (System Owner or System Admin for the whole system)."
+msgstr "El cliente de API de 3CX no puede leer los teléfonos ni los usuarios: marque la casilla 3CX Configuration API Access y asígnele un rol que pueda leerlos (System Owner o System Admin para todo el sistema)."
+
+msgid "3CX sent an unexpected answer. Check that the address is the one of the 3CX web client, without /xapi, and that the 3CX license includes the Configuration API (8SC or higher)."
+msgstr "3CX envió una respuesta inesperada. Compruebe que la dirección sea la del cliente web de 3CX, sin /xapi, y que la licencia de 3CX incluya la API de configuración (8SC o superior)."

@@ -94,6 +94,7 @@ final class Labels
             FreePbxReader::REJECT_NO_DEVICE       => __('Extension without a device (no phone)', 'telephonyinventory'),
             AmiReader::REJECT_ENDPOINT            => __('Contact without a valid endpoint name', 'telephonyinventory'),
             WazoReader::REJECT_DEVICE             => __('Device without a valid identifier', 'telephonyinventory'),
+            ThreeCxReader::REJECT_DEVICE          => __('Device without a valid identifier', 'telephonyinventory'),
         ];
     }
 
@@ -233,6 +234,42 @@ final class Labels
             ),
             WazoClient::ERROR_RESPONSE           => __(
                 'Wazo sent an unexpected answer. Check that the address is the one of the Wazo server, without /api.',
+                'telephonyinventory'
+            ),
+            ThreeCxClient::ERROR_NOT_CONFIGURED  => __(
+                '3CX is not set up: fill in its address, API client ID and API key in the plugin settings.',
+                'telephonyinventory'
+            ),
+            ThreeCxClient::ERROR_HTTP_REFUSED    => __(
+                '3CX uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin settings.',
+                'telephonyinventory'
+            ),
+            ThreeCxClient::ERROR_URL_NOT_ALLOWED => __(
+                'GLPI does not allow requests to this 3CX address (server-side URL allowlist of GLPI).',
+                'telephonyinventory'
+            ),
+            ThreeCxClient::ERROR_PRIVATE_NETWORK => sprintf(
+                __(
+                    'GLPI refuses private network addresses: add %1$s to %2$s in config/local_define.php.',
+                    'telephonyinventory'
+                ),
+                Http::CONTEXT,
+                'GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS'
+            ),
+            ThreeCxClient::ERROR_UNREACHABLE     => __(
+                '3CX could not be reached. Check its address and that GLPI can reach it.',
+                'telephonyinventory'
+            ),
+            ThreeCxClient::ERROR_AUTH            => __(
+                '3CX refused the API client ID or API key (Admin Console, Integrations, API).',
+                'telephonyinventory'
+            ),
+            ThreeCxClient::ERROR_PERMISSION      => __(
+                'The 3CX API client may not read the phones or users: check the 3CX Configuration API Access box and give it a role that can read them (System Owner or System Admin for the whole system).',
+                'telephonyinventory'
+            ),
+            ThreeCxClient::ERROR_RESPONSE        => __(
+                '3CX sent an unexpected answer. Check that the address is the one of the 3CX web client, without /xapi, and that the 3CX license includes the Configuration API (8SC or higher).',
                 'telephonyinventory'
             ),
         ];
