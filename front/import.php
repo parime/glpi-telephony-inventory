@@ -30,7 +30,8 @@ use GlpiPlugin\Telephonyinventory\WazoError;
 
 // Import en deux temps : dépôt d'un fichier CSV ou lecture de FreePBX, d'Asterisk, de Wazo ou de
 // 3CX, puis aperçu (rien n'est écrit), puis confirmation, qui importe exactement ce que l'aperçu a montré.
-// POST seulement, jeton CSRF vérifié par GLPI (csrf_compliant) ; droit de modification du plugin ;
+// POST seulement, CSRF contrôlé par GLPI (jeton sous GLPI 11, en-têtes Origin et Sec-Fetch-Site
+// sous GLPI 12) ; droit de modification du plugin ;
 // entité choisie vérifiée ; chaque téléphone est ensuite contrôlé par PhoneImporter (droits du cœur).
 Session::checkRight(Menu::RIGHTNAME, UPDATE);
 
