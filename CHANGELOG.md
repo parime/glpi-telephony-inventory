@@ -7,6 +7,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Fixed
+
+- Commentaires CSRF de `front/config.php` et `front/import.php` corrigés, hook `csrf_compliant`
+  retiré de `setup.php` : GLPI l'ignore depuis la version 11.0. Le contrôle CSRF reste fait par le
+  cœur sur chaque envoi (jeton sous GLPI 11, en-têtes `Origin` et `Sec-Fetch-Site` sous GLPI 12).
+  Aucun changement de comportement.
+
 ## [1.1.0] - 2026-12-27
 
 ### Added

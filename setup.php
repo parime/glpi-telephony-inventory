@@ -61,7 +61,6 @@ function plugin_init_telephonyinventory(): void
 {
     global $PLUGIN_HOOKS;
 
-    $PLUGIN_HOOKS['csrf_compliant']['telephonyinventory'] = true;
     // Onglet des profils : attribuer les droits du plugin depuis l'interface.
     Plugin::registerClass(Profile::class, ['addtabon' => ['Profile']]);
     // Onglet « IPBX » des téléphones : ce que les sources disent du poste.

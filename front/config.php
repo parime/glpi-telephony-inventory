@@ -25,7 +25,8 @@ use GlpiPlugin\Telephonyinventory\PluginVersion;
 Session::checkRight('config', UPDATE);
 
 if (isset($_POST['update'])) {
-    // Jeton CSRF vérifié par GLPI (csrf_compliant) ; valeurs validées par Config::save().
+    // CSRF contrôlé par GLPI avant cette page : jeton _glpi_csrf_token sous GLPI 11, en-têtes
+    // Origin et Sec-Fetch-Site sous GLPI 12. Valeurs validées par Config::save().
     Config::save($_POST);
     Session::addMessageAfterRedirect(__('Settings saved.', 'telephonyinventory'));
     Html::back();
