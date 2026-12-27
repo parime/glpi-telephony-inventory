@@ -2,7 +2,7 @@
 
 [![Licence: GPLv3](https://img.shields.io/badge/licence-GPLv3-blue)](LICENSE) [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777bb4)](setup.php) [![GLPI 11 | 12](https://img.shields.io/badge/GLPI-11%20%7C%2012-green)](setup.php) [![CI](https://img.shields.io/github/actions/workflow/status/parime/glpi-telephony-inventory/ci.yml?branch=main&label=CI)](https://github.com/parime/glpi-telephony-inventory/actions/workflows/ci.yml) [![Barrière qualité](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Couverture](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=coverage)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Sécurité](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Fiabilité](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Maintenabilité](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory)
 
-<p align="center"><strong>Arrêtez de saisir vos téléphones IP à la main : GLPI les crée et les tient à jour depuis FreePBX, Asterisk, Wazo ou l'export CSV de n'importe quel IPBX.</strong></p>
+<p align="center"><strong>Arrêtez de saisir vos téléphones IP à la main : GLPI les crée et les tient à jour depuis FreePBX, Asterisk, Wazo, 3CX ou l'export CSV de n'importe quel IPBX.</strong></p>
 
 Plugin GLPI (11 et 12) qui tient à jour les **téléphones IP** du parc depuis les IPBX : les postes
 (modèle, adresse MAC, adresse IP, firmware, extension, utilisateur, dernier enregistrement SIP)
@@ -67,6 +67,12 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   avec l'extension et l'utilisateur (par son adresse e-mail) de la première ligne de l'appareil.
   Rapprochement par la clé `wazo:<appareil>` puis par l'adresse MAC : un téléphone importé d'un CSV
   est complété. Une ligne sans appareil (WebRTC, softphone) n'est pas un téléphone et est ignorée.
+- Onglet **Import**, encadré **Lire les postes de 3CX** (version 20 et suivantes) : lit les postes
+  SIP de 3CX par son API de configuration (jeton d'un client d'API, puis `GET /xapi/v1/SipDevices`
+  et `GET /xapi/v1/Users`, aucune autre requête) : adresse MAC, adresse IP, fabricant, modèle,
+  firmware et User-Agent, avec l'extension du poste et l'utilisateur 3CX de cette extension (par
+  son adresse e-mail). Rapprochement par la clé `3cx:<poste>` puis par l'adresse MAC : un téléphone
+  importé d'un CSV ou d'un autre IPBX est complété.
 - Onglet **Journal des imports** : qui a importé quel fichier, quand, et le détail des lignes
   refusées.
 - Fiche d'un téléphone, onglet **IPBX** : extension, adresses, firmware, dernier enregistrement SIP
@@ -91,6 +97,13 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   n'appelle jamais `/devices/{id}/synchronize` ni `/autoprov`, qui modifient l'appareil. Jeton
   demandé pour 5 minutes, non révoqué (ce serait une écriture). Même règle que FreePBX pour les
   adresses de réseau privé sous GLPI 12.
+- Onglet **3CX** : adresse du client web de 3CX (sans `/xapi`), identifiant et clé d'un client
+  d'API (clé chiffrée par la clé de GLPI, jamais réaffichée), HTTP non chiffré refusé sauf choix
+  explicite. Dans la console d'administration de 3CX, **Intégrations > API** : ajouter un client,
+  cocher **3CX Configuration API Access**, choisir son département et son rôle (System Owner ou
+  System Admin pour lire tout le système, un autre rôle limite la lecture à son département). 3CX
+  n'affiche la clé qu'une fois. La licence doit inclure l'API de configuration (8SC ou plus, d'après
+  la documentation de 3CX). Même règle que FreePBX pour les adresses de réseau privé sous GLPI 12.
 
 La lecture directe de Mitel attend une contribution (matériel de test absent), voir l'issue #26.
 
