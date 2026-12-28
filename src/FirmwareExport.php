@@ -26,7 +26,7 @@ final class FirmwareExport
      * Cellule neutralisée contre l'injection de formules : une valeur qu'un tableur lirait comme une
      * formule est précédée d'une apostrophe (recommandation OWASP « CSV Injection »).
      */
-    public static function cell(mixed $value): string
+    public static function neutralize(mixed $value): string
     {
         $value = (string) $value;
 
@@ -45,7 +45,7 @@ final class FirmwareExport
             return '';
         }
         foreach ($lines as $line) {
-            fputcsv($stream, array_map(self::cell(...), $line), ';', '"', '');
+            fputcsv($stream, array_map(self::neutralize(...), $line), ';', '"', '');
         }
         rewind($stream);
         $content = (string) stream_get_contents($stream);

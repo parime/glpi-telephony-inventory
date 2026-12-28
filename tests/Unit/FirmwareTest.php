@@ -90,10 +90,10 @@ final class FirmwareTest extends TestCase
     public function testFormulasAreNeutralisedInTheCsv(): void
     {
         foreach (['=1+1', '+33100000000', '-2', '@SUM(A1)', ' =cmd', "\t=1", "\r=1", "\u{FF1D}1"] as $value) {
-            $this->assertSame("'" . $value, FirmwareExport::cell($value), $value);
+            $this->assertSame("'" . $value, FirmwareExport::neutralize($value), $value);
         }
-        $this->assertSame('96.86.0.75', FirmwareExport::cell('96.86.0.75'));
-        $this->assertSame('', FirmwareExport::cell(''));
+        $this->assertSame('96.86.0.75', FirmwareExport::neutralize('96.86.0.75'));
+        $this->assertSame('', FirmwareExport::neutralize(''));
 
         $csv = FirmwareExport::csv([['a;b', '=1', 'x "y"']]);
         $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
