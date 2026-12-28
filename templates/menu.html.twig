@@ -41,6 +41,11 @@
    {% include '@telephonyinventory/_section_nav.html.twig' with {tabs: tabs} %}
 
    {% if tab == 'phones' %}
+      {% if failing is defined and failing is not empty %}
+         <div class="alert alert-warning">
+            <i class="ti ti-plug-connected-x me-1"></i>{{ __('The scheduled import of %s is failing: the status of its phones is the one of the first failure. See the import log.', 'telephonyinventory')|format(failing|join(', ')) }}
+         </div>
+      {% endif %}
       <div class="card">
          <div class="card-header">
             <h3 class="card-title"><i class="ti ti-phone me-2"></i>{{ __('Phones', 'telephonyinventory') }}</h3>
@@ -114,14 +119,25 @@
                   <div class="list-group-item">
                      <div class="d-flex flex-wrap align-items-center gap-2">
                         <strong>{{ import.filename }}</strong>
-                        <span class="text-muted small">{{ import.date_creation|formatted_datetime }} - {{ import.user }} - {{ import.entity }}</span>
+                        {% include '@telephonyinventory/_badge.html.twig' with {kind: import.automatic ? 'info' : 'neutral', label: import.automatic ? __('Automatic import', 'telephonyinventory') : __('Manual import', 'telephonyinventory')} %}
+                        <span class="text-muted small">{{ import.date_creation|formatted_datetime }}{% if import.user %} - {{ import.user }}{% endif %} - {{ import.entity }}</span>
                         <span class="ms-auto d-flex flex-wrap gap-1">
+                           {% if import.error %}
+                              {% include '@telephonyinventory/_badge.html.twig' with {kind: 'danger', label: __('Failed', 'telephonyinventory')} %}
+                           {% else %}
                            {% include '@telephonyinventory/_badge.html.twig' with {kind: 'info', label: __('%d created', 'telephonyinventory')|format(import.created)} %}
                            {% include '@telephonyinventory/_badge.html.twig' with {kind: 'warning', label: __('%d updated', 'telephonyinventory')|format(import.updated)} %}
                            {% include '@telephonyinventory/_badge.html.twig' with {kind: 'ok', label: __('%d unchanged', 'telephonyinventory')|format(import.unchanged)} %}
                            {% include '@telephonyinventory/_badge.html.twig' with {kind: import.rejected > 0 ? 'danger' : 'neutral', label: __('%d refused', 'telephonyinventory')|format(import.rejected)} %}
+                           {% if import.pending > 0 %}
+                              {% include '@telephonyinventory/_badge.html.twig' with {kind: 'warning', label: __('%d to confirm', 'telephonyinventory')|format(import.pending)} %}
+                           {% endif %}
+                           {% endif %}
                         </span>
                      </div>
+                     {% if import.error %}
+                        <div class="small text-danger mt-2">{{ errors[import.error] ?? import.error }}</div>
+                     {% endif %}
                      {% if import.detail_lines is not empty %}
                         <ul class="small mb-0 mt-2">
                            {% for detail in import.detail_lines %}

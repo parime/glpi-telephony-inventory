@@ -35,13 +35,25 @@ final class ImportJournal
      * @param array{created: int, updated: int, unchanged: int, rejected: int} $counts
      * @param list<array{line: int, reason: string, value: string}> $details
      */
-    public static function record(int $entityId, string $source, string $filename, array $counts, array $details): int
-    {
+    public static function record(
+        int $entityId,
+        string $source,
+        string $filename,
+        array $counts,
+        array $details,
+        bool $automatic = false,
+        int $pending = 0,
+        string $error = ''
+    ): int {
         global $DB;
 
         $DB->insert(Installer::IMPORTS, [
             'entities_id'   => $entityId,
-            'users_id'      => (int) Session::getLoginUserID(),
+            // Un import planifié n'a pas d'auteur, même lancé par le bouton « Exécuter » de GLPI.
+            'users_id'      => $automatic ? 0 : (int) Session::getLoginUserID(),
+            'automatic'     => $automatic ? 1 : 0,
+            'pending'       => $pending,
+            'error'         => $error,
             'source'        => $source,
             'filename'      => mb_substr($filename, 0, 255),
             'created'       => $counts['created'],
@@ -74,7 +86,7 @@ final class ImportJournal
         foreach ($iterator as $row) {
             $details = json_decode((string) $row['details'], true);
             $rows[] = $row + [
-                'user'         => getUserName((int) $row['users_id']),
+                'user'         => (int) $row['users_id'] > 0 ? getUserName((int) $row['users_id']) : '',
                 'entity'       => \Dropdown::getDropdownName('glpi_entities', (int) $row['entities_id']),
                 'detail_lines' => is_array($details) ? $details : [],
             ];

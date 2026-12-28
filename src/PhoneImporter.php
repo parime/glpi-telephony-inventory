@@ -50,10 +50,25 @@ final class PhoneImporter
     public const ACTION_UPDATE = 'update';
     public const ACTION_UNCHANGED = 'unchanged';
     public const ACTION_REFUSED = 'refused';
+    /** Import planifié sans création : nouveau poste à confirmer par un import manuel. */
+    public const ACTION_PENDING = 'pending';
 
     /** Refus : téléphone trouvé mais non modifiable, ou création interdite. */
     public const REFUSE_NO_UPDATE_RIGHT = 'no_update_right';
     public const REFUSE_NO_CREATE_RIGHT = 'no_create_right';
+    /** Import planifié : téléphone d'une entité hors de celle de la source. */
+    public const REFUSE_OTHER_ENTITY = 'other_entity';
+
+    /** Détail du journal d'un import planifié. */
+    public const LOG_CREATED = 'created';
+    public const LOG_UPDATED = 'updated';
+    public const LOG_PENDING = 'to_confirm';
+
+    /** Seuls champs d'un téléphone existant que l'import planifié met à jour. */
+    public const AUTOMATIC_FIELDS = ['ip', 'firmware', 'user_agent', 'last_registration'];
+
+    /** Verrou de la base : deux imports n'écrivent jamais en même temps (pas de doublons). */
+    public const LOCK = 'telephonyinventory_import';
 
     /** Avertissements : poste importé sans cette information. */
     public const WARN_USER_UNKNOWN = 'user_unknown';
@@ -79,8 +94,16 @@ final class PhoneImporter
     /** @var array<string, int> ligne téléphonique par extension */
     private array $lines = [];
 
-    public function __construct(private readonly int $entityId)
-    {
+    /**
+     * @param bool $automatic import planifié : sans session, l'entité vient de la source, et un
+     *                        téléphone existant ne reçoit que les champs AUTOMATIC_FIELDS
+     * @param bool $createNew crée les postes inconnus ; sinon ils sont listés « à confirmer »
+     */
+    public function __construct(
+        private readonly int $entityId,
+        private readonly bool $automatic = false,
+        private readonly bool $createNew = true
+    ) {
     }
 
     /**
@@ -100,31 +123,77 @@ final class PhoneImporter
      *
      * @param list<PhoneRecord> $records
      * @param list<array{line: int, reason: string, value: string}> $rejected lignes refusées à la lecture
-     * @return array{id: int, created: int, updated: int, unchanged: int, rejected: int}
+     * @return array{id: int, created: int, updated: int, unchanged: int, rejected: int, pending: int, pending_hash: string}
+     * @throws ImportBusy un autre import écrit en ce moment
      */
     public function apply(array $records, string $source, string $filename, array $rejected = []): array
+    {
+        global $DB;
+
+        if (!$DB->getLock(self::LOCK)) {
+            throw new ImportBusy();
+        }
+        try {
+            return $this->write($records, $source, $filename, $rejected);
+        } finally {
+            $DB->releaseLock(self::LOCK);
+        }
+    }
+
+    /**
+     * @param list<PhoneRecord> $records
+     * @param list<array{line: int, reason: string, value: string}> $rejected
+     * @return array{id: int, created: int, updated: int, unchanged: int, rejected: int, pending: int, pending_hash: string}
+     */
+    private function write(array $records, string $source, string $filename, array $rejected): array
     {
         $counts = ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'rejected' => count($rejected)];
         $details = $rejected;
         $done = [];
-        foreach (array_chunk($this->plan($records), self::BATCH_SIZE) as $batch) {
+        $plans = $this->plan($records);
+        $pending = [];
+        foreach ($plans as $plan) {
+            if ($plan['action'] === self::ACTION_PENDING) {
+                $pending[] = $plan['record']->key();
+                $details[] = [
+                    'line' => $plan['record']->line, 'reason' => self::LOG_PENDING,
+                    'value' => $plan['record']->displayName(),
+                ];
+            }
+        }
+        sort($pending);
+        foreach (array_chunk($plans, self::BATCH_SIZE) as $batch) {
             $this->inTransaction(function () use ($batch, &$counts, &$details, &$done): void {
                 foreach ($batch as $plan) {
                     $this->applyOne($plan, $counts, $details, $done);
                 }
             });
         }
-        usort($details, static fn (array $a, array $b): int => $a['line'] <=> $b['line']);
-        $importId = (int) $this->inTransaction(function () use ($source, $filename, $counts, $details, $done): int {
-            $importId = ImportJournal::record($this->entityId, $source, $filename, $counts, $details);
+        // Refus et postes à confirmer d'abord : le journal ne garde que les premières lignes de détail.
+        $logged = [self::LOG_CREATED, self::LOG_UPDATED];
+        usort($details, static fn (array $a, array $b): int => [in_array($a['reason'], $logged, true), $a['line']]
+            <=> [in_array($b['reason'], $logged, true), $b['line']]);
+        $importId = (int) $this->inTransaction(function () use ($source, $filename, $counts, $details, $done, $pending): int {
+            $importId = ImportJournal::record(
+                $this->entityId,
+                $source,
+                $filename,
+                $counts,
+                $details,
+                $this->automatic,
+                count($pending)
+            );
             foreach ($done as [$phonesId, $record]) {
-                PhoneInventory::save($phonesId, $record, $source, $importId);
+                PhoneInventory::save($phonesId, $record, $source, $importId, $this->automatic);
             }
 
             return $importId;
         });
 
-        return ['id' => $importId] + $counts;
+        return ['id' => $importId] + $counts + [
+            'pending'      => count($pending),
+            'pending_hash' => $pending === [] ? '' : sha1(implode('|', $pending)),
+        ];
     }
 
     /**
@@ -183,11 +252,21 @@ final class PhoneImporter
                 }
                 $counts['created']++;
                 $done[] = [$phonesId, $record];
+                if ($this->automatic) {
+                    $details[] = ['line' => $record->line, 'reason' => self::LOG_CREATED, 'value' => $record->displayName()];
+                }
                 break;
             case self::ACTION_UPDATE:
-                $this->update($plan['phones_id'], $record, $plan['changes']);
+                // L'import planifié n'écrit que dans la table du plugin : ni fiche, ni port, ni ligne.
+                if ($this->automatic) {
+                    $details[] = ['line' => $record->line, 'reason' => self::LOG_UPDATED, 'value' => $record->displayName()];
+                } else {
+                    $this->update($plan['phones_id'], $record, $plan['changes']);
+                }
                 $counts['updated']++;
                 $done[] = [$plan['phones_id'], $record];
+                break;
+            case self::ACTION_PENDING:
                 break;
             default:
                 $counts['unchanged']++;
@@ -207,7 +286,7 @@ final class PhoneImporter
         if ($record->user !== '' && $userId === 0) {
             $warnings[] = self::WARN_USER_UNKNOWN;
         }
-        if ($record->extension !== '' && !Line::canCreate()) {
+        if (!$this->automatic && $record->extension !== '' && !Line::canCreate()) {
             $warnings[] = self::WARN_NO_LINE_RIGHT;
         }
         $plan = [
@@ -216,7 +295,10 @@ final class PhoneImporter
         ];
         $phonesId = $this->findPhone($record);
         if ($phonesId === 0) {
-            if (!Phone::canCreate() || !Session::haveAccessToEntity($this->entityId)) {
+            if (!$this->createNew) {
+                return ['action' => self::ACTION_PENDING] + $plan;
+            }
+            if (!$this->automatic && (!Phone::canCreate() || !Session::haveAccessToEntity($this->entityId))) {
                 return ['action' => self::ACTION_REFUSED, 'reason' => self::REFUSE_NO_CREATE_RIGHT] + $plan;
             }
             $changes = $this->diff([], [], $record, $userId);
@@ -224,17 +306,34 @@ final class PhoneImporter
             return ['action' => self::ACTION_CREATE, 'changes' => $changes] + $plan;
         }
         $phone = new Phone();
-        if (!$phone->can($phonesId, UPDATE)) {
-            return [
-                'action' => self::ACTION_REFUSED, 'reason' => self::REFUSE_NO_UPDATE_RIGHT, 'phones_id' => $phonesId,
-            ] + $plan;
+        $refused = $this->refusal($phone, $phonesId);
+        if ($refused !== '') {
+            return ['action' => self::ACTION_REFUSED, 'reason' => $refused, 'phones_id' => $phonesId] + $plan;
         }
         $changes = $this->diff($phone->fields, PhoneInventory::forPhone($phonesId) ?? [], $record, $userId);
+        if ($this->automatic) {
+            $changes = array_intersect_key($changes, array_flip(self::AUTOMATIC_FIELDS));
+            $plan['warnings'] = [];
+        }
 
         return [
             'action' => $changes === [] ? self::ACTION_UNCHANGED : self::ACTION_UPDATE,
             'phones_id' => $phonesId, 'changes' => $changes,
         ] + $plan;
+    }
+
+    /** Motif de refus de la mise à jour d'un téléphone existant, vide si elle est permise. */
+    private function refusal(Phone $phone, int $phonesId): string
+    {
+        if (!$this->automatic) {
+            return $phone->can($phonesId, UPDATE) ? '' : self::REFUSE_NO_UPDATE_RIGHT;
+        }
+        // Sans session : la source ne touche que les téléphones de son entité et de ses sous-entités.
+        $entities = array_map('intval', getSonsOf('glpi_entities', $this->entityId));
+
+        return $phone->getFromDB($phonesId) && in_array((int) $phone->fields['entities_id'], $entities, true)
+            ? ''
+            : self::REFUSE_OTHER_ENTITY;
     }
 
     /** Téléphone correspondant au poste (clé de source, MAC, numéro de série, extension), 0 sinon. */
@@ -486,7 +585,7 @@ final class PhoneImporter
     {
         global $DB;
 
-        if ($record->extension === '' || !Line::canCreate()) {
+        if ($record->extension === '' || (!$this->automatic && !Line::canCreate())) {
             return;
         }
         $lineId = $this->lines[$record->extension] ?? 0;

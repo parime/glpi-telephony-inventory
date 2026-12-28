@@ -15,17 +15,16 @@
  * -------------------------------------------------------------------------
  */
 
-use GlpiPlugin\Telephonyinventory\AmiClient;
 use GlpiPlugin\Telephonyinventory\AmiError;
-use GlpiPlugin\Telephonyinventory\FreePbxClient;
 use GlpiPlugin\Telephonyinventory\FreePbxError;
+use GlpiPlugin\Telephonyinventory\ImportBusy;
 use GlpiPlugin\Telephonyinventory\ImportUpload;
+use GlpiPlugin\Telephonyinventory\IpbxSource;
 use GlpiPlugin\Telephonyinventory\Labels;
 use GlpiPlugin\Telephonyinventory\Menu;
 use GlpiPlugin\Telephonyinventory\PhoneImporter;
-use GlpiPlugin\Telephonyinventory\ThreeCxClient;
+use GlpiPlugin\Telephonyinventory\ScheduledImport;
 use GlpiPlugin\Telephonyinventory\ThreeCxError;
-use GlpiPlugin\Telephonyinventory\WazoClient;
 use GlpiPlugin\Telephonyinventory\WazoError;
 
 // Import en deux temps : dépôt d'un fichier CSV ou lecture de FreePBX, d'Asterisk, de Wazo ou de
@@ -51,84 +50,21 @@ if (isset($_POST['preview']) || isset($_POST['freepbx']) || isset($_POST['asteri
         );
         Html::redirect($back);
     }
-    if (isset($_POST['threecx'])) {
-        // Lecture de 3CX sur demande (jeton du client d'API, puis GET de l'API de configuration).
-        $client = ThreeCxClient::fromConfig();
-        $inventory = null;
+    // Lecture d'un IPBX sur demande : réglages et secrets de la page du plugin, jamais du formulaire.
+    foreach (IpbxSource::ALL as $source) {
+        if (!isset($_POST[IpbxSource::prefix($source)])) {
+            continue;
+        }
+        $read = null;
         try {
-            $inventory = $client->inventory();
-        } catch (ThreeCxError $e) {
+            $read = IpbxSource::read($source);
+        } catch (AmiError | FreePbxError | ThreeCxError | WazoError $e) {
             Session::addMessageAfterRedirect(htmlescape(Labels::sourceErrors()[$e->reason]), false, ERROR);
         }
-        if ($inventory === null) {
+        if ($read === null) {
             Html::redirect($back);
         }
-        $token = ImportUpload::store(
-            (string) json_encode($inventory),
-            '3CX ' . $client->host(),
-            $entityId,
-            PhoneImporter::SOURCE_3CX
-        );
-        Html::redirect($back . '&preview=' . $token);
-    }
-    if (isset($_POST['wazo'])) {
-        // Lecture de Wazo sur demande (jeton wazo-auth, puis GET de wazo-confd), réglages du plugin.
-        $client = WazoClient::fromConfig();
-        $inventory = null;
-        try {
-            $inventory = $client->inventory();
-        } catch (WazoError $e) {
-            Session::addMessageAfterRedirect(htmlescape(Labels::sourceErrors()[$e->reason]), false, ERROR);
-        }
-        if ($inventory === null) {
-            Html::redirect($back);
-        }
-        $token = ImportUpload::store(
-            (string) json_encode($inventory),
-            'Wazo ' . $client->host(),
-            $entityId,
-            PhoneImporter::SOURCE_WAZO
-        );
-        Html::redirect($back . '&preview=' . $token);
-    }
-    if (isset($_POST['asterisk'])) {
-        // Lecture d'Asterisk sur demande (AMI : Login, PJSIPShowContacts, Logoff), réglages du plugin.
-        $client = AmiClient::fromConfig();
-        $contacts = null;
-        try {
-            $contacts = $client->contacts();
-        } catch (AmiError $e) {
-            Session::addMessageAfterRedirect(htmlescape(Labels::sourceErrors()[$e->reason]), false, ERROR);
-        }
-        if ($contacts === null) {
-            Html::redirect($back);
-        }
-        $token = ImportUpload::store(
-            (string) json_encode(['read_at' => Session::getCurrentTime(), 'contacts' => $contacts]),
-            'Asterisk ' . $client->host(),
-            $entityId,
-            PhoneImporter::SOURCE_ASTERISK
-        );
-        Html::redirect($back . '&preview=' . $token);
-    }
-    if (isset($_POST['freepbx'])) {
-        // Lecture de FreePBX sur demande : réglages et secret de la page du plugin, jamais du formulaire.
-        $client = FreePbxClient::fromConfig();
-        $extensions = null;
-        try {
-            $extensions = $client->extensions();
-        } catch (FreePbxError $e) {
-            Session::addMessageAfterRedirect(htmlescape(Labels::sourceErrors()[$e->reason]), false, ERROR);
-        }
-        if ($extensions === null) {
-            Html::redirect($back);
-        }
-        $token = ImportUpload::store(
-            (string) json_encode($extensions),
-            'FreePBX ' . $client->host(),
-            $entityId,
-            PhoneImporter::SOURCE_FREEPBX
-        );
+        $token = ImportUpload::store($read['content'], $read['filename'], $entityId, $source);
         Html::redirect($back . '&preview=' . $token);
     }
     $received = ImportUpload::receive(is_array($_FILES['csv_file'] ?? null) ? $_FILES['csv_file'] : []);
@@ -156,17 +92,29 @@ if (isset($_POST['cancel']) || $stored === null) {
 
 if (isset($_POST['confirm']) && Session::haveAccessToEntity($stored['entities_id'])) {
     $read = ImportUpload::records($stored);
-    ImportUpload::forget();
     if ($read['error'] !== null) {
+        ImportUpload::forget();
         Session::addMessageAfterRedirect(htmlescape(Labels::fileErrors()[$read['error']]), false, ERROR);
         Html::redirect($back);
     }
-    $result = (new PhoneImporter($stored['entities_id']))->apply(
-        $read['records'],
-        $stored['source'],
-        $stored['filename'],
-        $read['rejected']
-    );
+    try {
+        $result = (new PhoneImporter($stored['entities_id']))->apply(
+            $read['records'],
+            $stored['source'],
+            $stored['filename'],
+            $read['rejected']
+        );
+    } catch (ImportBusy) {
+        // L'aperçu reste en session : il suffit de confirmer à nouveau.
+        Session::addMessageAfterRedirect(
+            htmlescape(__('Another import is running. Confirm again in a moment.', 'telephonyinventory')),
+            false,
+            WARNING
+        );
+        Html::redirect($back . '&preview=' . $token);
+    }
+    ImportUpload::forget();
+    ScheduledImport::succeeded($stored['source']);
     Session::addMessageAfterRedirect(htmlescape(sprintf(
         __('Import done: %1$d created, %2$d updated, %3$d unchanged, %4$d refused.', 'telephonyinventory'),
         $result['created'],

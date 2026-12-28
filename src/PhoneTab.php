@@ -59,7 +59,7 @@ class PhoneTab extends CommonGLPI
         $row = PhoneInventory::forPhone($phonesId);
         $presence = Presence::of(
             $row['last_registration'] ?? null,
-            (string) Session::getCurrentTime(),
+            ScheduledImport::referenceTime((string) ($row['source'] ?? '')),
             Config::absentDays(Config::load()['absent_days'])
         );
 
