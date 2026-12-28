@@ -227,7 +227,10 @@ final class ScheduledImportTest extends IntegrationTestCase
 
     public function testNothingIsWrittenWhileAnotherImportRuns(): void
     {
-        $other = new \DB();
+        global $DB;
+
+        // Une seconde connexion (classe DB de l'instance), comme un autre processus.
+        $other = new ($DB::class)();
         $this->assertTrue($other->getLock(PhoneImporter::LOCK));
         $imports = countElementsInTable(Installer::IMPORTS);
         try {
