@@ -848,3 +848,125 @@ msgstr "Failed"
 #, php-format
 msgid "%d to confirm"
 msgstr "%d to confirm"
+
+msgid "Reference version"
+msgstr "Reference version"
+
+msgid "Reason"
+msgstr "Reason"
+
+#, php-format
+msgid "Firmware update to plan: %1$s (version %2$s)"
+msgstr "Firmware update to plan: %1$s (version %2$s)"
+
+msgid "Late"
+msgstr "Late"
+
+msgid "Phone without model"
+msgstr "Phone without model"
+
+msgid "No reference version for this model"
+msgstr "No reference version for this model"
+
+msgid "Firmware not given by the source"
+msgstr "Firmware not given by the source"
+
+msgid "The two versions cannot be compared"
+msgstr "The two versions cannot be compared"
+
+msgid "Update ticket created."
+msgstr "Update ticket created."
+
+msgid "A ticket is already open for this model."
+msgstr "A ticket is already open for this model."
+
+msgid "No late phone of this model."
+msgstr "No late phone of this model."
+
+msgid "You may not create this ticket in the current entity."
+msgstr "You may not create this ticket in the current entity."
+
+msgid "A ticket is being created. Try again in a moment."
+msgstr "A ticket is being created. Try again in a moment."
+
+msgid "The ticket could not be created."
+msgstr "The ticket could not be created."
+
+msgid "Invalid release date: not saved."
+msgstr "Invalid release date: not saved."
+
+msgid "Release notes link not saved: only https addresses are accepted."
+msgstr "Release notes link not saved: only https addresses are accepted."
+
+msgid "A date or a link without a reference version is not saved."
+msgstr "A date or a link without a reference version is not saved."
+
+msgid "Reference firmware of each phone model: the version your phones should run. It is compared with the versions read from your IPBX in the Firmware tab of Assets > Telephony inventory. Only the models carried by at least one phone are listed. Leave the version empty to remove the reference."
+msgstr "Reference firmware of each phone model: the version your phones should run. It is compared with the versions read from your IPBX in the Firmware tab of Assets > Telephony inventory. Only the models carried by at least one phone are listed. Leave the version empty to remove the reference."
+
+msgid "No phone has a model yet: import phones first."
+msgstr "No phone has a model yet: import phones first."
+
+msgid "Release date"
+msgstr "Release date"
+
+msgid "Release notes link (https)"
+msgstr "Release notes link (https)"
+
+msgid "Unrecognised format: only phones with exactly this version are up to date, the others are unknown."
+msgstr "Unrecognised format: only phones with exactly this version are up to date, the others are unknown."
+
+msgid "These phones run a firmware older than the reference version of their model."
+msgstr "These phones run a firmware older than the reference version of their model."
+
+msgid "Compares the firmware of each phone, as read from your IPBX, with the reference version entered for its model."
+msgstr "Compares the firmware of each phone, as read from your IPBX, with the reference version entered for its model."
+
+msgid "Plan the update of the late phones, with a ticket per model if you wish. \"Unknown\" means that the two versions cannot be compared. Nothing is ever sent to the phones or to the IPBX."
+msgstr "Plan the update of the late phones, with a ticket per model if you wish. \"Unknown\" means that the two versions cannot be compared. Nothing is ever sent to the phones or to the IPBX."
+
+#, php-format
+msgid "The scheduled import of %s is failing: firmware versions may be out of date. See the import log."
+msgstr "The scheduled import of %s is failing: firmware versions may be out of date. See the import log."
+
+msgid "No phone to check yet"
+msgstr "No phone to check yet"
+
+msgid "Import phones from your IPBX first, then enter the reference version of each model in the plugin settings."
+msgstr "Import phones from your IPBX first, then enter the reference version of each model in the plugin settings."
+
+msgid "Enter the reference versions in the plugin settings"
+msgstr "Enter the reference versions in the plugin settings"
+
+msgid "Updates to plan"
+msgstr "Updates to plan"
+
+#, php-format
+msgid "Late phones: %d"
+msgstr "Late phones: %d"
+
+#, php-format
+msgid "Open ticket no. %d"
+msgstr "Open ticket no. %d"
+
+msgid "Create the update ticket"
+msgstr "Create the update ticket"
+
+msgid "The right to create tickets is required to create the update ticket."
+msgstr "The right to create tickets is required to create the update ticket."
+
+msgid "All"
+msgstr "All"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "Export to CSV"
+msgstr "Export to CSV"
+
+#, php-format
+msgid "First %1$d of %2$d phones shown: filter, or export to CSV to get them all."
+msgstr "First %1$d of %2$d phones shown: filter, or export to CSV to get them all."
+
+msgid "No phone matches these filters."
+msgstr "No phone matches these filters."

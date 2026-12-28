@@ -41,6 +41,15 @@ An update never changes rights already set.
 
 - **Assets > Telephony inventory**, **Phones** tab: the known phones, absent ones first (orange
   badge), with their extension, user and last SIP registration.
+- **Firmware** tab: compares the firmware of each phone with the **reference version of its model**
+  (entered in the plugin settings, **Firmware** tab: version, date, https link to the release notes).
+  Each phone is **up to date**, **late** or **unknown** (with the reason: no model, no reference,
+  firmware not given, formats not comparable), with filters by model, location, entity and status,
+  and a CSV export. Compared formats: dot separated numbers (Yealink, Poly, Grandstream, Snom...) and
+  Cisco formats; two different formats, or two different Yealink hardware families, are never
+  guessed. The number of versions behind is not shown: the plugin does not know the list of published
+  versions. For a late model, an **update ticket** is offered (created on click only, with the right
+  to create tickets; one open ticket per model). Nothing is ever sent to the IPBX or the phone.
 - **Import** tab: choose the entity and the CSV file exported from the IPBX, check the preview, then
   confirm. First line: column names; separator semicolon, comma or tab; 2 MB and 5000 phones at most.
   Recognised columns (English or French, case and accents ignored): MAC address, serial number,
