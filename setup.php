@@ -32,6 +32,7 @@ define('PLUGIN_TELEPHONYINVENTORY_VERSION', '1.1.0');
 define('PLUGIN_TELEPHONYINVENTORY_MIN_GLPI', '11.0.0');
 define('PLUGIN_TELEPHONYINVENTORY_MAX_GLPI', '12.99.99');
 
+/** @return array<string, mixed> */
 function plugin_version_telephonyinventory(): array
 {
     return [
@@ -52,6 +53,7 @@ function plugin_telephonyinventory_check_prerequisites(): bool
     return true;
 }
 
+/** @param bool $verbose */
 function plugin_telephonyinventory_check_config($verbose = false): bool
 {
     return true;

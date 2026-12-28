@@ -69,6 +69,10 @@ final class WazoImportTest extends IntegrationTestCase
         ];
     }
 
+    /**
+     * @param array<string, mixed> $inventory
+     * @return array<string, mixed>
+     */
     private static function import(array $inventory): array
     {
         return (new PhoneImporter(0))->apply(WazoReader::read($inventory)['records'], PhoneImporter::SOURCE_WAZO, 'Wazo wazo.example.org');

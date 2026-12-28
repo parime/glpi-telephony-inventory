@@ -70,7 +70,10 @@ final class ThreeCxImportTest extends IntegrationTestCase
         ];
     }
 
-    /** @param array<string, mixed> $inventory */
+    /**
+     * @param array<string, mixed> $inventory
+     * @return array<string, mixed>
+     */
     private static function import(array $inventory): array
     {
         return (new PhoneImporter(0))->apply(

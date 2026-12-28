@@ -1,0 +1,39 @@
+# Analyse statique niveau 6 (charte section 7) contre le vrai cœur GLPI 11 et 12, lancée par
+# tools/phpstan.sh (en local comme dans la CI). Un faux positif s'ignore avec sa raison.
+parameters:
+    level: 6
+    tmpDir: /tmp/phpstan-cache
+    bootstrapFiles:
+        - .phpstan-bootstrap.php
+    paths:
+        - src
+        - front
+        - hook.php
+        - setup.php
+        - tests
+    # Chaque exception ne vaut que pour une version de GLPI (ou un cas précis) : reportUnmatched
+    # à false évite l'échec sur l'autre version.
+    ignoreErrors:
+        # GLPI 12 : Toolbox::getGuzzleClient() retiré du cœur ; branche appelée sous GLPI 11 seulement (src/Compat/Http.php).
+        -
+            identifier: staticMethod.notFound
+            message: '#Toolbox::getGuzzleClient\(\)#'
+            paths:
+                - src/Compat/Http.php
+            reportUnmatched: false
+        # isUrlSafe() existe en GLPI 11 et plus en GLPI 12 : le test method_exists() est la détection de version.
+        -
+            identifier: function.alreadyNarrowedType
+            message: '#method_exists\(\) with ''Toolbox'' and ''isUrlSafe''#'
+            paths:
+                - src/Compat/Http.php
+                - tests/Integration/VersionCacheHttpTest.php
+                - tests/Unit/HttpTest.php
+            reportUnmatched: false
+        # GLPI 12 : PHPStan voit le vrai HttpClient du cœur ; $calls et $handler sont ceux de la doublure des tests unitaires (tests/Unit/Fixtures/GlpiHttpClientStub.php).
+        -
+            identifier: staticProperty.notFound
+            message: '#Glpi\\Toolbox\\HttpClient::\$(calls|handler)#'
+            paths:
+                - tests/Unit/HttpTest.php
+            reportUnmatched: false

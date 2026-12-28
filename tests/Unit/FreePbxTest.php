@@ -87,6 +87,7 @@ final class FreePbxTest extends TestCase
         return new FreePbxClient($url, 'glpi-lecture', 's3cret', $allowHttp, $transport);
     }
 
+    /** @return array{status: int, body: string} */
     private static function token(): array
     {
         return ['status' => 200, 'body' => '{"token_type":"Bearer","expires_in":3600,"access_token":"jeton-fictif"}'];

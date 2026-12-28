@@ -131,7 +131,7 @@ final class HttpTest extends TestCase
     public function testExceptionWithoutUsableResponseIsThrown(): void
     {
         $failure = new class ('broken') extends \RuntimeException {
-            public function getResponse(): ?object
+            public function getResponse(): null
             {
                 return null;
             }

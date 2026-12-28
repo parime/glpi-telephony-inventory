@@ -65,8 +65,6 @@ final class VersionCacheHttpTest extends IntegrationTestCase
 
         $missing = Http::get('http://localhost/plugins/telephonyinventory/front/does-not-exist.php', [], 5);
         $this->assertSame(404, $missing['status']);
-        $this->assertIsString($missing['body']);
-        $this->assertIsArray($missing['headers']);
 
         $this->expectException(\Throwable::class);
         Http::get('http://telephonyinventory-test.invalid/', [], 2);
