@@ -34,7 +34,7 @@
 {% else %}
    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
       {% for status in ['late', 'up_to_date', 'unknown'] %}
-         {% include '@telephonyinventory/_badge.html.twig' with {kind: kinds[status], label: statuses[status] ~ ' : ' ~ counts[status]} %}
+         {% include '@telephonyinventory/_badge.html.twig' with {kind: kinds[status], label: statuses[status] ~ ' (' ~ counts[status] ~ ')'} %}
       {% endfor %}
       {% if can_configure %}
          <a href="{{ config_url }}" class="ms-auto text-decoration-underline">{{ __('Enter the reference versions in the plugin settings', 'telephonyinventory') }}</a>
