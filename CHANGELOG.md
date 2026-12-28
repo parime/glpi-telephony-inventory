@@ -7,6 +7,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Added
+
+- **PHPStan niveau 6** contre GLPI 11 et 12 : `phpstan.neon`, `tools/phpstan.sh` et job `phpstan` de la CI (parime/glpi-plugin-security#88).
+
 ### Security
 
 - **Contrôles de sécurité communs v1.16.1** (depuis v1.15.2) : contrôle `secured` des secrets

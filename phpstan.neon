@@ -1,0 +1,13 @@
+# Analyse statique niveau 6 (charte section 7) contre le vrai cœur GLPI 11 et 12, lancée par
+# tools/phpstan.sh (en local comme dans la CI). Un faux positif s'ignore avec sa raison.
+parameters:
+    level: 6
+    tmpDir: /tmp/phpstan-cache
+    bootstrapFiles:
+        - .phpstan-bootstrap.php
+    paths:
+        - src
+        - front
+        - hook.php
+        - setup.php
+        - tests

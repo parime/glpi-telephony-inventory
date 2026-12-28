@@ -50,6 +50,26 @@ jobs:
       # Tests sans GLPI ni base (tests/Unit), dont SubtleColorClassesTest (charte section 8).
       - run: phpunit
 
+  phpstan:
+    name: "PHPStan niveau 6 (GLPI ${{ matrix.glpi }})"
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.heavy != 'false' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - glpi: "11"
+            image: glpi/glpi:11.0.12
+          - glpi: "12"
+            image: glpi/glpi:12.0.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (SHA pinned)
+      - name: "Analyse statique (phpstan.neon)"
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: sh tools/phpstan.sh "$IMAGE"
+
   locales:
     name: "Traductions complètes"
     needs: changes

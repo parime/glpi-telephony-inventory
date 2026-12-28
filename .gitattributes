@@ -5,6 +5,8 @@
 /tools export-ignore
 /CHARTE.md export-ignore
 /tests export-ignore
+/.phpstan-bootstrap.php export-ignore
+/phpstan.neon export-ignore
 /phpunit.xml.dist export-ignore
 /phpunit-integration.xml.dist export-ignore
 /sonar-project.properties export-ignore
