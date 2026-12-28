@@ -9,6 +9,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ### Added
 
+- **Import planifié des sources IPBX** (#50) : une action automatique GLPI par source (FreePBX,
+  Asterisk, Wazo, 3CX), désactivée par défaut, réglée dans l'onglet de la source (fréquence, entité,
+  création des nouveaux postes, notification). Sans aperçu : seuls l'adresse IP, le firmware, le
+  User-Agent et le dernier enregistrement des postes connus sont mis à jour, les nouveaux postes sont
+  listés « à confirmer » tant que leur création n'est pas cochée, rien n'est renommé ni supprimé. Une
+  source en échec ne modifie aucun poste et ne les fait pas passer « absents ». Le journal distingue
+  les imports automatiques et manuels ; notification GLPI facultative en cas d'échec ou de postes à
+  confirmer. Deux imports n'écrivent jamais en même temps.
 - **PHPStan niveau 6** contre GLPI 11 et 12 : `phpstan.neon`, `tools/phpstan.sh` et job `phpstan` de la CI (parime/glpi-plugin-security#88).
 
 ### Security

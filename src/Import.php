@@ -32,7 +32,7 @@ class Import extends CommonDBTM
 
     public static function getTypeName($nb = 0)
     {
-        return _n('IPBX import', 'IPBX imports', $nb, 'telephonyinventory');
+        return __('IPBX import', 'telephonyinventory');
     }
 
     /** @return array{description: string}|array{} */

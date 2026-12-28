@@ -74,7 +74,17 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   son adresse e-mail). Rapprochement par la clé `3cx:<poste>` puis par l'adresse MAC : un téléphone
   importé d'un CSV ou d'un autre IPBX est complété.
 - Onglet **Journal des imports** : qui a importé quel fichier, quand, et le détail des lignes
-  refusées.
+  refusées ; chaque import est marqué « manuel » ou « automatique ».
+- **Import planifié** (bloc de l'onglet de chaque source dans la configuration du plugin, désactivé
+  par défaut) : une action automatique GLPI lit l'IPBX toutes les 1 à 168 heures, sans aperçu. Sur un
+  poste connu, seuls l'adresse IP, le firmware, le User-Agent SIP et le dernier enregistrement sont
+  mis à jour ; rien n'est renommé ni supprimé ; une valeur inconnue est ignorée. Les nouveaux postes
+  sont listés « à confirmer » (à importer depuis l'onglet Import), ou créés dans l'entité de la source
+  si l'option est cochée. Les téléphones d'une autre entité (hors sous-entités) ne sont pas modifiés.
+  Une source en échec est inscrite au journal, ne modifie aucun poste, et leur présence reste
+  calculée à la date du premier échec. Notification facultative (Configuration > Notifications, type
+  « Import IPBX »). Les actions automatiques de GLPI doivent fonctionner (de préférence par le cron
+  du système).
 - Fiche d'un téléphone, onglet **IPBX** : extension, adresses, firmware, dernier enregistrement SIP
   et présence du poste.
 - **Configuration > Plugins > Inventaire téléphonie** : délai au-delà duquel un poste est absent

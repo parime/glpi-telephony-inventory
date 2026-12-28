@@ -746,3 +746,105 @@ msgstr "The 3CX API client may not read the phones or users: check the 3CX Confi
 
 msgid "3CX sent an unexpected answer. Check that the address is the one of the 3CX web client, without /xapi, and that the 3CX license includes the Configuration API (8SC or higher)."
 msgstr "3CX sent an unexpected answer. Check that the address is the one of the 3CX web client, without /xapi, and that the 3CX license includes the Configuration API (8SC or higher)."
+
+msgid "Another import is running. Confirm again in a moment."
+msgstr "Another import is running. Confirm again in a moment."
+
+msgid "IPBX import"
+msgstr "IPBX import"
+
+#, php-format
+msgid "Scheduled import of the phones from %s"
+msgstr "Scheduled import of the phones from %s"
+
+msgid "Scheduled IPBX import"
+msgstr "Scheduled IPBX import"
+
+msgid "Scheduled IPBX import failed"
+msgstr "Scheduled IPBX import failed"
+
+msgid "Phones to confirm after a scheduled import"
+msgstr "Phones to confirm after a scheduled import"
+
+msgid "Phone created"
+msgstr "Phone created"
+
+msgid "IPBX information updated"
+msgstr "IPBX information updated"
+
+msgid "New phone to confirm: preview and confirm it from the Import tab"
+msgstr "New phone to confirm: preview and confirm it from the Import tab"
+
+msgid "Phone of another entity than the one of the source"
+msgstr "Phone of another entity than the one of the source"
+
+msgid "Unexpected error during the import: see the PHP error log of GLPI."
+msgstr "Unexpected error during the import: see the PHP error log of GLPI."
+
+msgid "Event"
+msgstr "Event"
+
+msgid "Source"
+msgstr "Source"
+
+msgid "Phones to confirm"
+msgstr "Phones to confirm"
+
+msgid "Scheduled import"
+msgstr "Scheduled import"
+
+msgid "Enabled"
+msgstr "Enabled"
+
+msgid "Disabled"
+msgstr "Disabled"
+
+msgid "GLPI reads this IPBX by itself, without preview. It only updates the IP address, firmware, SIP User-Agent and last registration of the known phones: it never renames nor deletes a phone. The result is in the import log."
+msgstr "GLPI reads this IPBX by itself, without preview. It only updates the IP address, firmware, SIP User-Agent and last registration of the known phones: it never renames nor deletes a phone. The result is in the import log."
+
+msgid "Import automatically"
+msgstr "Import automatically"
+
+msgid "Every (hours)"
+msgstr "Every (hours)"
+
+msgid "From 1 to 168 hours. The automatic actions of GLPI must be running."
+msgstr "From 1 to 168 hours. The automatic actions of GLPI must be running."
+
+msgid "New phones and lines are created in this entity. Phones of other entities are not changed (sub-entities included in this one)."
+msgstr "New phones and lines are created in this entity. Phones of other entities are not changed (sub-entities included in this one)."
+
+msgid "Create new phones"
+msgstr "Create new phones"
+
+msgid "Off: new phones are only listed as \"to confirm\" in the import log, for you to import them from the Import tab."
+msgstr "Off: new phones are only listed as \"to confirm\" in the import log, for you to import them from the Import tab."
+
+msgid "Send a notification"
+msgstr "Send a notification"
+
+msgid "On a first failure or when the list of phones to confirm changes. Recipients: Setup > Notifications, type \"IPBX import\"."
+msgstr "On a first failure or when the list of phones to confirm changes. Recipients: Setup > Notifications, type \"IPBX import\"."
+
+msgid "Last run:"
+msgstr "Last run:"
+
+msgid "Open the automatic action"
+msgstr "Open the automatic action"
+
+#, php-format
+msgid "The scheduled import of %s is failing: the status of its phones is the one of the first failure. See the import log."
+msgstr "The scheduled import of %s is failing: the status of its phones is the one of the first failure. See the import log."
+
+msgid "Automatic import"
+msgstr "Automatic import"
+
+msgid "Manual import"
+msgstr "Manual import"
+
+msgid "Failed"
+msgstr "Failed"
+
+#, php-format
+msgid "%d to confirm"
+msgstr "%d to confirm"

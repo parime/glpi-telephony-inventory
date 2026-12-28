@@ -758,3 +758,105 @@ msgstr "Il client API di 3CX non può leggere i telefoni o gli utenti: spuntare 
 
 msgid "3CX sent an unexpected answer. Check that the address is the one of the 3CX web client, without /xapi, and that the 3CX license includes the Configuration API (8SC or higher)."
 msgstr "3CX ha inviato una risposta inattesa. Verificare che l'indirizzo sia quello del client web di 3CX, senza /xapi, e che la licenza di 3CX includa l'API di configurazione (8SC o superiore)."
+
+msgid "Another import is running. Confirm again in a moment."
+msgstr "Un'altra importazione è in corso. Confermare di nuovo tra poco."
+
+msgid "IPBX import"
+msgstr "Importazione IPBX"
+
+#, php-format
+msgid "Scheduled import of the phones from %s"
+msgstr "Importazione pianificata dei telefoni da %s"
+
+msgid "Scheduled IPBX import"
+msgstr "Importazione IPBX pianificata"
+
+msgid "Scheduled IPBX import failed"
+msgstr "Importazione IPBX pianificata non riuscita"
+
+msgid "Phones to confirm after a scheduled import"
+msgstr "Telefoni da confermare dopo un'importazione pianificata"
+
+msgid "Phone created"
+msgstr "Telefono creato"
+
+msgid "IPBX information updated"
+msgstr "Informazioni IPBX aggiornate"
+
+msgid "New phone to confirm: preview and confirm it from the Import tab"
+msgstr "Nuovo telefono da confermare: visualizzare l'anteprima e confermare dalla scheda Importazione"
+
+msgid "Phone of another entity than the one of the source"
+msgstr "Telefono di un'entità diversa da quella dell'origine"
+
+msgid "Unexpected error during the import: see the PHP error log of GLPI."
+msgstr "Errore imprevisto durante l'importazione: vedere il registro errori PHP di GLPI."
+
+msgid "Event"
+msgstr "Evento"
+
+msgid "Source"
+msgstr "Origine"
+
+msgid "Phones to confirm"
+msgstr "Telefoni da confermare"
+
+msgid "Scheduled import"
+msgstr "Importazione pianificata"
+
+msgid "Enabled"
+msgstr "Attivata"
+
+msgid "Disabled"
+msgstr "Disattivata"
+
+msgid "GLPI reads this IPBX by itself, without preview. It only updates the IP address, firmware, SIP User-Agent and last registration of the known phones: it never renames nor deletes a phone. The result is in the import log."
+msgstr "GLPI legge questa IPBX autonomamente, senza anteprima. Per i telefoni noti aggiorna solo indirizzo IP, firmware, User-Agent SIP e ultima registrazione: non rinomina né elimina mai un telefono. Il risultato è nel registro delle importazioni."
+
+msgid "Import automatically"
+msgstr "Importa automaticamente"
+
+msgid "Every (hours)"
+msgstr "Ogni (ore)"
+
+msgid "From 1 to 168 hours. The automatic actions of GLPI must be running."
+msgstr "Da 1 a 168 ore. Le azioni automatiche di GLPI devono essere in esecuzione."
+
+msgid "New phones and lines are created in this entity. Phones of other entities are not changed (sub-entities included in this one)."
+msgstr "I nuovi telefoni e le nuove linee vengono creati in questa entità. I telefoni di altre entità non vengono modificati (le sotto-entità fanno parte di questa)."
+
+msgid "Create new phones"
+msgstr "Crea i nuovi telefoni"
+
+msgid "Off: new phones are only listed as \"to confirm\" in the import log, for you to import them from the Import tab."
+msgstr "Disattivato: i nuovi telefoni sono solo elencati come \"da confermare\" nel registro, per importarli dalla scheda Importazione."
+
+msgid "Send a notification"
+msgstr "Invia una notifica"
+
+msgid "On a first failure or when the list of phones to confirm changes. Recipients: Setup > Notifications, type \"IPBX import\"."
+msgstr "Al primo errore o quando cambia l'elenco dei telefoni da confermare. Destinatari: Configurazione > Notifiche, tipo \"Importazione IPBX\"."
+
+msgid "Last run:"
+msgstr "Ultima esecuzione:"
+
+msgid "Open the automatic action"
+msgstr "Apri l'azione automatica"
+
+#, php-format
+msgid "The scheduled import of %s is failing: the status of its phones is the one of the first failure. See the import log."
+msgstr "L'importazione pianificata di %s non riesce: lo stato dei suoi telefoni è quello del primo errore. Vedere il registro delle importazioni."
+
+msgid "Automatic import"
+msgstr "Importazione automatica"
+
+msgid "Manual import"
+msgstr "Importazione manuale"
+
+msgid "Failed"
+msgstr "Non riuscita"
+
+#, php-format
+msgid "%d to confirm"
+msgstr "%d da confermare"
