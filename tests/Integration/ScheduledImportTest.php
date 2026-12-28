@@ -256,8 +256,27 @@ final class ScheduledImportTest extends IntegrationTestCase
         }
     }
 
-    public function testTheNotificationsAreInstalled(): void
+    public function testAFirstFailureQueuesOneNotificationWithoutSecret(): void
     {
+        global $CFG_GLPI, $DB;
+
         $this->assertSame(2, countElementsInTable('glpi_notifications', ['itemtype' => Import::class]));
+        $saved = $CFG_GLPI;
+        $CFG_GLPI['use_notifications'] = 1;
+        $CFG_GLPI['notifications_mailing'] = 1;
+        $CFG_GLPI['admin_email'] = 'admin@example.org';
+        $CFG_GLPI['from_email'] = 'glpi@example.org';
+        \Config::setConfigurationValues('plugin:telephonyinventory', ['threecx_auto_notify' => '1']);
+        try {
+            ScheduledImport::run(self::SOURCE, self::failingClient());
+            ScheduledImport::run(self::SOURCE, self::failingClient());
+        } finally {
+            $CFG_GLPI = $saved;
+        }
+
+        $queued = iterator_to_array($DB->request(['FROM' => 'glpi_queuednotifications', 'WHERE' => ['itemtype' => Import::class]]), false);
+        $this->assertCount(1, $queued);
+        $this->assertStringContainsString('3CX pbx.example.org', $queued[0]['body_text']);
+        $this->assertStringNotContainsString(self::API_KEY, (string) json_encode($queued[0]));
     }
 }
