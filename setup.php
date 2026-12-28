@@ -23,6 +23,7 @@
 
 use Glpi\Plugin\Hooks;
 use GlpiPlugin\Telephonyinventory\Config;
+use GlpiPlugin\Telephonyinventory\Import;
 use GlpiPlugin\Telephonyinventory\Menu;
 use GlpiPlugin\Telephonyinventory\PhoneInventory;
 use GlpiPlugin\Telephonyinventory\PhoneTab;
@@ -67,6 +68,8 @@ function plugin_init_telephonyinventory(): void
     Plugin::registerClass(Profile::class, ['addtabon' => ['Profile']]);
     // Onglet « IPBX » des téléphones : ce que les sources disent du poste.
     Plugin::registerClass(PhoneTab::class, ['addtabon' => ['Phone']]);
+    // Notifications de l'import planifié (échec, postes à confirmer) dans Configuration > Notifications.
+    Plugin::registerClass(Import::class, ['notificationtemplates_types' => true]);
     // Un téléphone supprimé définitivement emporte sa ligne dans la table du plugin.
     $PLUGIN_HOOKS[Hooks::ITEM_PURGE]['telephonyinventory'] = ['Phone' => [PhoneInventory::class, 'onPhonePurge']];
 

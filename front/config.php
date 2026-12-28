@@ -19,6 +19,7 @@ use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Telephonyinventory\Config;
 use GlpiPlugin\Telephonyinventory\Menu;
 use GlpiPlugin\Telephonyinventory\PluginVersion;
+use GlpiPlugin\Telephonyinventory\ScheduledImport;
 
 // Page de configuration du plugin (Configuration > Plugins > Inventaire téléphonie) : le seul endroit où le
 // plugin se règle (charte section 9). Réservée au droit de configuration de GLPI.
@@ -28,6 +29,7 @@ if (isset($_POST['update'])) {
     // CSRF contrôlé par GLPI avant cette page : jeton _glpi_csrf_token sous GLPI 11, en-têtes
     // Origin et Sec-Fetch-Site sous GLPI 12. Valeurs validées par Config::save().
     Config::save($_POST);
+    ScheduledImport::saveSettings($_POST);
     Session::addMessageAfterRedirect(__('Settings saved.', 'telephonyinventory'));
     Html::back();
 }
@@ -41,6 +43,7 @@ $pluginVersion = (new PluginVersion('telephonyinventory', 'parime/glpi-telephony
 Html::header(Menu::getTypeName(), '', 'config', 'plugin');
 TemplateRenderer::getInstance()->display('@telephonyinventory/config.html.twig', [
     'values'         => $values,
+    'scheduled'      => ScheduledImport::forDisplay(),
     'version'        => PLUGIN_TELEPHONYINVENTORY_VERSION,
     'plugin_version' => $pluginVersion,
 ]);

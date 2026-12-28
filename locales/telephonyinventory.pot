@@ -926,3 +926,105 @@ msgstr ""
 #: src/MenuPage.php:62
 msgid "Import"
 msgstr ""
+
+msgid "Another import is running. Confirm again in a moment."
+msgstr ""
+
+msgid "IPBX import"
+msgstr ""
+
+#, php-format
+msgid "Scheduled import of the phones from %s"
+msgstr ""
+
+msgid "Scheduled IPBX import"
+msgstr ""
+
+msgid "Scheduled IPBX import failed"
+msgstr ""
+
+msgid "Phones to confirm after a scheduled import"
+msgstr ""
+
+msgid "Phone created"
+msgstr ""
+
+msgid "IPBX information updated"
+msgstr ""
+
+msgid "New phone to confirm: preview and confirm it from the Import tab"
+msgstr ""
+
+msgid "Phone of another entity than the one of the source"
+msgstr ""
+
+msgid "Unexpected error during the import: see the PHP error log of GLPI."
+msgstr ""
+
+msgid "Event"
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid "Phones to confirm"
+msgstr ""
+
+msgid "Scheduled import"
+msgstr ""
+
+msgid "Enabled"
+msgstr ""
+
+msgid "Disabled"
+msgstr ""
+
+msgid "GLPI reads this IPBX by itself, without preview. It only updates the IP address, firmware, SIP User-Agent and last registration of the known phones: it never renames nor deletes a phone. The result is in the import log."
+msgstr ""
+
+msgid "Import automatically"
+msgstr ""
+
+msgid "Every (hours)"
+msgstr ""
+
+msgid "From 1 to 168 hours. The automatic actions of GLPI must be running."
+msgstr ""
+
+msgid "New phones and lines are created in this entity. Phones of other entities are not changed (sub-entities included in this one)."
+msgstr ""
+
+msgid "Create new phones"
+msgstr ""
+
+msgid "Off: new phones are only listed as \"to confirm\" in the import log, for you to import them from the Import tab."
+msgstr ""
+
+msgid "Send a notification"
+msgstr ""
+
+msgid "On a first failure or when the list of phones to confirm changes. Recipients: Setup > Notifications, type \"IPBX import\"."
+msgstr ""
+
+msgid "Last run:"
+msgstr ""
+
+msgid "Open the automatic action"
+msgstr ""
+
+#, php-format
+msgid "The scheduled import of %s is failing: the status of its phones is the one of the first failure. See the import log."
+msgstr ""
+
+msgid "Automatic import"
+msgstr ""
+
+msgid "Manual import"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+#, php-format
+msgid "%d to confirm"
+msgstr ""

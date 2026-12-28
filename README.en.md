@@ -69,7 +69,17 @@ An update never changes rights already set.
   and User-Agent, with the extension of the phone and the 3CX user of that extension (by email
   address). Matched by the key `3cx:<device>` then by MAC address: a phone imported from a CSV file
   or another IPBX is completed.
-- **Import log** tab: who imported which file, when, and the refused lines.
+- **Import log** tab: who imported which file, when, and the refused lines; each import is marked
+  "manual" or "automatic".
+- **Scheduled import** (block of each source tab in the plugin configuration, disabled by default): a
+  GLPI automatic action reads the IPBX every 1 to 168 hours, without preview. On a known phone, only
+  the IP address, firmware, SIP User-Agent and last registration are updated; nothing is renamed or
+  deleted; unknown values are ignored. New phones are listed "to confirm" (import them from the Import
+  tab), or created in the entity of the source when the option is checked. Phones of another entity
+  (sub-entities excepted) are not changed. A failing source is recorded in the log, changes no phone,
+  and their presence stays computed at the date of the first failure. Optional notification (Setup >
+  Notifications, type "IPBX import"). The automatic actions of GLPI must be running (preferably from
+  the system cron).
 - Phone form, **IPBX** tab: extension, addresses, firmware, last SIP registration and presence.
 - **Setup > Plugins > Telephony inventory**: delay after which a phone is absent (30 days by
   default), check for new versions; **FreePBX** tab: address, client ID and secret of a FreePBX

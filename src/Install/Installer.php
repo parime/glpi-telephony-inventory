@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace GlpiPlugin\Telephonyinventory\Install;
 
 use DBConnection;
+use GlpiPlugin\Telephonyinventory\ScheduledImport;
 use Migration;
 
 /**
@@ -69,11 +70,14 @@ final class Installer
                 `entities_id` int {$sign} NOT NULL DEFAULT 0,
                 `users_id` int {$sign} NOT NULL DEFAULT 0,
                 `source` varchar(32) NOT NULL DEFAULT '',
+                `automatic` tinyint NOT NULL DEFAULT '0',
                 `filename` varchar(255) NOT NULL DEFAULT '',
                 `created` int NOT NULL DEFAULT 0,
                 `updated` int NOT NULL DEFAULT 0,
                 `unchanged` int NOT NULL DEFAULT 0,
                 `rejected` int NOT NULL DEFAULT 0,
+                `pending` int NOT NULL DEFAULT '0',
+                `error` varchar(64) NOT NULL DEFAULT '',
                 `details` mediumtext,
                 `date_creation` timestamp NULL DEFAULT NULL,
                 PRIMARY KEY (`id`),
@@ -83,13 +87,21 @@ final class Installer
         }
         // Lot Asterisk (#24) : User-Agent SIP du poste, pour une table créée par une version antérieure.
         $migration->addField(self::PHONES, 'user_agent', "varchar(255) NOT NULL DEFAULT ''", ['after' => 'firmware']);
+        // Import planifié (#50) : import automatique ou manuel, postes à confirmer, échec de lecture.
+        $migration->addField(self::IMPORTS, 'automatic', "tinyint NOT NULL DEFAULT '0'", ['after' => 'source']);
+        $migration->addField(self::IMPORTS, 'pending', "int NOT NULL DEFAULT '0'", ['after' => 'rejected']);
+        $migration->addField(self::IMPORTS, 'error', "varchar(64) NOT NULL DEFAULT ''", ['after' => 'pending']);
         $migration->executeMigration();
+        ScheduledImport::register();
+        Notifications::install();
     }
 
     public static function uninstall(): void
     {
         global $DB;
 
+        \CronTask::unregister('telephonyinventory');
+        Notifications::uninstall();
         foreach ([self::PHONES, self::IMPORTS] as $table) {
             if ($DB->tableExists($table)) {
                 $DB->doQuery("DROP TABLE `" . $table . "`");

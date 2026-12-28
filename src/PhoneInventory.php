@@ -97,8 +97,13 @@ final class PhoneInventory
      * Enregistre ce que la source dit du téléphone. Une valeur inconnue de la source (chaîne vide,
      * null) ne remplace pas la valeur connue.
      */
-    public static function save(int $phonesId, PhoneRecord $record, string $source, int $importId): void
-    {
+    public static function save(
+        int $phonesId,
+        PhoneRecord $record,
+        string $source,
+        int $importId,
+        bool $automatic = false
+    ): void {
         global $DB;
 
         $values = array_filter([
@@ -109,13 +114,22 @@ final class PhoneInventory
             'extension'         => $record->extension,
             'last_registration' => (string) $record->lastRegistration,
         ], static fn (string $value): bool => $value !== '');
+        $known = self::forPhone($phonesId);
+        // Import planifié : l'adresse MAC et l'extension déjà connues ne changent pas.
+        if ($automatic && $known !== null) {
+            foreach (['mac', 'extension'] as $field) {
+                if ((string) $known[$field] !== '') {
+                    unset($values[$field]);
+                }
+            }
+        }
         $values += [
             'source'                               => $source,
             'source_key'                           => $record->key(),
             'plugin_telephonyinventory_imports_id' => $importId,
             'date_mod'                             => Session::getCurrentTime(),
         ];
-        if (self::forPhone($phonesId) === null) {
+        if ($known === null) {
             $DB->insert(Installer::PHONES, ['phones_id' => $phonesId] + $values);
 
             return;
@@ -144,12 +158,14 @@ final class PhoneInventory
         global $DB;
 
         $now = (string) Session::getCurrentTime();
+        $failing = ScheduledImport::failingSince();
         $rows = [];
         $iterator = $DB->request([
             'SELECT'    => [
                 'glpi_phones.id AS phones_id', 'glpi_phones.name', 'glpi_phones.users_id',
                 Installer::PHONES . '.mac', Installer::PHONES . '.ip', Installer::PHONES . '.extension',
                 Installer::PHONES . '.firmware', Installer::PHONES . '.last_registration',
+                Installer::PHONES . '.source',
             ],
             'FROM'      => Installer::PHONES,
             'INNER JOIN' => [
@@ -160,7 +176,7 @@ final class PhoneInventory
             'LIMIT'     => $limit,
         ]);
         foreach ($iterator as $row) {
-            $presence = Presence::of($row['last_registration'], $now, $absentDays);
+            $presence = Presence::of($row['last_registration'], $failing[$row['source']] ?? $now, $absentDays);
             $rows[] = $row + [
                 'url'      => Phone::getFormURLWithID((int) $row['phones_id']),
                 'user'     => (int) $row['users_id'] > 0 ? getUserName((int) $row['users_id']) : '',

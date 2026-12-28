@@ -60,6 +60,17 @@ final class Config
         'threecx_client_id'     => '',
         'threecx_client_secret' => '',
         'threecx_allow_http'    => '0',
+        // Import planifié (#50), par source : créer les postes inconnus, entité des nouveaux postes,
+        // notification ; puis deux états tenus par la tâche (premier échec, liste à confirmer).
+        // L'activation et la fréquence sont celles de l'action automatique de GLPI.
+        'freepbx_auto_create'  => '0', 'freepbx_auto_entity'  => '0', 'freepbx_auto_notify'  => '0',
+        'asterisk_auto_create' => '0', 'asterisk_auto_entity' => '0', 'asterisk_auto_notify' => '0',
+        'wazo_auto_create'     => '0', 'wazo_auto_entity'     => '0', 'wazo_auto_notify'     => '0',
+        'threecx_auto_create'  => '0', 'threecx_auto_entity'  => '0', 'threecx_auto_notify'  => '0',
+        'freepbx_auto_failing_since'  => '', 'freepbx_auto_pending_hash'  => '',
+        'asterisk_auto_failing_since' => '', 'asterisk_auto_pending_hash' => '',
+        'wazo_auto_failing_since'     => '', 'wazo_auto_pending_hash'     => '',
+        'threecx_auto_failing_since'  => '', 'threecx_auto_pending_hash'  => '',
     ];
 
     /**
@@ -132,6 +143,15 @@ final class Config
             'threecx_client_id'  => self::singleLine($input['threecx_client_id'] ?? ''),
             'threecx_allow_http' => empty($input['threecx_allow_http']) ? '0' : '1',
         ];
+        foreach (self::SECRET_FIELDS as $prefix) {
+            $values[$prefix . '_auto_create'] = empty($input[$prefix . '_auto_create']) ? '0' : '1';
+            $values[$prefix . '_auto_notify'] = empty($input[$prefix . '_auto_notify']) ? '0' : '1';
+            // Entité absente ou refusée : celle enregistrée est conservée.
+            $entity = $input[$prefix . '_auto_entity'] ?? null;
+            if (is_numeric($entity) && (int) $entity >= 0 && \Session::haveAccessToEntity((int) $entity)) {
+                $values[$prefix . '_auto_entity'] = (string) (int) $entity;
+            }
+        }
         foreach (self::SECRET_FIELDS as $field => $prefix) {
             $secret = self::singleLine($input[$field] ?? '', 1024);
             if (!empty($input[$prefix . '_forget_secret'])) {
@@ -139,6 +159,20 @@ final class Config
             } elseif ($secret !== '') {
                 $values[$field] = self::encrypted($field, $secret);
             }
+        }
+        \Config::setConfigurationValues(self::CONTEXT, $values);
+    }
+
+    /**
+     * État de l'import planifié d'une source (« failing_since », « pending_hash »).
+     *
+     * @param array<string, string> $state
+     */
+    public static function setState(string $source, array $state): void
+    {
+        $values = [];
+        foreach ($state as $key => $value) {
+            $values[IpbxSource::prefix($source) . '_auto_' . $key] = $value;
         }
         \Config::setConfigurationValues(self::CONTEXT, $values);
     }

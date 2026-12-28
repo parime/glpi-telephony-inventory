@@ -83,9 +83,13 @@ final class MenuPage
 
         return match ($tab) {
             self::TAB_IMPORT  => $data + self::importData($previewToken),
-            self::TAB_JOURNAL => $data + ['imports' => ImportJournal::latest()],
+            self::TAB_JOURNAL => $data + ['imports' => ImportJournal::latest(), 'errors' => Labels::importErrors()],
             default           => $data + [
                 'phones'         => PhoneInventory::overview($absentDays),
+                'failing'        => array_map(
+                    static fn (string $source): string => IpbxSource::name($source),
+                    array_keys(ScheduledImport::failingSince())
+                ),
                 'can_import'     => self::canImport(),
                 'import_tab_url' => $url . '?tab=' . self::TAB_IMPORT,
             ],

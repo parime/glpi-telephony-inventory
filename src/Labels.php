@@ -98,6 +98,16 @@ final class Labels
             AmiReader::REJECT_ENDPOINT            => __('Contact without a valid endpoint name', 'telephonyinventory'),
             WazoReader::REJECT_DEVICE             => __('Device without a valid identifier', 'telephonyinventory'),
             ThreeCxReader::REJECT_DEVICE          => __('Device without a valid identifier', 'telephonyinventory'),
+            PhoneImporter::LOG_CREATED            => __('Phone created', 'telephonyinventory'),
+            PhoneImporter::LOG_UPDATED            => __('IPBX information updated', 'telephonyinventory'),
+            PhoneImporter::LOG_PENDING            => __(
+                'New phone to confirm: preview and confirm it from the Import tab',
+                'telephonyinventory'
+            ),
+            PhoneImporter::REFUSE_OTHER_ENTITY    => __(
+                'Phone of another entity than the one of the source',
+                'telephonyinventory'
+            ),
         ];
     }
 
@@ -122,6 +132,21 @@ final class Labels
             ),
             ImportUpload::ERROR_EXPIRED           => __(
                 'This preview has expired. Choose the file again.',
+                'telephonyinventory'
+            ),
+        ];
+    }
+
+    /**
+     * Motifs d'échec d'un import planifié (lecture de l'IPBX, ou erreur pendant l'écriture).
+     *
+     * @return array<string, string>
+     */
+    public static function importErrors(): array
+    {
+        return self::sourceErrors() + self::fileErrors() + [
+            ScheduledImport::ERROR_INTERNAL => __(
+                'Unexpected error during the import: see the PHP error log of GLPI.',
                 'telephonyinventory'
             ),
         ];
