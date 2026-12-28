@@ -24,6 +24,12 @@
          purpose: __('Creates or updates the phones of GLPI from the list of phones exported from your IPBX (CSV file). Phones are matched by MAC address, then by serial number: importing the same file again creates no duplicate.', 'telephonyinventory'),
          expected: __('Choose the entity and the file, check the preview, then confirm. Nothing is written before the confirmation.', 'telephonyinventory'),
       } %}
+   {% elseif tab == 'firmware' %}
+      {% include '@telephonyinventory/_page_help.html.twig' with {
+         page: 'firmware',
+         purpose: __('Compares the firmware of each phone, as read from your IPBX, with the reference version entered for its model.', 'telephonyinventory'),
+         expected: __('Plan the update of the late phones, with a ticket per model if you wish. "Unknown" means that the two versions cannot be compared. Nothing is ever sent to the phones or to the IPBX.', 'telephonyinventory'),
+      } %}
    {% elseif tab == 'journal' %}
       {% include '@telephonyinventory/_page_help.html.twig' with {
          page: 'journal',
@@ -40,7 +46,10 @@
 
    {% include '@telephonyinventory/_section_nav.html.twig' with {tabs: tabs} %}
 
-   {% if tab == 'phones' %}
+   {% if tab == 'firmware' %}
+      {% include '@telephonyinventory/_firmware.html.twig' %}
+
+   {% elseif tab == 'phones' %}
       {% if failing is defined and failing is not empty %}
          <div class="alert alert-warning">
             <i class="ti ti-plug-connected-x me-1"></i>{{ __('The scheduled import of %s is failing: the status of its phones is the one of the first failure. See the import log.', 'telephonyinventory')|format(failing|join(', ')) }}

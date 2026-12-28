@@ -1,0 +1,162 @@
+{#
+ # -------------------------------------------------------------------------
+ # Telephony inventory for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-telephony-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Onglet « Firmware » : compteurs, tickets proposés par modèle, filtres, postes et export. #}
+{% set kinds = {'late': 'warning', 'up_to_date': 'ok', 'unknown': 'neutral'} %}
+{% if failing is defined and failing is not empty %}
+   <div class="alert alert-warning">
+      <i class="ti ti-plug-connected-x me-1"></i>{{ __('The scheduled import of %s is failing: firmware versions may be out of date. See the import log.', 'telephonyinventory')|format(failing|join(', ')) }}
+   </div>
+{% endif %}
+
+{% if not any_phone %}
+   <div class="card">
+      <div class="card-body">
+         <div class="empty">
+            <div class="empty-icon"><i class="ti ti-cpu-off"></i></div>
+            <p class="empty-title">{{ __('No phone to check yet', 'telephonyinventory') }}</p>
+            <p class="empty-subtitle text-muted">{{ __('Import phones from your IPBX first, then enter the reference version of each model in the plugin settings.', 'telephonyinventory') }}</p>
+         </div>
+      </div>
+   </div>
+{% else %}
+   <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      {% for status in ['late', 'up_to_date', 'unknown'] %}
+         {% include '@telephonyinventory/_badge.html.twig' with {kind: kinds[status], label: statuses[status] ~ ' : ' ~ counts[status]} %}
+      {% endfor %}
+      {% if can_configure %}
+         <a href="{{ config_url }}" class="ms-auto text-decoration-underline">{{ __('Enter the reference versions in the plugin settings', 'telephonyinventory') }}</a>
+      {% endif %}
+   </div>
+
+   {% if proposals is not empty %}
+      <div class="card mb-3">
+         <div class="card-header">
+            <h3 class="card-title"><i class="ti ti-ticket me-2"></i>{{ __('Updates to plan', 'telephonyinventory') }}</h3>
+         </div>
+         <div class="list-group list-group-flush">
+            {% for proposal in proposals %}
+               <div class="list-group-item d-flex flex-wrap align-items-center gap-2">
+                  <strong>{{ proposal.model }}</strong>
+                  {% include '@telephonyinventory/_badge.html.twig' with {kind: 'warning', label: __('Late phones: %d', 'telephonyinventory')|format(proposal.late)} %}
+                  <span class="text-muted small">{{ __('Reference version', 'telephonyinventory') }} {{ proposal.reference }}{% if proposal.date %} ({{ proposal.date|formatted_date }}){% endif %}</span>
+                  {% if proposal.url %}
+                     <a href="{{ proposal.url }}" target="_blank" rel="noopener noreferrer" class="small text-decoration-underline">{{ __('Release notes', 'telephonyinventory') }}</a>
+                  {% endif %}
+                  <span class="ms-auto">
+                     {% if proposal.ticket_url %}
+                        <a href="{{ proposal.ticket_url }}" class="text-decoration-underline">{{ __('Open ticket no. %d', 'telephonyinventory')|format(proposal.ticket_id) }}</a>
+                     {% elseif proposal.open %}
+                        <span class="text-muted small">{{ __('A ticket is already open for this model.', 'telephonyinventory') }}</span>
+                     {% elseif proposal.can_create %}
+                        <form method="post" action="{{ ticket_url }}">
+                           <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
+                           <input type="hidden" name="phonemodels_id" value="{{ proposal.id }}" />
+                           <button type="submit" class="btn btn-sm btn-outline-primary">
+                              <i class="ti ti-ticket me-1"></i>{{ __('Create the update ticket', 'telephonyinventory') }}
+                           </button>
+                        </form>
+                     {% else %}
+                        <span class="text-muted small">{{ __('The right to create tickets is required to create the update ticket.', 'telephonyinventory') }}</span>
+                     {% endif %}
+                  </span>
+               </div>
+            {% endfor %}
+         </div>
+      </div>
+   {% endif %}
+
+   <form method="get" action="{{ menu_url }}" class="card card-sm mb-3">
+      <input type="hidden" name="tab" value="firmware" />
+      <div class="card-body row g-2 align-items-end">
+         {% for key, label in {'model': __('Model'), 'location': __('Location'), 'entity': __('Entity')} %}
+            <div class="col-md-3">
+               <label class="form-label" for="telephonyinventory-firmware-{{ key }}">{{ label }}</label>
+               <select class="form-select" name="{{ key }}" id="telephonyinventory-firmware-{{ key }}">
+                  <option value="{{ key == 'entity' ? -1 : 0 }}">{{ __('All', 'telephonyinventory') }}</option>
+                  {% for id, name in attribute(options, key) %}
+                     <option value="{{ id }}"{% if attribute(filters, key) == id %} selected{% endif %}>{{ name }}</option>
+                  {% endfor %}
+               </select>
+            </div>
+         {% endfor %}
+         <div class="col-md-3">
+            <label class="form-label" for="telephonyinventory-firmware-status">{{ __('Status') }}</label>
+            <select class="form-select" name="status" id="telephonyinventory-firmware-status">
+               <option value="">{{ __('All', 'telephonyinventory') }}</option>
+               {% for id, name in statuses %}
+                  <option value="{{ id }}"{% if filters.status == id %} selected{% endif %}>{{ name }}</option>
+               {% endfor %}
+            </select>
+         </div>
+         <div class="col-12 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary"><i class="ti ti-filter me-1"></i>{{ __('Filter', 'telephonyinventory') }}</button>
+            <a href="{{ export_url }}{% if export_query %}?{{ export_query }}{% endif %}" class="btn btn-outline-secondary">
+               <i class="ti ti-download me-1"></i>{{ __('Export to CSV', 'telephonyinventory') }}
+            </a>
+         </div>
+      </div>
+   </form>
+
+   <div class="card">
+      <div class="card-header">
+         <h3 class="card-title"><i class="ti ti-cpu me-2"></i>{{ fields.firmware }}</h3>
+         {% if total > rows|length %}
+            <div class="card-actions text-muted small">{{ __('First %1$d of %2$d phones shown: filter, or export to CSV to get them all.', 'telephonyinventory')|format(rows|length, total) }}</div>
+         {% endif %}
+      </div>
+      {% if rows is empty %}
+         <div class="card-body text-muted">{{ __('No phone matches these filters.', 'telephonyinventory') }}</div>
+      {% else %}
+         <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+               <thead>
+                  <tr>
+                     <th>{{ fields.name }}</th>
+                     <th>{{ fields.model }}</th>
+                     <th>{{ fields.location }}</th>
+                     <th>{{ __('Entity') }}</th>
+                     <th>{{ fields.firmware }}</th>
+                     <th>{{ __('Reference version', 'telephonyinventory') }}</th>
+                     <th>{{ __('Status') }}</th>
+                  </tr>
+               </thead>
+               <tbody>
+                  {% for row in rows %}
+                     <tr>
+                        <td><a href="{{ row.url }}" class="text-decoration-underline">{{ row.name }}</a></td>
+                        <td>{{ row.model }}</td>
+                        <td>{{ row.location }}</td>
+                        <td>{{ row.entity }}</td>
+                        <td>{{ row.firmware ?: '-' }}</td>
+                        <td>
+                           {% if row.reference_url %}
+                              <a href="{{ row.reference_url }}" target="_blank" rel="noopener noreferrer" class="text-decoration-underline">{{ row.reference }}</a>
+                           {% else %}
+                              {{ row.reference ?: '-' }}
+                           {% endif %}
+                        </td>
+                        <td>
+                           {% include '@telephonyinventory/_badge.html.twig' with {kind: kinds[row.status], label: statuses[row.status]} %}
+                           {% if row.reason %}<div class="small text-muted">{{ unknowns[row.reason] }}</div>{% endif %}
+                        </td>
+                     </tr>
+                  {% endfor %}
+               </tbody>
+            </table>
+         </div>
+      {% endif %}
+   </div>
+{% endif %}

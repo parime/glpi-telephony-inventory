@@ -17,6 +17,8 @@
 
 use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Telephonyinventory\Config;
+use GlpiPlugin\Telephonyinventory\FirmwareReference;
+use GlpiPlugin\Telephonyinventory\Labels;
 use GlpiPlugin\Telephonyinventory\Menu;
 use GlpiPlugin\Telephonyinventory\PluginVersion;
 use GlpiPlugin\Telephonyinventory\ScheduledImport;
@@ -30,6 +32,10 @@ if (isset($_POST['update'])) {
     // Origin et Sec-Fetch-Site sous GLPI 12. Valeurs validées par Config::save().
     Config::save($_POST);
     ScheduledImport::saveSettings($_POST);
+    $refused = FirmwareReference::save(is_array($_POST['firmware'] ?? null) ? $_POST['firmware'] : []);
+    foreach (array_filter($refused) as $reason => $count) {
+        Session::addMessageAfterRedirect(htmlescape(Labels::firmwareRefusals()[$reason]), false, WARNING);
+    }
     Session::addMessageAfterRedirect(__('Settings saved.', 'telephonyinventory'));
     Html::back();
 }
@@ -44,6 +50,7 @@ Html::header(Menu::getTypeName(), '', 'config', 'plugin');
 TemplateRenderer::getInstance()->display('@telephonyinventory/config.html.twig', [
     'values'         => $values,
     'scheduled'      => ScheduledImport::forDisplay(),
+    'firmware_models' => FirmwareReference::forSettings(),
     'version'        => PLUGIN_TELEPHONYINVENTORY_VERSION,
     'plugin_version' => $pluginVersion,
 ]);

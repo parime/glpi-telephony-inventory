@@ -1,0 +1,28 @@
+{#
+ # -------------------------------------------------------------------------
+ # Telephony inventory for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-telephony-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Description du ticket de mise à jour proposé pour un modèle. #}
+<p>{{ __('These phones run a firmware older than the reference version of their model.', 'telephonyinventory') }}</p>
+<p>
+   <strong>{{ __('Model') }}</strong> {{ model }}<br>
+   <strong>{{ __('Reference version', 'telephonyinventory') }}</strong> {{ reference.version }}
+   {% if reference.release_date %}({{ reference.release_date|formatted_date }}){% endif %}
+   {% if reference.url %}<br><a href="{{ reference.url }}" class="text-decoration-underline">{{ __('Release notes', 'telephonyinventory') }}</a>{% endif %}
+</p>
+<ul>
+   {% for phone in phones %}
+      <li>{{ phone.name }}{% if phone.extension %} ({{ phone.extension }}){% endif %} : {{ phone.firmware }}</li>
+   {% endfor %}
+</ul>

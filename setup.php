@@ -23,6 +23,7 @@
 
 use Glpi\Plugin\Hooks;
 use GlpiPlugin\Telephonyinventory\Config;
+use GlpiPlugin\Telephonyinventory\FirmwareReference;
 use GlpiPlugin\Telephonyinventory\Import;
 use GlpiPlugin\Telephonyinventory\Menu;
 use GlpiPlugin\Telephonyinventory\PhoneInventory;
@@ -71,7 +72,11 @@ function plugin_init_telephonyinventory(): void
     // Notifications de l'import planifié (échec, postes à confirmer) dans Configuration > Notifications.
     Plugin::registerClass(Import::class, ['notificationtemplates_types' => true]);
     // Un téléphone supprimé définitivement emporte sa ligne dans la table du plugin.
-    $PLUGIN_HOOKS[Hooks::ITEM_PURGE]['telephonyinventory'] = ['Phone' => [PhoneInventory::class, 'onPhonePurge']];
+    $PLUGIN_HOOKS[Hooks::ITEM_PURGE]['telephonyinventory'] = [
+        'Phone'      => [PhoneInventory::class, 'onPhonePurge'],
+        // Un modèle supprimé emporte sa version de firmware de référence.
+        'PhoneModel' => [FirmwareReference::class, 'onModelPurge'],
+    ];
 
     // Charte, section 9 : tous les réglages dans la page du plugin (Configuration > Plugins)...
     $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['telephonyinventory'] = 'front/config.php';
