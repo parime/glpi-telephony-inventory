@@ -90,7 +90,7 @@ final class ThreeCxTest extends TestCase
         ])];
     }
 
-    /** @return array{devices: list<array<string, mixed>>, users: list<array<string, mixed>>} */
+    /** @return array{devices: array<mixed>, users: array<mixed>} */
     private static function inventory(): array
     {
         return [

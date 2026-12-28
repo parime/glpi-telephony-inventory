@@ -72,6 +72,10 @@ final class AsteriskImportTest extends IntegrationTestCase
         ];
     }
 
+    /**
+     * @param list<array<string, string>> $contacts
+     * @return array<string, mixed>
+     */
     private static function import(array $contacts): array
     {
         $read = AmiReader::read($contacts, self::READ_AT);

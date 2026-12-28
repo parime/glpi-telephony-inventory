@@ -283,7 +283,7 @@ final class AmiClient
         stream_set_timeout($this->stream, (int) max(1, min(self::READ_TIMEOUT, ceil($remaining))));
         $line = fgets($this->stream, 8192);
         if ($line === false) {
-            if ((stream_get_meta_data($this->stream)['timed_out'] ?? false) === true) {
+            if (stream_get_meta_data($this->stream)['timed_out'] === true) {
                 throw new AmiError(self::ERROR_TIMEOUT);
             }
 

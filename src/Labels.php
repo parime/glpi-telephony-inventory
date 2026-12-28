@@ -38,7 +38,10 @@ final class Labels
         ];
     }
 
-    /** Badge commun de chaque action (charte, section 8). @return array<string, string> */
+    /**
+     * Badge commun de chaque action (charte, section 8).
+     * @return array<string, string>
+     */
     public static function actionBadges(): array
     {
         return [

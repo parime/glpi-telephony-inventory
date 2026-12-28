@@ -55,7 +55,7 @@ final class FreePbxImportTest extends IntegrationTestCase
     }
 
     /**
-     * @param array<string, string> $names extension => nom de l'utilisateur FreePBX
+     * @param array<int|string, string> $names extension => nom de l'utilisateur FreePBX
      * @return list<array<string, mixed>>
      */
     private static function extensions(array $names): array
@@ -71,12 +71,19 @@ final class FreePbxImportTest extends IntegrationTestCase
         return $out;
     }
 
-    /** @return list<PhoneRecord> */
+    /**
+     * @return list<PhoneRecord>
+     * @param array<int|string, string> $names
+     */
     private static function records(array $names): array
     {
         return FreePbxReader::read(self::extensions($names))['records'];
     }
 
+    /**
+     * @param array<string, mixed> $result
+     * @return array<string, mixed>
+     */
     private static function counts(array $result): array
     {
         return array_diff_key($result, ['id' => 1]);

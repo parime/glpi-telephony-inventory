@@ -86,7 +86,7 @@ final class WazoTest extends TestCase
         return ['status' => 200, 'body' => (string) json_encode(['items' => $items, 'total' => $total ?? count($items)])];
     }
 
-    /** @return array{devices: list<array<string, mixed>>, lines: list<array<string, mixed>>, users: list<array<string, mixed>>} */
+    /** @return array{devices: array<mixed>, lines: array<mixed>, users: array<mixed>} */
     private static function inventory(): array
     {
         return [

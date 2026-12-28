@@ -68,6 +68,7 @@ final class AmiTest extends TestCase
         return $out;
     }
 
+    /** @return array<string, string> */
     private static function contact(string $endpoint, string $ip, string $agent, string $status = 'Reachable'): array
     {
         return [
@@ -103,6 +104,7 @@ final class AmiTest extends TestCase
         return "Asterisk Call Manager/14.0.0\r\n";
     }
 
+    /** @return array<string, string> */
     private static function accepted(): array
     {
         return ['Response' => 'Success', 'ActionID' => 'glpi-1', 'Message' => 'Authentication accepted'];
