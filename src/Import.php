@@ -70,7 +70,17 @@ class Import extends CommonDBTM
     /** Journal de l'action automatique : des nombres et un code d'erreur, jamais de secret. */
     private static function cron(string $source, CronTask $task): int
     {
-        $result = ScheduledImport::run($source);
+        return self::report($task, ScheduledImport::run($source));
+    }
+
+    /**
+     * Inscrit le résultat d'un passage dans le journal de l'action automatique ; 1 si des postes ont
+     * été créés ou mis à jour, 0 sinon.
+     *
+     * @param array{status: string, error: string, created: int, updated: int, pending: int, rejected: int} $result
+     */
+    public static function report(CronTask $task, array $result): int
+    {
         $task->addVolume($result['created'] + $result['updated']);
         $task->log(match ($result['status']) {
             ScheduledImport::STATUS_BUSY   => 'skipped: another import is running',

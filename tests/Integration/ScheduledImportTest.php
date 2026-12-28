@@ -20,7 +20,10 @@ declare(strict_types=1);
 namespace GlpiPlugin\Telephonyinventory\Tests\Integration;
 
 use Glpi\Application\View\TemplateRenderer;
+use GlpiPlugin\Telephonyinventory\AmiClient;
 use GlpiPlugin\Telephonyinventory\Config;
+use GlpiPlugin\Telephonyinventory\CsvReader;
+use GlpiPlugin\Telephonyinventory\FreePbxClient;
 use GlpiPlugin\Telephonyinventory\Import;
 use GlpiPlugin\Telephonyinventory\ImportBusy;
 use GlpiPlugin\Telephonyinventory\ImportJournal;
@@ -87,6 +90,14 @@ final class ScheduledImportTest extends IntegrationTestCase
             false,
             static fn (): array => throw new \RuntimeException('refused ' . self::API_KEY)
         );
+    }
+
+    /** @return array<string, mixed> */
+    private static function lastImport(): array
+    {
+        global $DB;
+
+        return $DB->request(['FROM' => Installer::IMPORTS, 'ORDER' => 'id DESC', 'LIMIT' => 1])->current();
     }
 
     private static function id(): int
@@ -241,6 +252,126 @@ final class ScheduledImportTest extends IntegrationTestCase
             (new PhoneImporter(0))->apply([], self::SOURCE, 'test');
         } finally {
             $other->releaseLock(PhoneImporter::LOCK);
+        }
+    }
+
+    public function testAnUnconfiguredSourceIsReportedByItsAutomaticAction(): void
+    {
+        self::withoutSession();
+        $actions = [
+            PhoneImporter::SOURCE_FREEPBX  => 'freepbx_not_configured',
+            PhoneImporter::SOURCE_ASTERISK => 'asterisk_not_configured',
+            PhoneImporter::SOURCE_WAZO     => 'wazo_not_configured',
+            PhoneImporter::SOURCE_3CX      => '3cx_not_configured',
+        ];
+        foreach ($actions as $source => $error) {
+            Config::setState($source, ['failing_since' => '']);
+            $action = [Import::class, 'cron' . ScheduledImport::TASKS[$source]];
+            $this->assertIsCallable($action);
+
+            $this->assertSame(0, $action(ScheduledImport::task($source)));
+
+            $row = self::lastImport();
+            $this->assertSame([$source, $error, 1], [$row['source'], $row['error'], (int) $row['automatic']]);
+        }
+        $this->assertSame([], Import::cronInfo('unknown'));
+        $this->assertNotSame('', Import::getTypeName(1));
+    }
+
+    public function testTheAutomaticActionCountsOnlyTheRunsThatWrite(): void
+    {
+        \Config::setConfigurationValues('plugin:telephonyinventory', ['threecx_auto_create' => '1']);
+        $task = ScheduledImport::task(self::SOURCE);
+        $this->assertNotNull($task);
+        $phones = [[self::id(), '7010', '192.0.2.20']];
+
+        $this->assertSame(1, Import::report($task, ScheduledImport::run(self::SOURCE, self::client($phones))));
+        $this->assertSame(0, Import::report($task, ScheduledImport::run(self::SOURCE, self::client($phones))));
+        $this->assertSame(0, Import::report($task, ScheduledImport::run(self::SOURCE, self::failingClient())));
+
+        $other = new ($GLOBALS['DB']::class)();
+        $this->assertTrue($other->getLock(PhoneImporter::LOCK));
+        try {
+            $this->assertSame(0, Import::report($task, ScheduledImport::run(self::SOURCE, self::client($phones))));
+        } finally {
+            $other->releaseLock(PhoneImporter::LOCK);
+        }
+    }
+
+    /** @param list<array<string, mixed>> $extensions */
+    private static function freepbx(array $extensions): FreePbxClient
+    {
+        $transport = static function (string $url, string $body, array $headers) use ($extensions): array {
+            $answer = str_ends_with($url, '/token')
+                ? ['access_token' => 'jeton-fictif', 'token_type' => 'Bearer']
+                : ['data' => ['fetchAllExtensions' => ['status' => true, 'extension' => $extensions]]];
+
+            return ['status' => 200, 'body' => (string) json_encode($answer)];
+        };
+
+        return new FreePbxClient('https://pbx.example.org', 'glpi', self::API_KEY, false, $transport);
+    }
+
+    public function testFreePbxAndAsteriskAreReadLikeTheManualImport(): void
+    {
+        $number = (string) mt_rand(100000, 999999);
+        $result = ScheduledImport::run(PhoneImporter::SOURCE_FREEPBX, self::freepbx([
+            ['extensionId' => $number, 'coreDevice' => ['deviceId' => $number]],
+        ]));
+        $this->assertSame([ScheduledImport::STATUS_DONE, 1], [$result['status'], $result['pending']]);
+
+        [$client, $server] = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
+        fwrite($server, "Asterisk Call Manager/14.0.0\r\n"
+            . "Response: Success\r\nActionID: glpi-1\r\n\r\n"
+            . "Response: Success\r\nActionID: glpi-2\r\nEventList: start\r\n\r\n"
+            . "Event: ContactList\r\nActionID: glpi-2\r\nEndpoint: {$number}\r\nStatus: Reachable\r\n\r\n"
+            . "Event: ContactListComplete\r\nActionID: glpi-2\r\n\r\n"
+            . "Response: Goodbye\r\nActionID: glpi-3\r\n\r\n");
+        stream_socket_shutdown($server, STREAM_SHUT_WR);
+        $ami = new AmiClient('pbx.example.org', 5038, 'glpi', self::API_KEY, false, static fn (): mixed => $client);
+
+        $result = ScheduledImport::run(PhoneImporter::SOURCE_ASTERISK, $ami);
+
+        $this->assertSame([ScheduledImport::STATUS_DONE, 1], [$result['status'], $result['pending']]);
+        $this->assertSame('Asterisk pbx.example.org', self::lastImport()['filename']);
+    }
+
+    public function testAnAnswerWithTooManyPhonesWritesNoneOfThem(): void
+    {
+        $extensions = array_fill(0, CsvReader::MAX_ROWS + 1, ['extensionId' => '1', 'coreDevice' => ['deviceId' => '1']]);
+        $phones = countElementsInTable('glpi_phones');
+
+        $result = ScheduledImport::run(PhoneImporter::SOURCE_FREEPBX, self::freepbx($extensions));
+
+        $this->assertSame([ScheduledImport::STATUS_FAILED, CsvReader::ERROR_TOO_MANY_ROWS], [$result['status'], $result['error']]);
+        $this->assertSame($phones, countElementsInTable('glpi_phones'));
+        $this->assertSame(CsvReader::ERROR_TOO_MANY_ROWS, self::lastImport()['error']);
+    }
+
+    public function testANotificationIsSentWhenTheListToConfirmChanges(): void
+    {
+        global $CFG_GLPI;
+
+        \Config::setConfigurationValues('plugin:telephonyinventory', ['threecx_auto_notify' => '1']);
+        $first = [self::id(), '7020', '192.0.2.30'];
+        $second = [$first[0] + 1, '7021', '192.0.2.31'];
+        $queued = static fn (): int => countElementsInTable('glpi_queuednotifications', ['itemtype' => Import::class]);
+        $before = $queued();
+        $saved = $CFG_GLPI;
+        $CFG_GLPI['use_notifications'] = 1;
+        $CFG_GLPI['notifications_mailing'] = 1;
+        $CFG_GLPI['admin_email'] = 'admin@example.org';
+        $CFG_GLPI['from_email'] = 'glpi@example.org';
+        try {
+            ScheduledImport::run(self::SOURCE, self::client([$first]));
+            $this->assertSame($before + 1, $queued());
+            $this->assertSame(64, strlen(Config::load()['threecx_auto_pending_hash']));
+            ScheduledImport::run(self::SOURCE, self::client([$first]));
+            $this->assertSame($before + 1, $queued(), 'same list: no new notification');
+            ScheduledImport::run(self::SOURCE, self::client([$first, $second]));
+            $this->assertSame($before + 2, $queued());
+        } finally {
+            $CFG_GLPI = $saved;
         }
     }
 

@@ -193,7 +193,7 @@ final class PhoneImporter
         // Les postes à confirmer n'existent que pour un import planifié.
         return ['id' => $importId] + $counts + ($this->automatic ? [
             'pending'      => count($pending),
-            'pending_hash' => $pending === [] ? '' : sha1(implode('|', $pending)),
+            'pending_hash' => $pending === [] ? '' : hash('sha256', implode('|', $pending)),
         ] : []);
     }
 
