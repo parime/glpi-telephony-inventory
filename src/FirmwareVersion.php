@@ -97,7 +97,7 @@ final class FirmwareVersion
                 $parts = array_pad($parts, 4, '0');
             }
 
-            return [$format, array_map('intval', array_values($parts))];
+            return [$format, array_map('intval', $parts)];
         }
 
         return null;
