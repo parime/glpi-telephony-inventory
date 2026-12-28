@@ -123,7 +123,7 @@ final class PhoneImporter
      *
      * @param list<PhoneRecord> $records
      * @param list<array{line: int, reason: string, value: string}> $rejected lignes refusées à la lecture
-     * @return array{id: int, created: int, updated: int, unchanged: int, rejected: int, pending: int, pending_hash: string}
+     * @return array{id: int, created: int, updated: int, unchanged: int, rejected: int, pending?: int, pending_hash?: string}
      * @throws ImportBusy un autre import écrit en ce moment
      */
     public function apply(array $records, string $source, string $filename, array $rejected = []): array
@@ -143,7 +143,7 @@ final class PhoneImporter
     /**
      * @param list<PhoneRecord> $records
      * @param list<array{line: int, reason: string, value: string}> $rejected
-     * @return array{id: int, created: int, updated: int, unchanged: int, rejected: int, pending: int, pending_hash: string}
+     * @return array{id: int, created: int, updated: int, unchanged: int, rejected: int, pending?: int, pending_hash?: string}
      */
     private function write(array $records, string $source, string $filename, array $rejected): array
     {
@@ -190,10 +190,11 @@ final class PhoneImporter
             return $importId;
         });
 
-        return ['id' => $importId] + $counts + [
+        // Les postes à confirmer n'existent que pour un import planifié.
+        return ['id' => $importId] + $counts + ($this->automatic ? [
             'pending'      => count($pending),
             'pending_hash' => $pending === [] ? '' : sha1(implode('|', $pending)),
-        ];
+        ] : []);
     }
 
     /**

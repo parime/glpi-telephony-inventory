@@ -28,8 +28,6 @@ use CronTask;
  */
 class Import extends CommonDBTM
 {
-    public static $rightname = Menu::RIGHTNAME;
-
     public static function getTypeName($nb = 0)
     {
         return __('IPBX import', 'telephonyinventory');
