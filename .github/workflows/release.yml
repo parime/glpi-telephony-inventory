@@ -226,3 +226,13 @@ jobs:
           gh pr create --title "$MESSAGE" \
             --body "Mise à jour automatique après la publication de ${GITHUB_REF_NAME}. Lancer les contrôles de la PR, puis la fusionner." \
             --base main --head "$BRANCH"
+
+  # Rapport qualité joint à la release (couverture, notes SonarQube Cloud, PHPStan, tests, OpenSSF
+  # Scorecard, contrôles du commit) : workflow commun de glpi-plugin-security (issue #62).
+  quality-report:
+    needs: publish
+    permissions:
+      contents: write
+      actions: read
+      checks: read
+    uses: parime/glpi-plugin-security/.github/workflows/quality-report.yml@v1.17.0
