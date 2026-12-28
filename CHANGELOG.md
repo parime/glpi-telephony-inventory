@@ -7,6 +7,17 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Security
+
+- **Contrôles de sécurité communs v1.16.1** (depuis v1.15.2) : contrôle `secured` des secrets
+  chiffrés dans un vrai GLPI, archive publiée sans documents internes ni consignes d'assistants
+  de code, badge Weblate signalé, règle Semgrep contre un secret déchiffré écrit dans un fichier,
+  téléchargement d'axe-core fiable pour le parcours des pages. Liste blanche commune
+  `@documentation` (`heavy-paths` de `security.yml`, job `changes` de `ci.yml`) : une PR de
+  documentation seule ne lance plus les contrôles lourds ; le push de `ci.yml` est limité à `main`.
+  `AGENTS.md` sort de l'archive publiée (`export-ignore` dans `.gitattributes`), comme l'exige
+  désormais le contrôle de l'archive.
+
 ### Fixed
 
 - Commentaires CSRF de `front/config.php` et `front/import.php` corrigés, hook `csrf_compliant`

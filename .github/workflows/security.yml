@@ -14,9 +14,14 @@ permissions:
 
 jobs:
   security:
-    uses: parime/glpi-plugin-security/.github/workflows/plugin-security.yml@v1.15.2
+    uses: parime/glpi-plugin-security/.github/workflows/plugin-security.yml@v1.16.1
     with:
       plugin-key: telephonyinventory
+      # Contrôles lourds (vrai GLPI : onglets et notifications, intégration en français, mise à
+      # jour, parcours des pages) seulement si la PR touche autre chose que la documentation : liste
+      # blanche commune @documentation (.md de la racine, docs/, captures, fragments de CHANGELOG,
+      # fiche du catalogue telephonyinventory.xml). Tout autre fichier, push, lancement manuel : tout tourne.
+      heavy-paths: '@documentation'
       # Passe des tests d'intégration en français (phpunit-integration.xml.dist, aussi lancés en
       # anglais avec couverture par le job integration de ci.yml). Le modèle n'a pas de
       # composer.json : PHPUnit 11 est installé par la commande ; un plugin qui a PHPUnit dans ses

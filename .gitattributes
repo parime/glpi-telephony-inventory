@@ -9,3 +9,7 @@
 /phpunit-integration.xml.dist export-ignore
 /sonar-project.properties export-ignore
 /telephonyinventory.xml export-ignore
+
+# Consignes destinées aux assistants de code : fichier de développement, hors de l'archive
+# publiée (contrôles communs v1.15.4).
+/AGENTS.md export-ignore
