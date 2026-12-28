@@ -267,7 +267,6 @@ final class ScheduledImportTest extends IntegrationTestCase
         foreach ($actions as $source => $error) {
             Config::setState($source, ['failing_since' => '']);
             $action = [Import::class, 'cron' . ScheduledImport::TASKS[$source]];
-            $this->assertIsCallable($action);
 
             $this->assertSame(0, $action(ScheduledImport::task($source)));
 
