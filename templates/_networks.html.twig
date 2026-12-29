@@ -1,0 +1,133 @@
+{#
+ # -------------------------------------------------------------------------
+ # Telephony inventory for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-telephony-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Onglet « Hors réseaux connus » : compteurs, filtres, postes et export. #}
+{% set kinds = {'public': 'danger', 'local': has_declared ? 'warning' : 'neutral', 'unknown': 'neutral', 'remote': 'ok', 'declared': 'ok'} %}
+{% if failing is defined and failing is not empty %}
+   <div class="alert alert-warning">
+      <i class="ti ti-plug-connected-x me-1"></i>{{ __('The scheduled import of %s is failing: addresses may be out of date. See the import log.', 'telephonyinventory')|format(failing|join(', ')) }}
+   </div>
+{% endif %}
+
+{% if not any_phone %}
+   <div class="card">
+      <div class="card-body">
+         <div class="empty">
+            <div class="empty-icon"><i class="ti ti-network-off"></i></div>
+            <p class="empty-title">{{ __('No phone to check yet', 'telephonyinventory') }}</p>
+            <p class="empty-subtitle text-muted">{{ __('Import phones from your IPBX first: their IP address is checked against the networks declared in GLPI.', 'telephonyinventory') }}</p>
+         </div>
+      </div>
+   </div>
+{% else %}
+   {% if not has_declared %}
+      <div class="alert alert-info">
+         <i class="ti ti-info-circle me-1"></i>{{ __('No IP network is declared in GLPI: only public addresses are reported. Declare your networks in Setup > Dropdowns > IP networks to also report the other local ranges.', 'telephonyinventory') }}
+      </div>
+   {% endif %}
+   <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      {% for class in ['public', 'local', 'unknown', 'remote', 'declared'] %}
+         {% include '@telephonyinventory/_badge.html.twig' with {kind: kinds[class], label: classes[class] ~ ' (' ~ counts[class] ~ ')'} %}
+      {% endfor %}
+      {% if can_configure %}
+         <a href="{{ config_url }}" class="ms-auto text-decoration-underline">{{ __('Set the allowed remote work ranges in the plugin settings', 'telephonyinventory') }}</a>
+      {% endif %}
+   </div>
+
+   <form method="get" action="{{ menu_url }}" class="card card-sm mb-3">
+      <input type="hidden" name="tab" value="networks" />
+      <div class="card-body row g-2 align-items-end">
+         <div class="col-md-4">
+            <label class="form-label" for="telephonyinventory-networks-class">{{ __('Network', 'telephonyinventory') }}</label>
+            <select class="form-select" name="class" id="telephonyinventory-networks-class">
+               <option value="">{{ __('Outside known networks', 'telephonyinventory') }}</option>
+               <option value="all"{% if filters.class == 'all' %} selected{% endif %}>{{ __('All', 'telephonyinventory') }}</option>
+               {% for id, name in classes %}
+                  <option value="{{ id }}"{% if filters.class == id %} selected{% endif %}>{{ name }}</option>
+               {% endfor %}
+            </select>
+         </div>
+         {% for key, label in {'location': __('Location'), 'entity': __('Entity')} %}
+            <div class="col-md-4">
+               <label class="form-label" for="telephonyinventory-networks-{{ key }}">{{ label }}</label>
+               <select class="form-select" name="{{ key }}" id="telephonyinventory-networks-{{ key }}">
+                  <option value="{{ key == 'entity' ? -1 : 0 }}">{{ __('All', 'telephonyinventory') }}</option>
+                  {% for id, name in attribute(options, key) %}
+                     <option value="{{ id }}"{% if attribute(filters, key) == id %} selected{% endif %}>{{ name }}</option>
+                  {% endfor %}
+               </select>
+            </div>
+         {% endfor %}
+         <div class="col-12 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary"><i class="ti ti-filter me-1"></i>{{ __('Filter', 'telephonyinventory') }}</button>
+            <a href="{{ export_url }}{% if export_query %}?{{ export_query }}{% endif %}" class="btn btn-outline-secondary">
+               <i class="ti ti-download me-1"></i>{{ __('Export to CSV', 'telephonyinventory') }}
+            </a>
+         </div>
+      </div>
+   </form>
+
+   <div class="card">
+      <div class="card-header">
+         <h3 class="card-title"><i class="ti ti-network me-2"></i>{{ __('Phones', 'telephonyinventory') }}</h3>
+         {% if total > rows|length %}
+            <div class="card-actions text-muted small">{{ __('First %1$d of %2$d phones shown: filter, or export to CSV to get them all.', 'telephonyinventory')|format(rows|length, total) }}</div>
+         {% endif %}
+      </div>
+      {% if rows is empty %}
+         <div class="card-body text-muted">
+            {{ filters.class == '' and filters.location == 0 and filters.entity < 0
+               ? __('No phone is outside the known networks.', 'telephonyinventory')
+               : __('No phone matches these filters.', 'telephonyinventory') }}
+         </div>
+      {% else %}
+         <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+               <thead>
+                  <tr>
+                     <th>{{ fields.name }}</th>
+                     <th>{{ fields.extension }}</th>
+                     <th>{{ fields.user }}</th>
+                     <th>{{ fields.location }}</th>
+                     <th>{{ __('Entity') }}</th>
+                     <th>{{ fields.ip }}</th>
+                     <th>{{ __('Network', 'telephonyinventory') }}</th>
+                     <th>{{ fields.last_registration }}</th>
+                     <th>{{ __('Source', 'telephonyinventory') }}</th>
+                  </tr>
+               </thead>
+               <tbody>
+                  {% for row in rows %}
+                     <tr>
+                        <td><a href="{{ row.url }}" class="text-decoration-underline">{{ row.name }}</a></td>
+                        <td>{{ row.extension }}</td>
+                        <td>{{ row.user }}</td>
+                        <td>{{ row.location }}</td>
+                        <td>{{ row.entity }}</td>
+                        <td>{{ row.ip ?: '-' }}</td>
+                        <td>
+                           {% include '@telephonyinventory/_badge.html.twig' with {kind: row.badge, label: row.label} %}
+                           {% if row.network_url %}<div class="small"><a href="{{ row.network_url }}" class="text-decoration-underline">{{ row.network }}</a></div>{% endif %}
+                        </td>
+                        <td>{% if row.last_registration %}{{ row.last_registration|formatted_datetime }}{% else %}-{% endif %}</td>
+                        <td>{{ row.source_name }}</td>
+                     </tr>
+                  {% endfor %}
+               </tbody>
+            </table>
+         </div>
+      {% endif %}
+   </div>
+{% endif %}

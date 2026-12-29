@@ -65,6 +65,7 @@ class PhoneTab extends CommonGLPI
 
         return [
             'row'            => $row,
+            'network'        => KnownNetworks::forSession()->describe((string) ($row['ip'] ?? '')),
             'fields'         => Labels::fields(),
             'presence'       => $presence,
             'presence_label' => Labels::presences()[$presence],
@@ -78,6 +79,6 @@ class PhoneTab extends CommonGLPI
     /** Droit de lecture du plugin et du téléphone lui-même (son entité). */
     private static function canSee(CommonGLPI $item): bool
     {
-        return $item instanceof Phone && !$item->isNewItem() && Menu::canView() && $item->canViewItem();
+        return $item instanceof Phone && !$item->isNewItem() && Menu::canView() && $item->can($item->getID(), READ);
     }
 }

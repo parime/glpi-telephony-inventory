@@ -173,7 +173,8 @@ final class PhoneImporter
         $logged = [self::LOG_CREATED, self::LOG_UPDATED];
         usort($details, static fn (array $a, array $b): int => [in_array($a['reason'], $logged, true), $a['line']]
             <=> [in_array($b['reason'], $logged, true), $b['line']]);
-        $importId = (int) $this->inTransaction(function () use ($source, $filename, $counts, $details, $done, $pending): int {
+        $addresses = [];
+        $importId = (int) $this->inTransaction(function () use ($source, $filename, $counts, $details, $done, $pending, &$addresses): int {
             $importId = ImportJournal::record(
                 $this->entityId,
                 $source,
@@ -184,11 +185,16 @@ final class PhoneImporter
                 count($pending)
             );
             foreach ($done as [$phonesId, $record]) {
+                // Adresse avant et après l'import, pour la notification des adresses publiques (#56).
+                $old = $addresses[$phonesId][0] ?? (string) (PhoneInventory::forPhone($phonesId)['ip'] ?? '');
+                $addresses[$phonesId] = [$old, (string) $record->ip];
                 PhoneInventory::save($phonesId, $record, $source, $importId, $this->automatic);
             }
 
             return $importId;
         });
+
+        NetworkAlert::afterImport($importId, $addresses);
 
         // Les postes à confirmer n'existent que pour un import planifié.
         return ['id' => $importId] + $counts + ($this->automatic ? [

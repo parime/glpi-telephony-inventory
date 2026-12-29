@@ -53,6 +53,19 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   de retard n'est pas affiché : le plugin ne connaît pas la liste des versions publiées. Pour un
   modèle en retard, un **ticket de mise à jour** est proposé (créé sur clic seulement, avec le droit
   de créer un ticket ; un seul ticket ouvert par modèle). Rien n'est envoyé à l'IPBX ni au téléphone.
+- Onglet **Hors réseaux connus** : les postes dont le dernier enregistrement vient d'une **adresse
+  publique** ou d'une plage locale qu'aucun réseau déclaré ne couvre (télétravail sans VPN, poste
+  emporté, compte SIP utilisé par un tiers), avec utilisateur, extension, source, filtres et export
+  CSV. Réseaux connus : les **réseaux IP** déclarés dans GLPI (Configuration > Intitulés > Réseaux
+  IP) des entités lisibles, et les **plages de télétravail autorisé** saisies dans l'onglet
+  **Réseaux** de la configuration (une par ligne, IPv4 ou IPv6). Sont locales les plages privées
+  (RFC 1918, RFC 4193), CGNAT 100.64.0.0/10, lien local et boucle locale ; une adresse IPv4 projetée
+  en IPv6 est traitée comme IPv4 ; une adresse absente ou illisible est « inconnue ». Sans aucun
+  réseau déclaré, seules les adresses publiques sont signalées. Notification facultative après chaque
+  import, manuel ou planifié, quand un poste apparaît depuis une adresse publique (destinataires dans
+  Configuration > Notifications, par exemple le groupe responsable de la téléphonie ; sans session,
+  les réseaux pris en compte sont ceux de l'entité du poste, de ses parentes et de ses
+  sous-entités). Aucune action sur l'IPBX, aucune résolution ni géolocalisation d'adresse.
 - Onglet **Import** : choisir l'entité et le fichier CSV exporté de l'IPBX, vérifier l'aperçu, puis
   confirmer. Première ligne : noms des colonnes ; séparateur point-virgule, virgule ou tabulation ;
   2 Mo et 5000 postes au plus. Colonnes reconnues (en français ou en anglais, sans tenir compte de la

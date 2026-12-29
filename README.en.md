@@ -50,6 +50,18 @@ An update never changes rights already set.
   guessed. The number of versions behind is not shown: the plugin does not know the list of published
   versions. For a late model, an **update ticket** is offered (created on click only, with the right
   to create tickets; one open ticket per model). Nothing is ever sent to the IPBX or the phone.
+- **Outside known networks** tab: the phones whose last registration comes from a **public
+  address**, or from a local range that no declared network covers (remote work without VPN, a phone
+  taken away, a SIP account used by someone else), with user, extension, source, filters and a CSV
+  export. Known networks: the **IP networks** declared in GLPI (Setup > Dropdowns > IP networks) in
+  the readable entities, and the **allowed remote work ranges** entered in the **Networks** tab of the
+  settings (one per line, IPv4 or IPv6). Local ranges are the private ones (RFC 1918, RFC 4193), CGNAT
+  100.64.0.0/10, link-local and loopback; an IPv4-mapped IPv6 address is treated as IPv4; a missing or
+  unreadable address is "unknown". Without any declared network, only public addresses are reported.
+  Optional notification after each import, manual or scheduled, when a phone appears from a public
+  address (recipients in Setup > Notifications, for example the group in charge of telephony; with no
+  session, the networks considered are those of the phone's entity, its parents and its
+  sub-entities). Nothing is done on the IPBX, no address resolution nor geolocation.
 - **Import** tab: choose the entity and the CSV file exported from the IPBX, check the preview, then
   confirm. First line: column names; separator semicolon, comma or tab; 2 MB and 5000 phones at most.
   Recognised columns (English or French, case and accents ignored): MAC address, serial number,

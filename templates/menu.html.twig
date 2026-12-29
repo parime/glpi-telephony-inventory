@@ -30,6 +30,12 @@
          purpose: __('Compares the firmware of each phone, as read from your IPBX, with the reference version entered for its model.', 'telephonyinventory'),
          expected: __('Plan the update of the late phones, with a ticket per model if you wish. "Unknown" means that the two versions cannot be compared. Nothing is ever sent to the phones or to the IPBX.', 'telephonyinventory'),
       } %}
+   {% elseif tab == 'networks' %}
+      {% include '@telephonyinventory/_page_help.html.twig' with {
+         page: 'networks',
+         purpose: __('Shows the phones that registered from a public address, or from a local range that none of your declared networks covers: remote work without VPN, a phone taken away, or a SIP account used by someone else.', 'telephonyinventory'),
+         expected: __('Check each of these phones with its user. Declare your networks in GLPI and the allowed remote work ranges in the plugin settings to avoid false alerts. Nothing is ever sent to the phones or to the IPBX.', 'telephonyinventory'),
+      } %}
    {% elseif tab == 'journal' %}
       {% include '@telephonyinventory/_page_help.html.twig' with {
          page: 'journal',
@@ -48,6 +54,9 @@
 
    {% if tab == 'firmware' %}
       {% include '@telephonyinventory/_firmware.html.twig' %}
+
+   {% elseif tab == 'networks' %}
+      {% include '@telephonyinventory/_networks.html.twig' %}
 
    {% elseif tab == 'phones' %}
       {% if failing is defined and failing is not empty %}
@@ -96,7 +105,12 @@
                            <td>{{ phone.extension }}</td>
                            <td>{{ phone.user }}</td>
                            <td><code>{{ phone.mac }}</code></td>
-                           <td>{{ phone.ip }}</td>
+                           <td>
+                              {{ phone.ip }}
+                              {% if phone.ip %}
+                                 <div>{% include '@telephonyinventory/_badge.html.twig' with {kind: phone.network.badge, label: phone.network.label} %}</div>
+                              {% endif %}
+                           </td>
                            <td>{{ phone.firmware }}</td>
                            <td>
                               {% include '@telephonyinventory/_badge.html.twig' with {kind: phone.badge, label: presences[phone.presence]} %}

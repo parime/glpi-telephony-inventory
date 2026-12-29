@@ -27,6 +27,18 @@ use GlpiPlugin\Telephonyinventory\Compat\Http;
  */
 final class Labels
 {
+    /** @return array<string, string> classes d'adresse (#56) */
+    public static function networkClasses(): array
+    {
+        return [
+            NetworkAddress::PUBLIC   => __('Public address', 'telephonyinventory'),
+            NetworkAddress::LOCAL    => __('Local range not declared', 'telephonyinventory'),
+            NetworkAddress::UNKNOWN  => __('Unknown address', 'telephonyinventory'),
+            NetworkAddress::REMOTE   => __('Allowed remote work', 'telephonyinventory'),
+            NetworkAddress::DECLARED => __('Declared network', 'telephonyinventory'),
+        ];
+    }
+
     /** @return array<string, string> */
     public static function actions(): array
     {

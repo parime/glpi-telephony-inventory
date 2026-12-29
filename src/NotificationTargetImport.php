@@ -22,8 +22,8 @@ namespace GlpiPlugin\Telephonyinventory;
 use NotificationTarget;
 
 /**
- * Notifications de l'import planifié (#50) : source en échec, ou nouveaux postes à confirmer. Les
- * destinataires (administrateur, groupe responsable...) se choisissent dans Configuration >
+ * Notifications de l'import planifié (#50) : source en échec, ou nouveaux postes à confirmer ; et postes
+ * apparus depuis une adresse publique (#56). Les destinataires (administrateur, groupe responsable...) se choisissent dans Configuration >
  * Notifications de GLPI. Aucune donnée secrète dans les étiquettes.
  *
  * @extends NotificationTarget<Import>
@@ -36,6 +36,7 @@ class NotificationTargetImport extends NotificationTarget
         return [
             ScheduledImport::EVENT_FAILED     => __('Scheduled IPBX import failed', 'telephonyinventory'),
             ScheduledImport::EVENT_TO_CONFIRM => __('Phones to confirm after a scheduled import', 'telephonyinventory'),
+            NetworkAlert::EVENT               => __('Phones registered from a public address', 'telephonyinventory'),
         ];
     }
 
@@ -52,7 +53,13 @@ class NotificationTargetImport extends NotificationTarget
         $this->data['##telephony.date##'] = \Html::convDateTime((string) ($fields['date_creation'] ?? ''));
         $this->data['##telephony.error##'] = $error !== '' ? ($errors[$error] ?? $error) : '';
         $this->data['##telephony.pending##'] = (string) ($fields['pending'] ?? 0);
-        $this->data['##telephony.url##'] = $CFG_GLPI['url_base'] . '/plugins/telephonyinventory/front/menu.php?tab=journal';
+        $tab = $event === NetworkAlert::EVENT ? 'networks' : 'journal';
+        $this->data['##telephony.url##'] = $CFG_GLPI['url_base'] . '/plugins/telephonyinventory/front/menu.php?tab=' . $tab;
+        $this->data['##telephony.phones##'] = implode("\n", array_map(
+            static fn (array $phone): string => $phone['name'] . ($phone['extension'] !== '' ? ' (' . $phone['extension'] . ')' : '')
+                . ' : ' . $phone['ip'],
+            $options['phones'] ?? []
+        ));
 
         $this->getTags();
         foreach ($this->tag_descriptions[NotificationTarget::TAG_LANGUAGE] ?? [] as $tag => $values) {
@@ -69,6 +76,7 @@ class NotificationTargetImport extends NotificationTarget
             'telephony.error'   => __('Error'),
             'telephony.pending' => __('Phones to confirm', 'telephonyinventory'),
             'telephony.url'     => __('Import log', 'telephonyinventory'),
+            'telephony.phones'  => __('Phones', 'telephonyinventory'),
         ];
         foreach ($tags as $tag => $label) {
             $this->addTagToList(['tag' => $tag, 'label' => $label, 'value' => true]);
