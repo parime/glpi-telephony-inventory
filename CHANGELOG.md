@@ -7,6 +7,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-29
+
 ### Added
 
 - **Postes enregistrés depuis une adresse publique ou un réseau inconnu** (#56) : l'adresse IP du
