@@ -91,7 +91,7 @@ final class MenuPage
                 'failing'       => self::failingSources(),
                 'menu_url'      => $url,
                 'export_url'    => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/firmware.export.php',
-                'ticket_url'    => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/firmware.ticket.php',
+                'ticket_url'    => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/firmware.form.php',
                 'can_configure' => (bool) Session::haveRight('config', UPDATE),
             ],
             default           => $data + [

@@ -188,7 +188,7 @@ final class FirmwareTest extends IntegrationTestCase
             MenuPage::data(MenuPage::TAB_FIRMWARE, '', ['model' => $this->model])
         );
         $this->assertStringContainsString('firmware.export.php?model=' . $this->model, $html);
-        $this->assertStringContainsString('firmware.ticket.php', $html);
+        $this->assertStringContainsString('firmware.form.php', $html);
         $this->assertStringContainsString('name="_glpi_csrf_token"', $html);
         $this->assertStringNotContainsString('<script>alert(51)</script>', $html);
 
