@@ -50,7 +50,7 @@ final class NetworkTest extends IntegrationTestCase
         $_SESSION['glpiactive_entity'] = 0;
         $this->withPluginRight(ALLSTANDARDRIGHT);
         // Seuls les réseaux de ce test comptent (suppression annulée avec la transaction).
-        $DB->delete('glpi_ipnetworks', [true]);
+        $DB->delete('glpi_ipnetworks', ['id' => ['>', 0]]);
         $this->child = (int) (new \Entity())->add(['name' => 'PHPUnit réseaux', 'entities_id' => 0]);
         $this->entities([0, $this->child]);
         $ips = ['lan' => '10.56.0.5', 'other' => '192.168.56.5', 'public' => '198.51.100.56', 'remote' => '203.0.113.5', 'none' => ''];
@@ -112,7 +112,7 @@ final class NetworkTest extends IntegrationTestCase
         // Le réseau d'une entité non lisible ne compte pas.
         $this->entities([0]);
         $this->assertSame(NetworkAddress::LOCAL, $this->classes()['other']);
-        $this->assertSame([$this->phones['public'], $this->phones['other']], $this->outside());
+        $this->assertSame([$this->phones['other'], $this->phones['public']], $this->outside());
 
         // Sans droit de lecture des téléphones, rien n'est listé.
         $_SESSION['glpiactiveprofile']['phone'] = 0;

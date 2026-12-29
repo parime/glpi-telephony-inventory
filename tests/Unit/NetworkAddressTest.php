@@ -23,6 +23,8 @@ use GlpiPlugin\Telephonyinventory\NetworkAddress;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+require_once __DIR__ . '/../../src/NetworkAddress.php';
+
 /** Issue #56 : classement des adresses IPv4 et IPv6. Plages de documentation (RFC 5737, RFC 3849). */
 final class NetworkAddressTest extends TestCase
 {
