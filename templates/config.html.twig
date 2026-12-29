@@ -55,11 +55,6 @@
                   </button>
                </li>
                <li class="nav-item" role="presentation">
-                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-networks" type="button" role="tab">
-                     <i class="ti ti-network me-1"></i>{{ __('Networks', 'telephonyinventory') }}
-                  </button>
-               </li>
-               <li class="nav-item" role="presentation">
                   <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-firmware" type="button" role="tab">
                      <i class="ti ti-cpu me-1"></i>{{ __('Firmware', 'telephonyinventory') }}
                   </button>
@@ -80,6 +75,15 @@
                }) }}
                {{ fields.sliderField('version_check', values.version_check, __('Check for new versions on GitHub', 'telephonyinventory'), {
                   'add_field_html': '<div class="form-hint">' ~ __('Reads the latest release published on GitHub at most every 12 hours, without sending any information about this GLPI. Turn it off on a server without Internet access.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+               {# Adresses d'enregistrement (#56) : section de cet onglet, la barre en compte déjà sept. #}
+               <h3 class="mt-4"><i class="ti ti-network me-1"></i>{{ __('Networks', 'telephonyinventory') }}</h3>
+               <p class="text-muted">{{ __('The IP address of each phone is compared with the IP networks declared in GLPI (Setup > Dropdowns > IP networks) and with the ranges below. See the "Outside known networks" tab of Assets > Telephony inventory.', 'telephonyinventory') }}</p>
+               {{ fields.textareaField('remote_ranges', values.remote_ranges, __('Allowed remote work ranges', 'telephonyinventory'), {
+                  'add_field_html': '<div class="form-hint">' ~ __('One range per line, IPv4 or IPv6, such as 203.0.113.0/24 or 2001:db8:100::/56. Phones in these ranges are not reported.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+               {{ fields.sliderField('public_notify', values.public_notify, __('Notify phones appearing from a public address', 'telephonyinventory'), {
+                  'add_field_html': '<div class="form-hint">' ~ __('After each import, manual or scheduled. Choose the recipients (for example the group in charge of telephony) in Setup > Notifications. Nothing is done on the IPBX.', 'telephonyinventory')|e ~ '</div>',
                }) }}
             </div>
             <div class="tab-pane fade" id="telephonyinventory-config-freepbx" role="tabpanel">
@@ -193,15 +197,6 @@
                {% if scheduled is defined %}
                   {% include '@telephonyinventory/_scheduled_import.html.twig' with {prefix: 'threecx', state: scheduled.threecx, values: values} %}
                {% endif %}
-            </div>
-            <div class="tab-pane fade" id="telephonyinventory-config-networks" role="tabpanel">
-               <p class="text-muted">{{ __('The IP address of each phone is compared with the IP networks declared in GLPI (Setup > Dropdowns > IP networks) and with the ranges below. See the "Outside known networks" tab of Assets > Telephony inventory.', 'telephonyinventory') }}</p>
-               {{ fields.textareaField('remote_ranges', values.remote_ranges, __('Allowed remote work ranges', 'telephonyinventory'), {
-                  'add_field_html': '<div class="form-hint">' ~ __('One range per line, IPv4 or IPv6, such as 203.0.113.0/24 or 2001:db8:100::/56. Phones in these ranges are not reported.', 'telephonyinventory')|e ~ '</div>',
-               }) }}
-               {{ fields.sliderField('public_notify', values.public_notify, __('Notify phones appearing from a public address', 'telephonyinventory'), {
-                  'add_field_html': '<div class="form-hint">' ~ __('After each import, manual or scheduled. Choose the recipients (for example the group in charge of telephony) in Setup > Notifications. Nothing is done on the IPBX.', 'telephonyinventory')|e ~ '</div>',
-               }) }}
             </div>
             <div class="tab-pane fade" id="telephonyinventory-config-firmware" role="tabpanel">
                <p class="text-muted">{{ __('Reference firmware of each phone model: the version your phones should run. It is compared with the versions read from your IPBX in the Firmware tab of Assets > Telephony inventory. Only the models carried by at least one phone are listed. Leave the version empty to remove the reference.', 'telephonyinventory') }}</p>

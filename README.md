@@ -58,7 +58,7 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   emporté, compte SIP utilisé par un tiers), avec utilisateur, extension, source, filtres et export
   CSV. Réseaux connus : les **réseaux IP** déclarés dans GLPI (Configuration > Intitulés > Réseaux
   IP) des entités lisibles, et les **plages de télétravail autorisé** saisies dans l'onglet
-  **Réseaux** de la configuration (une par ligne, IPv4 ou IPv6). Sont locales les plages privées
+  **Général** de la configuration, section **Réseaux** (une par ligne, IPv4 ou IPv6). Sont locales les plages privées
   (RFC 1918, RFC 4193), CGNAT 100.64.0.0/10, lien local et boucle locale ; une adresse IPv4 projetée
   en IPv6 est traitée comme IPv4 ; une adresse absente ou illisible est « inconnue ». Sans aucun
   réseau déclaré, seules les adresses publiques sont signalées. Notification facultative après chaque

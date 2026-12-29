@@ -54,8 +54,8 @@ An update never changes rights already set.
   address**, or from a local range that no declared network covers (remote work without VPN, a phone
   taken away, a SIP account used by someone else), with user, extension, source, filters and a CSV
   export. Known networks: the **IP networks** declared in GLPI (Setup > Dropdowns > IP networks) in
-  the readable entities, and the **allowed remote work ranges** entered in the **Networks** tab of the
-  settings (one per line, IPv4 or IPv6). Local ranges are the private ones (RFC 1918, RFC 4193), CGNAT
+  the readable entities, and the **allowed remote work ranges** entered in the **General** tab of the
+  settings, **Networks** section (one per line, IPv4 or IPv6). Local ranges are the private ones (RFC 1918, RFC 4193), CGNAT
   100.64.0.0/10, link-local and loopback; an IPv4-mapped IPv6 address is treated as IPv4; a missing or
   unreadable address is "unknown". Without any declared network, only public addresses are reported.
   Optional notification after each import, manual or scheduled, when a phone appears from a public
