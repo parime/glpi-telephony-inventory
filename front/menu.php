@@ -20,11 +20,12 @@ use GlpiPlugin\Telephonyinventory\Menu;
 use GlpiPlugin\Telephonyinventory\MenuPage;
 
 // Page d'usage, seule entrée de menu du plugin (Parc > Inventaire téléphonie) : droit de lecture du
-// plugin. Onglets : postes connus, import (droit de modification du plugin), journal des imports.
+// plugin. Onglets : postes connus, firmware,
+// import (droit de modification du plugin), journal des imports.
 Session::checkRight(Menu::RIGHTNAME, READ);
 
 $tab = MenuPage::tab((string) ($_GET['tab'] ?? ''));
-$data = MenuPage::data($tab, $tab === MenuPage::TAB_IMPORT ? (string) ($_GET['preview'] ?? '') : '');
+$data = MenuPage::data($tab, $tab === MenuPage::TAB_IMPORT ? (string) ($_GET['preview'] ?? '') : '', $_GET);
 
 Html::header(Menu::getTypeName(), '', 'assets', Menu::class);
 TemplateRenderer::getInstance()->display('@telephonyinventory/menu.html.twig', $data);

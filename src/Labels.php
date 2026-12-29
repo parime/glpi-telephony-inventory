@@ -312,4 +312,48 @@ final class Labels
             Presence::UNKNOWN    => __('Unknown', 'telephonyinventory'),
         ];
     }
+
+    /** @return array<string, string> */
+    public static function firmwareStatuses(): array
+    {
+        return [
+            FirmwareView::LATE       => __('Late', 'telephonyinventory'),
+            FirmwareView::UP_TO_DATE => __('Up to date', 'telephonyinventory'),
+            FirmwareView::UNKNOWN    => __('Unknown', 'telephonyinventory'),
+        ];
+    }
+
+    /** @return array<string, string> */
+    public static function firmwareUnknowns(): array
+    {
+        return [
+            FirmwareView::NO_MODEL       => __('Phone without model', 'telephonyinventory'),
+            FirmwareView::NO_REFERENCE   => __('No reference version for this model', 'telephonyinventory'),
+            FirmwareView::NO_FIRMWARE    => __('Firmware not given by the source', 'telephonyinventory'),
+            FirmwareView::NOT_COMPARABLE => __('The two versions cannot be compared', 'telephonyinventory'),
+        ];
+    }
+
+    /** @return array<string, string> */
+    public static function firmwareTicketResults(): array
+    {
+        return [
+            FirmwareTicket::CREATED      => __('Update ticket created.', 'telephonyinventory'),
+            FirmwareTicket::ALREADY_OPEN => __('A ticket is already open for this model.', 'telephonyinventory'),
+            FirmwareTicket::NOTHING_LATE => __('No late phone of this model.', 'telephonyinventory'),
+            FirmwareTicket::FORBIDDEN    => __('You may not create this ticket in the current entity.', 'telephonyinventory'),
+            FirmwareTicket::BUSY         => __('A ticket is being created. Try again in a moment.', 'telephonyinventory'),
+            FirmwareTicket::FAILED       => __('The ticket could not be created.', 'telephonyinventory'),
+        ];
+    }
+
+    /** @return array<string, string> */
+    public static function firmwareRefusals(): array
+    {
+        return [
+            'invalid_date'    => __('Invalid release date: not saved.', 'telephonyinventory'),
+            'invalid_url'     => __('Release notes link not saved: only https addresses are accepted.', 'telephonyinventory'),
+            'missing_version' => __('A date or a link without a reference version is not saved.', 'telephonyinventory'),
+        ];
+    }
 }

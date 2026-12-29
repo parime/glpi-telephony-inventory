@@ -9,6 +9,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ### Added
 
+- **Firmware de référence par modèle et postes en retard** (#51) : version, date et lien https de la
+  note de version saisis par modèle de téléphone dans l'onglet **Firmware** de la configuration ;
+  onglet **Firmware** de Parc > Inventaire téléphonie avec les postes en retard, à jour ou inconnus,
+  filtres modèle, lieu, entité et état, export CSV protégé contre les formules. Deux versions
+  d'écritures différentes ne sont pas devinées : « inconnu ». Ticket de mise à jour proposé par
+  modèle, créé sur clic seulement avec le droit de créer un ticket, un seul ouvert par modèle ;
+  rien n'est envoyé à l'IPBX ni au téléphone.
 - **Import planifié des sources IPBX** (#50) : une action automatique GLPI par source (FreePBX,
   Asterisk, Wazo, 3CX), désactivée par défaut, réglée dans l'onglet de la source (fréquence, entité,
   création des nouveaux postes, notification). Sans aperçu : seuls l'adresse IP, le firmware, le

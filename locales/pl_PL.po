@@ -856,3 +856,125 @@ msgstr "Nieudany"
 #, php-format
 msgid "%d to confirm"
 msgstr "%d do potwierdzenia"
+
+msgid "Reference version"
+msgstr "Wersja referencyjna"
+
+msgid "Reason"
+msgstr "Powód"
+
+#, php-format
+msgid "Firmware update to plan: %1$s (version %2$s)"
+msgstr "Aktualizacja firmware do zaplanowania: %1$s (wersja %2$s)"
+
+msgid "Late"
+msgstr "Nieaktualny"
+
+msgid "Phone without model"
+msgstr "Telefon bez modelu"
+
+msgid "No reference version for this model"
+msgstr "Brak wersji referencyjnej dla tego modelu"
+
+msgid "Firmware not given by the source"
+msgstr "Źródło nie podaje firmware"
+
+msgid "The two versions cannot be compared"
+msgstr "Tych dwóch wersji nie można porównać"
+
+msgid "Update ticket created."
+msgstr "Utworzono zgłoszenie aktualizacji."
+
+msgid "A ticket is already open for this model."
+msgstr "Dla tego modelu jest już otwarte zgłoszenie."
+
+msgid "No late phone of this model."
+msgstr "Brak nieaktualnych telefonów tego modelu."
+
+msgid "You may not create this ticket in the current entity."
+msgstr "Nie możesz utworzyć tego zgłoszenia w bieżącej jednostce."
+
+msgid "A ticket is being created. Try again in a moment."
+msgstr "Zgłoszenie jest właśnie tworzone. Spróbuj ponownie za chwilę."
+
+msgid "The ticket could not be created."
+msgstr "Nie udało się utworzyć zgłoszenia."
+
+msgid "Invalid release date: not saved."
+msgstr "Nieprawidłowa data wydania: nie zapisano."
+
+msgid "Release notes link not saved: only https addresses are accepted."
+msgstr "Nie zapisano odnośnika do informacji o wydaniu: akceptowane są tylko adresy https."
+
+msgid "A date or a link without a reference version is not saved."
+msgstr "Data lub odnośnik bez wersji referencyjnej nie są zapisywane."
+
+msgid "Reference firmware of each phone model: the version your phones should run. It is compared with the versions read from your IPBX in the Firmware tab of Assets > Telephony inventory. Only the models carried by at least one phone are listed. Leave the version empty to remove the reference."
+msgstr "Referencyjny firmware każdego modelu telefonu: wersja, którą powinny mieć telefony. Jest porównywana z wersjami odczytanymi z IPBX na karcie Firmware w Zasoby > Inwentaryzacja telefonii. Wyświetlane są tylko modele z co najmniej jednym telefonem. Pozostaw wersję pustą, aby usunąć odniesienie."
+
+msgid "No phone has a model yet: import phones first."
+msgstr "Żaden telefon nie ma jeszcze modelu: najpierw zaimportuj telefony."
+
+msgid "Release date"
+msgstr "Data wydania"
+
+msgid "Release notes link (https)"
+msgstr "Odnośnik do informacji o wydaniu (https)"
+
+msgid "Unrecognised format: only phones with exactly this version are up to date, the others are unknown."
+msgstr "Nierozpoznany format: aktualne są tylko telefony z dokładnie tą wersją, pozostałe mają stan nieznany."
+
+msgid "These phones run a firmware older than the reference version of their model."
+msgstr "Te telefony mają firmware starszy niż wersja referencyjna ich modelu."
+
+msgid "Compares the firmware of each phone, as read from your IPBX, with the reference version entered for its model."
+msgstr "Porównuje firmware każdego telefonu, odczytany z IPBX, z wersją referencyjną podaną dla jego modelu."
+
+msgid "Plan the update of the late phones, with a ticket per model if you wish. \"Unknown\" means that the two versions cannot be compared. Nothing is ever sent to the phones or to the IPBX."
+msgstr "Zaplanuj aktualizację nieaktualnych telefonów, w razie potrzeby z jednym zgłoszeniem na model. „Nieznany” oznacza, że porównanie nie jest możliwe. Nic nigdy nie jest wysyłane do telefonów ani do IPBX."
+
+#, php-format
+msgid "The scheduled import of %s is failing: firmware versions may be out of date. See the import log."
+msgstr "Zaplanowany import z %s kończy się błędem: wersje firmware mogą być nieaktualne. Zobacz dziennik importów."
+
+msgid "No phone to check yet"
+msgstr "Brak telefonów do sprawdzenia"
+
+msgid "Import phones from your IPBX first, then enter the reference version of each model in the plugin settings."
+msgstr "Najpierw zaimportuj telefony z IPBX, a potem podaj wersję referencyjną każdego modelu w ustawieniach wtyczki."
+
+msgid "Enter the reference versions in the plugin settings"
+msgstr "Podaj wersje referencyjne w ustawieniach wtyczki"
+
+msgid "Updates to plan"
+msgstr "Aktualizacje do zaplanowania"
+
+#, php-format
+msgid "Late phones: %d"
+msgstr "Nieaktualne telefony: %d"
+
+#, php-format
+msgid "Open ticket no. %d"
+msgstr "Otwarte zgłoszenie nr %d"
+
+msgid "Create the update ticket"
+msgstr "Utwórz zgłoszenie aktualizacji"
+
+msgid "The right to create tickets is required to create the update ticket."
+msgstr "Do utworzenia zgłoszenia aktualizacji wymagane jest prawo tworzenia zgłoszeń."
+
+msgid "All"
+msgstr "Wszystkie"
+
+msgid "Filter"
+msgstr "Filtruj"
+
+msgid "Export to CSV"
+msgstr "Eksportuj do CSV"
+
+#, php-format
+msgid "First %1$d of %2$d phones shown: filter, or export to CSV to get them all."
+msgstr "Wyświetlono pierwsze %1$d z %2$d telefonów: użyj filtrów lub eksportu CSV, aby zobaczyć wszystkie."
+
+msgid "No phone matches these filters."
+msgstr "Żaden telefon nie pasuje do tych filtrów."

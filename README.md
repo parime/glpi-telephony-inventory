@@ -43,6 +43,16 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
 
 - **Parc > Inventaire téléphonie**, onglet **Postes** : les postes connus, les absents en premier
   (badge orange), avec leur extension, leur utilisateur et leur dernier enregistrement SIP.
+- Onglet **Firmware** : compare le firmware de chaque poste à la **version de référence de son
+  modèle** (saisie dans la configuration du plugin, onglet **Firmware** : version, date, lien https
+  vers la note de version). Chaque poste est **à jour**, **en retard** ou **inconnu** (avec la
+  raison : pas de modèle, pas de référence, firmware non fourni, écritures non comparables), avec
+  filtres par modèle, lieu, entité et état, et export CSV. Écritures comparées : nombres séparés par
+  des points (Yealink, Poly, Grandstream, Snom…) et écritures Cisco ; deux écritures différentes,
+  ou deux familles de matériel Yealink différentes, ne sont jamais devinées. Le nombre de versions
+  de retard n'est pas affiché : le plugin ne connaît pas la liste des versions publiées. Pour un
+  modèle en retard, un **ticket de mise à jour** est proposé (créé sur clic seulement, avec le droit
+  de créer un ticket ; un seul ticket ouvert par modèle). Rien n'est envoyé à l'IPBX ni au téléphone.
 - Onglet **Import** : choisir l'entité et le fichier CSV exporté de l'IPBX, vérifier l'aperçu, puis
   confirmer. Première ligne : noms des colonnes ; séparateur point-virgule, virgule ou tabulation ;
   2 Mo et 5000 postes au plus. Colonnes reconnues (en français ou en anglais, sans tenir compte de la

@@ -31,6 +31,7 @@ final class MenuPage
     public const TAB_PHONES = 'phones';
     public const TAB_IMPORT = 'import';
     public const TAB_JOURNAL = 'journal';
+    public const TAB_FIRMWARE = 'firmware';
 
     /** Onglet demandé, ramené à un onglet permis. */
     public static function tab(string $requested): string
@@ -39,7 +40,7 @@ final class MenuPage
             return self::TAB_IMPORT;
         }
 
-        return $requested === self::TAB_JOURNAL ? self::TAB_JOURNAL : self::TAB_PHONES;
+        return in_array($requested, [self::TAB_JOURNAL, self::TAB_FIRMWARE], true) ? $requested : self::TAB_PHONES;
     }
 
     public static function canImport(): bool
@@ -49,9 +50,10 @@ final class MenuPage
 
     /**
      * @param string $previewToken jeton d'un fichier déposé (onglet import), vide sinon
+     * @param array<string, mixed> $query paramètres de l'adresse (filtres de l'onglet firmware)
      * @return array<string, mixed>
      */
-    public static function data(string $tab, string $previewToken = ''): array
+    public static function data(string $tab, string $previewToken = '', array $query = []): array
     {
         global $CFG_GLPI;
 
@@ -59,6 +61,7 @@ final class MenuPage
         $tabs = [];
         $all = [
             self::TAB_PHONES  => [__('Phones', 'telephonyinventory'), 'ti ti-phone'],
+            self::TAB_FIRMWARE => [__('Firmware', 'telephonyinventory'), 'ti ti-cpu'],
             self::TAB_IMPORT  => [__('Import', 'telephonyinventory'), 'ti ti-file-import'],
             self::TAB_JOURNAL => [__('Import log', 'telephonyinventory'), 'ti ti-history'],
         ];
@@ -84,16 +87,29 @@ final class MenuPage
         return match ($tab) {
             self::TAB_IMPORT  => $data + self::importData($previewToken),
             self::TAB_JOURNAL => $data + ['imports' => ImportJournal::latest(), 'errors' => Labels::importErrors()],
+            self::TAB_FIRMWARE => $data + FirmwareView::data($query) + [
+                'failing'       => self::failingSources(),
+                'menu_url'      => $url,
+                'export_url'    => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/firmware.export.php',
+                'ticket_url'    => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/firmware.form.php',
+                'can_configure' => (bool) Session::haveRight('config', UPDATE),
+            ],
             default           => $data + [
                 'phones'         => PhoneInventory::overview($absentDays),
-                'failing'        => array_map(
-                    static fn (string $source): string => IpbxSource::name($source),
-                    array_keys(ScheduledImport::failingSince())
-                ),
+                'failing'        => self::failingSources(),
                 'can_import'     => self::canImport(),
                 'import_tab_url' => $url . '?tab=' . self::TAB_IMPORT,
             ],
         };
+    }
+
+    /** @return list<string> noms des sources dont l'import planifié échoue */
+    private static function failingSources(): array
+    {
+        return array_map(
+            static fn (string $source): string => IpbxSource::name($source),
+            array_keys(ScheduledImport::failingSince())
+        );
     }
 
     /** FreePBX réglé (adresse, client et secret) : le bouton de lecture est proposé. */

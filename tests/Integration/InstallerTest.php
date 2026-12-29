@@ -44,6 +44,7 @@ final class InstallerTest extends IntegrationTestCase
             Installer::uninstall();
             $DB->clearSchemaCache();
             $this->assertFalse($DB->tableExists(Installer::IMPORTS));
+            $this->assertFalse($DB->tableExists(Installer::FIRMWARES));
             $this->assertSame([0, 0, 0], self::declared());
 
             Installer::install($migration());
@@ -56,6 +57,7 @@ final class InstallerTest extends IntegrationTestCase
         }
 
         $this->assertTrue($DB->tableExists(Installer::PHONES));
+        $this->assertTrue($DB->tableExists(Installer::FIRMWARES));
         foreach (['automatic', 'pending', 'error'] as $field) {
             $this->assertTrue($DB->fieldExists(Installer::IMPORTS, $field), $field);
         }

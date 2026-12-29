@@ -859,3 +859,125 @@ msgstr "Échec"
 #, php-format
 msgid "%d to confirm"
 msgstr "%d à confirmer"
+
+msgid "Reference version"
+msgstr "Version de référence"
+
+msgid "Reason"
+msgstr "Raison"
+
+#, php-format
+msgid "Firmware update to plan: %1$s (version %2$s)"
+msgstr "Mise à jour du firmware à planifier : %1$s (version %2$s)"
+
+msgid "Late"
+msgstr "En retard"
+
+msgid "Phone without model"
+msgstr "Téléphone sans modèle"
+
+msgid "No reference version for this model"
+msgstr "Pas de version de référence pour ce modèle"
+
+msgid "Firmware not given by the source"
+msgstr "Firmware non fourni par la source"
+
+msgid "The two versions cannot be compared"
+msgstr "Les deux versions ne se comparent pas"
+
+msgid "Update ticket created."
+msgstr "Ticket de mise à jour créé."
+
+msgid "A ticket is already open for this model."
+msgstr "Un ticket est déjà ouvert pour ce modèle."
+
+msgid "No late phone of this model."
+msgstr "Aucun téléphone de ce modèle en retard."
+
+msgid "You may not create this ticket in the current entity."
+msgstr "Vous ne pouvez pas créer ce ticket dans l'entité courante."
+
+msgid "A ticket is being created. Try again in a moment."
+msgstr "Un ticket est en cours de création. Réessayez dans un instant."
+
+msgid "The ticket could not be created."
+msgstr "Le ticket n'a pas pu être créé."
+
+msgid "Invalid release date: not saved."
+msgstr "Date de publication invalide : non enregistrée."
+
+msgid "Release notes link not saved: only https addresses are accepted."
+msgstr "Lien de la note de version non enregistré : seules les adresses https sont acceptées."
+
+msgid "A date or a link without a reference version is not saved."
+msgstr "Une date ou un lien sans version de référence n'est pas enregistré."
+
+msgid "Reference firmware of each phone model: the version your phones should run. It is compared with the versions read from your IPBX in the Firmware tab of Assets > Telephony inventory. Only the models carried by at least one phone are listed. Leave the version empty to remove the reference."
+msgstr "Firmware de référence de chaque modèle de téléphone : la version que vos postes devraient avoir. Elle est comparée aux versions lues sur votre IPBX dans l'onglet Firmware de Parc > Inventaire téléphonie. Seuls les modèles portés par au moins un téléphone sont listés. Videz la version pour retirer la référence."
+
+msgid "No phone has a model yet: import phones first."
+msgstr "Aucun téléphone n'a encore de modèle : importez d'abord des postes."
+
+msgid "Release date"
+msgstr "Date de publication"
+
+msgid "Release notes link (https)"
+msgstr "Lien de la note de version (https)"
+
+msgid "Unrecognised format: only phones with exactly this version are up to date, the others are unknown."
+msgstr "Format non reconnu : seuls les postes ayant exactement cette version sont à jour, les autres sont « inconnus »."
+
+msgid "These phones run a firmware older than the reference version of their model."
+msgstr "Ces téléphones ont un firmware plus ancien que la version de référence de leur modèle."
+
+msgid "Compares the firmware of each phone, as read from your IPBX, with the reference version entered for its model."
+msgstr "Compare le firmware de chaque poste, lu sur votre IPBX, à la version de référence saisie pour son modèle."
+
+msgid "Plan the update of the late phones, with a ticket per model if you wish. \"Unknown\" means that the two versions cannot be compared. Nothing is ever sent to the phones or to the IPBX."
+msgstr "Planifiez la mise à jour des postes en retard, avec un ticket par modèle si vous le souhaitez. « Inconnu » signifie que la comparaison n'est pas possible. Rien n'est jamais envoyé aux téléphones ni à l'IPBX."
+
+#, php-format
+msgid "The scheduled import of %s is failing: firmware versions may be out of date. See the import log."
+msgstr "L'import planifié de %s échoue : les versions de firmware peuvent être périmées. Voir le journal des imports."
+
+msgid "No phone to check yet"
+msgstr "Aucun poste à vérifier pour le moment"
+
+msgid "Import phones from your IPBX first, then enter the reference version of each model in the plugin settings."
+msgstr "Importez d'abord les postes de votre IPBX, puis saisissez la version de référence de chaque modèle dans les réglages du plugin."
+
+msgid "Enter the reference versions in the plugin settings"
+msgstr "Saisir les versions de référence dans les réglages du plugin"
+
+msgid "Updates to plan"
+msgstr "Mises à jour à planifier"
+
+#, php-format
+msgid "Late phones: %d"
+msgstr "Postes en retard : %d"
+
+#, php-format
+msgid "Open ticket no. %d"
+msgstr "Ticket ouvert n° %d"
+
+msgid "Create the update ticket"
+msgstr "Créer le ticket de mise à jour"
+
+msgid "The right to create tickets is required to create the update ticket."
+msgstr "Le droit de créer des tickets est nécessaire pour créer le ticket de mise à jour."
+
+msgid "All"
+msgstr "Tous"
+
+msgid "Filter"
+msgstr "Filtrer"
+
+msgid "Export to CSV"
+msgstr "Exporter en CSV"
+
+#, php-format
+msgid "First %1$d of %2$d phones shown: filter, or export to CSV to get them all."
+msgstr "%1$d premiers postes affichés sur %2$d : filtrez, ou exportez en CSV pour les avoir tous."
+
+msgid "No phone matches these filters."
+msgstr "Aucun poste ne correspond à ces filtres."

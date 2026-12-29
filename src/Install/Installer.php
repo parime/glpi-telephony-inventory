@@ -35,6 +35,9 @@ final class Installer
     /** Journal des imports. */
     public const IMPORTS = 'glpi_plugin_telephonyinventory_imports';
 
+    /** Firmware de référence par modèle de téléphone (#51) et dernier ticket de mise à jour. */
+    public const FIRMWARES = 'glpi_plugin_telephonyinventory_firmwares';
+
     public static function install(Migration $migration): void
     {
         global $DB;
@@ -85,6 +88,19 @@ final class Installer
                 KEY `date_creation` (`date_creation`)
             ) ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation} ROW_FORMAT=DYNAMIC");
         }
+        if (!$DB->tableExists(self::FIRMWARES)) {
+            $DB->doQuery("CREATE TABLE `" . self::FIRMWARES . "` (
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `phonemodels_id` int {$sign} NOT NULL DEFAULT 0,
+                `version` varchar(64) NOT NULL DEFAULT '',
+                `release_date` date DEFAULT NULL,
+                `url` varchar(255) NOT NULL DEFAULT '',
+                `tickets_id` int {$sign} NOT NULL DEFAULT 0,
+                `date_mod` timestamp NULL DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `phonemodels_id` (`phonemodels_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation} ROW_FORMAT=DYNAMIC");
+        }
         // Lot Asterisk (#24) : User-Agent SIP du poste, pour une table créée par une version antérieure.
         $migration->addField(self::PHONES, 'user_agent', "varchar(255) NOT NULL DEFAULT ''", ['after' => 'firmware']);
         // Import planifié (#50) : import automatique ou manuel, postes à confirmer, échec de lecture.
@@ -102,7 +118,7 @@ final class Installer
 
         \CronTask::unregister('telephonyinventory');
         Notifications::uninstall();
-        foreach ([self::PHONES, self::IMPORTS] as $table) {
+        foreach ([self::PHONES, self::IMPORTS, self::FIRMWARES] as $table) {
             if ($DB->tableExists($table)) {
                 $DB->doQuery("DROP TABLE `" . $table . "`");
             }
