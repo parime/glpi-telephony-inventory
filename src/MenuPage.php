@@ -32,6 +32,7 @@ final class MenuPage
     public const TAB_IMPORT = 'import';
     public const TAB_JOURNAL = 'journal';
     public const TAB_FIRMWARE = 'firmware';
+    public const TAB_NETWORKS = 'networks';
 
     /** Onglet demandé, ramené à un onglet permis. */
     public static function tab(string $requested): string
@@ -40,7 +41,7 @@ final class MenuPage
             return self::TAB_IMPORT;
         }
 
-        return in_array($requested, [self::TAB_JOURNAL, self::TAB_FIRMWARE], true) ? $requested : self::TAB_PHONES;
+        return in_array($requested, [self::TAB_JOURNAL, self::TAB_FIRMWARE, self::TAB_NETWORKS], true) ? $requested : self::TAB_PHONES;
     }
 
     public static function canImport(): bool
@@ -50,7 +51,7 @@ final class MenuPage
 
     /**
      * @param string $previewToken jeton d'un fichier déposé (onglet import), vide sinon
-     * @param array<string, mixed> $query paramètres de l'adresse (filtres de l'onglet firmware)
+     * @param array<string, mixed> $query paramètres de l'adresse (filtres des onglets firmware et réseaux)
      * @return array<string, mixed>
      */
     public static function data(string $tab, string $previewToken = '', array $query = []): array
@@ -61,6 +62,7 @@ final class MenuPage
         $tabs = [];
         $all = [
             self::TAB_PHONES  => [__('Phones', 'telephonyinventory'), 'ti ti-phone'],
+            self::TAB_NETWORKS => [__('Outside known networks', 'telephonyinventory'), 'ti ti-network'],
             self::TAB_FIRMWARE => [__('Firmware', 'telephonyinventory'), 'ti ti-cpu'],
             self::TAB_IMPORT  => [__('Import', 'telephonyinventory'), 'ti ti-file-import'],
             self::TAB_JOURNAL => [__('Import log', 'telephonyinventory'), 'ti ti-history'],
@@ -94,13 +96,33 @@ final class MenuPage
                 'ticket_url'    => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/firmware.form.php',
                 'can_configure' => (bool) Session::haveRight('config', UPDATE),
             ],
+            self::TAB_NETWORKS => $data + NetworkView::data($query) + [
+                'failing'       => self::failingSources(),
+                'menu_url'      => $url,
+                'export_url'    => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/networks.export.php',
+                'can_configure' => (bool) Session::haveRight('config', UPDATE),
+            ],
             default           => $data + [
-                'phones'         => PhoneInventory::overview($absentDays),
+                'phones'         => self::withNetworks(PhoneInventory::overview($absentDays)),
                 'failing'        => self::failingSources(),
                 'can_import'     => self::canImport(),
                 'import_tab_url' => $url . '?tab=' . self::TAB_IMPORT,
             ],
         };
+    }
+
+    /**
+     * @param list<array<string, mixed>> $phones
+     * @return list<array<string, mixed>>
+     */
+    private static function withNetworks(array $phones): array
+    {
+        $networks = KnownNetworks::forSession();
+
+        return array_map(
+            static fn (array $phone): array => $phone + ['network' => $networks->describe((string) $phone['ip'])],
+            $phones
+        );
     }
 
     /** @return list<string> noms des sources dont l'import planifié échoue */

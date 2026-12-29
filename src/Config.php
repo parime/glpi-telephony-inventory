@@ -35,6 +35,10 @@ final class Config
         // Composant « Version du plugin » (charte section 9 bis) : désactivable pour une instance
         // sans accès à Internet.
         'version_check'   => '1',
+        // Adresses d'enregistrement (#56) : plages de télétravail autorisé (une par ligne) et
+        // notification des postes apparus depuis une adresse publique.
+        'remote_ranges'   => '',
+        'public_notify'   => '0',
         // Source FreePBX (API GraphQL du module API) : adresse, client OAuth2, secret chiffré.
         'freepbx_url'           => '',
         'freepbx_client_id'     => '',
@@ -143,6 +147,13 @@ final class Config
             'threecx_client_id'  => self::singleLine($input['threecx_client_id'] ?? ''),
             'threecx_allow_http' => empty($input['threecx_allow_http']) ? '0' : '1',
         ];
+        // Champs absents du formulaire : valeur enregistrée conservée.
+        if (isset($input['remote_ranges'])) {
+            $values['remote_ranges'] = implode("\n", self::ranges($input['remote_ranges'])['ranges']);
+        }
+        if (isset($input['public_notify'])) {
+            $values['public_notify'] = empty($input['public_notify']) ? '0' : '1';
+        }
         foreach (self::SECRET_FIELDS as $prefix) {
             $values[$prefix . '_auto_create'] = empty($input[$prefix . '_auto_create']) ? '0' : '1';
             $values[$prefix . '_auto_notify'] = empty($input[$prefix . '_auto_notify']) ? '0' : '1';
@@ -199,6 +210,26 @@ final class Config
     public static function threecxSecret(): string
     {
         return self::secret('threecx_client_secret');
+    }
+
+    /**
+     * Plages saisies (« adresse/longueur » ou adresse seule), séparées par des retours à la ligne, des
+     * espaces, des virgules ou des points-virgules ; 100 au plus. Une plage illisible, ou de longueur
+     * nulle, est refusée.
+     *
+     * @return array{ranges: list<string>, refused: int}
+     */
+    public static function ranges(mixed $value): array
+    {
+        $entries = preg_split('/[\s,;]+/', is_scalar($value) ? (string) $value : '', -1, PREG_SPLIT_NO_EMPTY);
+        $entries = array_values(array_unique($entries === false ? [] : $entries));
+        $valid = array_values(array_filter(
+            $entries,
+            static fn (string $entry): bool => NetworkAddress::cidr($entry) !== null
+        ));
+        $valid = array_slice($valid, 0, 100);
+
+        return ['ranges' => $valid, 'refused' => count($entries) - count($valid)];
     }
 
     /** UUID de tenant de Wazo en minuscules ; vide s'il est absent ou invalide. */

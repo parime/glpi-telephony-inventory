@@ -59,7 +59,7 @@ final class MenuPageTest extends IntegrationTestCase
         $this->withPluginRight(READ);
         $this->assertSame(MenuPage::TAB_PHONES, MenuPage::tab('import'));
         $urls = array_column(MenuPage::data(MenuPage::TAB_PHONES)['tabs'], 'url');
-        $this->assertCount(3, $urls);
+        $this->assertCount(4, $urls);
         $this->assertStringNotContainsString('tab=import', implode(' ', $urls));
     }
 

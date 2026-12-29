@@ -32,6 +32,13 @@ if (isset($_POST['update'])) {
     // Origin et Sec-Fetch-Site sous GLPI 12. Valeurs validées par Config::save().
     Config::save($_POST);
     ScheduledImport::saveSettings($_POST);
+    if (Config::ranges($_POST['remote_ranges'] ?? '')['refused'] > 0) {
+        Session::addMessageAfterRedirect(
+            htmlescape(__('Some remote work ranges are not valid and were not saved.', 'telephonyinventory')),
+            false,
+            WARNING
+        );
+    }
     $refused = FirmwareReference::save(is_array($_POST['firmware'] ?? null) ? $_POST['firmware'] : []);
     foreach (array_filter($refused) as $reason => $count) {
         Session::addMessageAfterRedirect(htmlescape(Labels::firmwareRefusals()[$reason]), false, WARNING);

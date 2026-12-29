@@ -44,6 +44,10 @@
                      {% else %}
                         {{ row[field] ?: '-' }}
                      {% endif %}
+                     {% if field == 'ip' %}
+                        {% include '@telephonyinventory/_badge.html.twig' with {kind: network.badge, label: network.label} %}
+                        {% if network.network_url %}<a href="{{ network.network_url }}" class="ms-1 text-decoration-underline">{{ network.network }}</a>{% endif %}
+                     {% endif %}
                   </dd>
                {% endfor %}
             </dl>

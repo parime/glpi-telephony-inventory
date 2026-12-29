@@ -393,7 +393,7 @@ final class ScheduledImportTest extends IntegrationTestCase
     {
         global $CFG_GLPI, $DB;
 
-        $this->assertSame(2, countElementsInTable('glpi_notifications', ['itemtype' => Import::class]));
+        $this->assertSame(3, countElementsInTable('glpi_notifications', ['itemtype' => Import::class]));
         $saved = $CFG_GLPI;
         $CFG_GLPI['use_notifications'] = 1;
         $CFG_GLPI['notifications_mailing'] = 1;

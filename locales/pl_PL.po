@@ -978,3 +978,92 @@ msgstr "Wyświetlono pierwsze %1$d z %2$d telefonów: użyj filtrów lub eksport
 
 msgid "No phone matches these filters."
 msgstr "Żaden telefon nie pasuje do tych filtrów."
+
+#: front/config.php
+msgid "Some remote work ranges are not valid and were not saved."
+msgstr "Niektóre zakresy pracy zdalnej są nieprawidłowe i nie zostały zapisane."
+
+#: src/NotificationTargetImport.php
+msgid "Phones registered from a public address"
+msgstr "Telefony zarejestrowane z adresu publicznego"
+
+#: src/Labels.php
+msgid "Public address"
+msgstr "Adres publiczny"
+
+#: src/Labels.php
+msgid "Local range not declared"
+msgstr "Niezadeklarowany zakres lokalny"
+
+#: src/Labels.php
+msgid "Unknown address"
+msgstr "Nieznany adres"
+
+#: src/Labels.php
+msgid "Allowed remote work"
+msgstr "Dozwolona praca zdalna"
+
+#: src/Labels.php
+msgid "Declared network"
+msgstr "Zadeklarowana sieć"
+
+#: src/MenuPage.php
+msgid "Outside known networks"
+msgstr "Poza znanymi sieciami"
+
+#: src/NetworkView.php
+msgid "Network"
+msgstr "Sieć"
+
+#: templates/config.html.twig
+msgid "Networks"
+msgstr "Sieci"
+
+#: templates/_networks.html.twig
+#, php-format
+msgid "The scheduled import of %s is failing: addresses may be out of date. See the import log."
+msgstr "Zaplanowany import z %s kończy się błędem: adresy mogą być nieaktualne. Zobacz dziennik importów."
+
+#: templates/_networks.html.twig
+msgid "Import phones from your IPBX first: their IP address is checked against the networks declared in GLPI."
+msgstr "Najpierw zaimportuj telefony z centrali: ich adres IP jest porównywany z sieciami zadeklarowanymi w GLPI."
+
+#: templates/_networks.html.twig
+msgid "No IP network is declared in GLPI: only public addresses are reported. Declare your networks in Setup > Dropdowns > IP networks to also report the other local ranges."
+msgstr "W GLPI nie zadeklarowano żadnej sieci IP: zgłaszane są tylko adresy publiczne. Zadeklaruj swoje sieci w Konfiguracja > Listy rozwijane > Sieci IP, aby zgłaszać także pozostałe zakresy lokalne."
+
+#: templates/_networks.html.twig
+msgid "Set the allowed remote work ranges in the plugin settings"
+msgstr "Ustaw dozwolone zakresy pracy zdalnej w ustawieniach wtyczki"
+
+#: templates/_networks.html.twig
+msgid "No phone is outside the known networks."
+msgstr "Żaden telefon nie znajduje się poza znanymi sieciami."
+
+#: templates/config.html.twig
+msgid "The IP address of each phone is compared with the IP networks declared in GLPI (Setup > Dropdowns > IP networks) and with the ranges below. See the \"Outside known networks\" tab of Assets > Telephony inventory."
+msgstr "Adres IP każdego telefonu jest porównywany z sieciami IP zadeklarowanymi w GLPI (Konfiguracja > Listy rozwijane > Sieci IP) oraz z poniższymi zakresami. Zobacz kartę „Poza znanymi sieciami” w Zasoby > Inwentaryzacja telefonii."
+
+#: templates/config.html.twig
+msgid "Allowed remote work ranges"
+msgstr "Dozwolone zakresy pracy zdalnej"
+
+#: templates/config.html.twig
+msgid "One range per line, IPv4 or IPv6, such as 203.0.113.0/24 or 2001:db8:100::/56. Phones in these ranges are not reported."
+msgstr "Jeden zakres w wierszu, IPv4 lub IPv6, na przykład 203.0.113.0/24 lub 2001:db8:100::/56. Telefony z tych zakresów nie są zgłaszane."
+
+#: templates/config.html.twig
+msgid "Notify phones appearing from a public address"
+msgstr "Powiadamiaj o telefonach pojawiających się z adresu publicznego"
+
+#: templates/config.html.twig
+msgid "After each import, manual or scheduled. Choose the recipients (for example the group in charge of telephony) in Setup > Notifications. Nothing is done on the IPBX."
+msgstr "Po każdym imporcie, ręcznym lub zaplanowanym. Odbiorców (na przykład grupę odpowiedzialną za telefonię) wybiera się w Konfiguracja > Powiadomienia. Na centrali nic nie jest zmieniane."
+
+#: templates/menu.html.twig
+msgid "Shows the phones that registered from a public address, or from a local range that none of your declared networks covers: remote work without VPN, a phone taken away, or a SIP account used by someone else."
+msgstr "Pokazuje telefony zarejestrowane z adresu publicznego lub z zakresu lokalnego nieobjętego żadną zadeklarowaną siecią: praca zdalna bez VPN, wyniesiony telefon lub konto SIP używane przez osobę trzecią."
+
+#: templates/menu.html.twig
+msgid "Check each of these phones with its user. Declare your networks in GLPI and the allowed remote work ranges in the plugin settings to avoid false alerts. Nothing is ever sent to the phones or to the IPBX."
+msgstr "Sprawdź każdy z tych telefonów z jego użytkownikiem. Aby uniknąć fałszywych alarmów, zadeklaruj swoje sieci w GLPI, a dozwolone zakresy pracy zdalnej w ustawieniach wtyczki. Nic nigdy nie jest wysyłane do telefonów ani do centrali."

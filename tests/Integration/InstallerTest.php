@@ -61,7 +61,7 @@ final class InstallerTest extends IntegrationTestCase
         foreach (['automatic', 'pending', 'error'] as $field) {
             $this->assertTrue($DB->fieldExists(Installer::IMPORTS, $field), $field);
         }
-        $this->assertSame([count(ScheduledImport::TASKS), 2, 1], self::declared());
+        $this->assertSame([count(ScheduledImport::TASKS), 3, 2], self::declared());
         foreach (array_keys(ScheduledImport::TASKS) as $source) {
             $this->assertFalse(ScheduledImport::isEnabled($source));
         }

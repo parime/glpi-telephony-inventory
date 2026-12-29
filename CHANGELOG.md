@@ -7,6 +7,17 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Added
+
+- **Postes enregistrés depuis une adresse publique ou un réseau inconnu** (#56) : l'adresse IP du
+  dernier enregistrement de chaque poste est classée (réseau IP déclaré dans GLPI, plage de
+  télétravail autorisé, plage locale non déclarée, **adresse publique**, inconnue), en IPv4 et IPv6,
+  par calcul seul (aucune résolution ni géolocalisation). Badge sur la liste des postes et l'onglet
+  **IPBX** ; onglet **Hors réseaux connus** avec filtres et export CSV ; plages de télétravail dans
+  l'onglet **Général** de la configuration (section **Réseaux**) ; notification GLPI facultative, après un import
+  manuel ou planifié, quand un poste apparaît depuis une adresse publique. Sans réseau déclaré, seules
+  les adresses publiques sont signalées. Rien n'est envoyé à l'IPBX ni aux téléphones.
+
 ## [1.2.0] - 2026-12-29
 
 ### Added
