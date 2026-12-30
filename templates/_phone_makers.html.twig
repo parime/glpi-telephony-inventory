@@ -39,7 +39,6 @@
 {{ fields.textareaField('phone_prefixes', values.phone_prefixes, __('Other MAC prefixes', 'telephonyinventory'), {
    'add_field_html': '<div class="form-hint">' ~ __('One per line: the prefix, then the name of the manufacturer, such as "00:00:5E Example". 6, 7 or 9 hexadecimal digits. To keep only some prefixes of a manufacturer, untick it and copy them here.', 'telephonyinventory')|e ~ '</div>',
 }) }}
-<input type="hidden" name="unmanaged_entities[]" value="" />
 {{ fields.dropdownField('Entity', 'unmanaged_entities', unmanaged_entities, __('Entities searched', 'telephonyinventory'), {
    'multiple': true,
    'add_field_html': '<div class="form-hint">' ~ __('With their sub-entities. Empty: all the entities. Each person only sees the devices of their own entities.', 'telephonyinventory')|e ~ '</div>',

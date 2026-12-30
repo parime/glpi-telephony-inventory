@@ -217,14 +217,14 @@ final class Config
         if (is_string($input['phone_prefixes'] ?? null)) {
             $values['phone_prefixes'] = PhoneMakers::customText(PhoneMakers::custom($input['phone_prefixes'])['prefixes']);
         }
-        if (is_array($input['unmanaged_entities'] ?? null)) {
-            // Une entité enregistrée que la personne ne voit pas est conservée.
+        if (isset($input['unmanaged_entities'])) {
+            // Liste vidée : GLPI envoie une chaîne vide à la place de la liste. Une entité enregistrée que la personne ne voit pas est conservée.
             $kept = array_filter(
                 self::items(self::load()['unmanaged_entities']),
                 static fn (string $id): bool => !\Session::haveAccessToEntity((int) $id)
             );
             $chosen = array_filter(
-                $input['unmanaged_entities'],
+                is_array($input['unmanaged_entities']) ? $input['unmanaged_entities'] : [],
                 static fn (mixed $id): bool => is_numeric($id) && (int) $id >= 0 && \Session::haveAccessToEntity((int) $id)
             );
             $entities = array_unique(array_map('intval', array_merge($kept, $chosen)));

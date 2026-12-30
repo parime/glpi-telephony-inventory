@@ -522,9 +522,13 @@ final class NetworkPhonesTest extends IntegrationTestCase
         // Champs absents : réglages conservés. Entité hors de la session : conservée aussi.
         Config::save([]);
         $this->assertSame($config['phone_prefixes'], Config::load()['phone_prefixes']);
+        $this->assertSame('0', Config::load()['unmanaged_entities']);
+        Config::save(['unmanaged_entities' => '']);
+        $this->assertSame('', Config::load()['unmanaged_entities'], 'List emptied: GLPI sends an empty string');
+        Config::save(['unmanaged_entities' => ['0']]);
         $_SESSION['glpiactiveentities'] = [];
         $_SESSION['glpiactiveentities_string'] = '';
-        Config::save(['unmanaged_entities' => ['']]);
+        Config::save(['unmanaged_entities' => '']);
         $this->assertSame('0', Config::load()['unmanaged_entities']);
 
         $html = TemplateRenderer::getInstance()->render('@telephonyinventory/_phone_makers.html.twig', [
