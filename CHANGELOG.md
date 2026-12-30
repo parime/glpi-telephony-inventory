@@ -7,6 +7,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-30
+
 ### Added
 
 - **Téléphones repérés dans l'inventaire réseau** (#49) : l'onglet **Import** liste les actifs non gérés
