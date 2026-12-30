@@ -181,7 +181,7 @@ final class YeastarImportTest extends IntegrationTestCase
             'plugin_version' => (new PluginVersion('telephonyinventory', 'parime/glpi-telephony-inventory', PLUGIN_TELEPHONYINVENTORY_VERSION))->status(false),
         ]);
         foreach (['edition', 'url', 'client_id', 'client_secret', 'forget_secret', 'allow_http', 'lines'] as $field) {
-            $this->assertStringContainsString('name="yeastar_' . $field . '"', $html);
+            $this->assertMatchesRegularExpression('/name=["\']yeastar_' . $field . '["\']/', $html);
         }
         $this->assertStringNotContainsString(FakeYeastar::SECRET, $html);
         $this->assertLessThanOrEqual(7, substr_count($html, 'data-bs-toggle="tab"'));
