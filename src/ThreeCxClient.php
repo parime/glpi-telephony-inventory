@@ -41,12 +41,19 @@ use GlpiPlugin\Telephonyinventory\Compat\Http;
  *   UserAgent, propriété de navigation DN de type Pbx.Peer avec Number et Name) ; paramètres
  *   $top, $skip, $count, $orderby, $select, $expand ; réponse {"value": [...], "@odata.count": n} ;
  *   spécification OpenAPI publiée par 3CX (x-pbx-version 20.0.10.1479) et son client d'exemple :
- *   https://github.com/3cx/xapi-tutorial/blob/main/swagger.yaml ;
- *   https://github.com/3cx/xapi-tutorial/blob/main/src/phones.spec.ts ;
- *   https://github.com/3cx/xapi-tutorial/blob/main/auth.ts
+ *   https://github.com/3cx/xapi-tutorial/blob/master/swagger.yaml ;
+ *   https://github.com/3cx/xapi-tutorial/blob/master/src/phones.spec.ts ;
+ *   https://github.com/3cx/xapi-tutorial/blob/master/auth.ts
+ *
+ * - trunks et numéros publics (#55) : GET /xapi/v1/Trunks (opération ListTrunk ; entité Pbx.Trunk :
+ *   Id, Number, IsOnline, SimultaneousCalls et Gateway de type Pbx.Gateway avec Name et Host) et
+ *   GET /xapi/v1/DidNumbers (entité Pbx.DidNumber : Number, TrunkId, propriété de navigation
+ *   RoutingRule de type Pbx.InboundRule avec RuleName et OfficeHoursDestination de type
+ *   Pbx.Destination : To, Number, Name, External), mêmes paramètres, même spécification ;
+ *   https://github.com/3cx/xapi-tutorial/blob/master/src/trunks.spec.ts
  *
  * $select ne demande que les champs lus : ni PhoneWebPassword ni ProvLink (mot de passe de
- * l'interface web du poste et lien de provisionnement) ne quittent 3CX. Jamais d'autre requête : ni
+ * l'interface web du poste et lien de provisionnement), ni AuthID ni AuthPassword des trunks ne quittent 3CX. Jamais d'autre requête : ni
  * écriture, ni les actions Pbx.PushFirmware, Pbx.MovePhone ou autres. Le jeton (une heure) n'est
  * pas conservé. Appels par Compat\Http (client de GLPI, sans redirection) ; un transport de
  * remplacement sert aux tests unitaires.
@@ -59,6 +66,9 @@ final class ThreeCxClient
     public const DEVICE_QUERY = '$select=Id,Registrar&$expand=DN&$orderby=Id';
     /** Champs lus pour chaque utilisateur (ceux de l'exemple de la documentation). */
     public const USER_QUERY = '$select=Id,FirstName,LastName,Number,EmailAddress&$orderby=Number';
+    /** Champs lus pour chaque trunk, et numéros publics avec leur règle entrante. */
+    public const TRUNK_QUERY = '$select=Id,Number,IsOnline,SimultaneousCalls,Gateway&$orderby=Id';
+    public const DID_QUERY = '$select=Number,TrunkId&$expand=RoutingRule&$orderby=Number';
     /** Éléments demandés par page : 100, la valeur de $top de l'exemple de la documentation. */
     public const PAGE_SIZE = 100;
     /** Éléments lus au plus par liste : au-delà, la lecture s'arrête (l'import en refuse plus de 5000). */
@@ -124,18 +134,52 @@ final class ThreeCxClient
      */
     public function inventory(): array
     {
+        $token = $this->open();
+
+        return [
+            'devices' => $this->items($token, 'SipDevices', self::DEVICE_QUERY),
+            'users'   => $this->items($token, 'Users', self::USER_QUERY),
+        ];
+    }
+
+    /**
+     * Trunks, numéros publics et utilisateurs de 3CX (#55).
+     *
+     * @return array{trunks: list<array<string, mixed>>, dids: list<array<string, mixed>>, users: list<array<string, mixed>>}
+     * @throws ThreeCxError
+     */
+    public function lines(): array
+    {
+        $token = $this->open();
+
+        return [
+            // De la passerelle, seuls le nom et l'hôte sont gardés.
+            'trunks' => array_map(static function (array $trunk): array {
+                $gateway = is_array($trunk['Gateway'] ?? null) ? $trunk['Gateway'] : [];
+
+                return ['Gateway' => array_intersect_key($gateway, ['Name' => 1, 'Host' => 1])]
+                    + array_intersect_key($trunk, ['Id' => 1, 'Number' => 1, 'IsOnline' => 1, 'SimultaneousCalls' => 1]);
+            }, $this->items($token, 'Trunks', self::TRUNK_QUERY)),
+            'dids'   => $this->items($token, 'DidNumbers', self::DID_QUERY),
+            'users'  => $this->items($token, 'Users', self::USER_QUERY),
+        ];
+    }
+
+    /**
+     * Vérifie les réglages, puis demande un jeton.
+     *
+     * @throws ThreeCxError
+     */
+    private function open(): string
+    {
         if ($this->url === '' || $this->clientId === '' || $this->clientSecret === '') {
             throw new ThreeCxError(self::ERROR_NOT_CONFIGURED);
         }
         if (strtolower((string) parse_url($this->url, PHP_URL_SCHEME)) !== 'https' && !$this->allowHttp) {
             throw new ThreeCxError(self::ERROR_HTTP_REFUSED);
         }
-        $token = $this->token();
 
-        return [
-            'devices' => $this->items($token, 'SipDevices', self::DEVICE_QUERY),
-            'users'   => $this->items($token, 'Users', self::USER_QUERY),
-        ];
+        return $this->token();
     }
 
     /** @throws ThreeCxError */

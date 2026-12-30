@@ -1,0 +1,91 @@
+{#
+ # -------------------------------------------------------------------------
+ # Telephony inventory for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-telephony-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Aperçu des trunks et numéros publics lus (#55) ; rien n'est écrit avant la confirmation. #}
+<div class="card mb-3">
+   <div class="card-header">
+      <h3 class="card-title"><i class="ti ti-eye me-2"></i>{{ __('Preview of the trunks and public numbers', 'telephonyinventory') }}</h3>
+      <div class="card-actions text-muted small">{{ preview.filename }} - {{ preview.entity }}</div>
+   </div>
+   {% if preview.error %}
+      <div class="card-body">
+         <div class="alert alert-danger mb-0"><i class="ti ti-alert-octagon me-1"></i>{{ preview.error }}</div>
+      </div>
+   {% elseif preview.plans is empty and preview.rejected is empty and preview.gone is empty %}
+      <div class="card-body text-muted">{{ __('The source gives no trunk and no public number.', 'telephonyinventory') }}</div>
+   {% else %}
+      <div class="table-responsive">
+         <table class="table table-vcenter card-table">
+            <thead>
+               <tr>
+                  <th>{{ preview.fields.name }}</th>
+                  <th>{{ __('Type') }}</th>
+                  <th>{{ __('Action', 'telephonyinventory') }}</th>
+                  <th>{{ __('Changes', 'telephonyinventory') }}</th>
+               </tr>
+            </thead>
+            <tbody>
+               {% for plan in preview.plans %}
+                  <tr>
+                     <td>{{ plan.record.name }}</td>
+                     <td>{{ preview.kinds[plan.record.kind] }}</td>
+                     <td>
+                        {% include '@telephonyinventory/_badge.html.twig' with {kind: action_badges[plan.action], label: actions[plan.action]} %}
+                        {% if plan.reason %}<div class="small text-danger">{{ reasons[plan.reason] }}</div>{% endif %}
+                     </td>
+                     <td class="small">
+                        {% for field, change in plan.changes %}
+                           {% if field != 'name' %}
+                              <div>
+                                 <strong class="me-1">{{ preview.fields[field] }}</strong>
+                                 {% if change[0] %}<span class="text-muted text-decoration-line-through">{{ change[0] }}</span> <i class="ti ti-arrow-right"></i>{% endif %}
+                                 {{ change[1] ?: '-' }}
+                              </div>
+                           {% endif %}
+                        {% endfor %}
+                     </td>
+                  </tr>
+               {% endfor %}
+               {% for line in preview.gone %}
+                  <tr>
+                     <td>{{ line.name }}</td>
+                     <td></td>
+                     <td>{% include '@telephonyinventory/_badge.html.twig' with {kind: 'warning', label: __('No longer in the source', 'telephonyinventory')} %}</td>
+                     <td class="small">{{ __('The line is kept in GLPI and reported in the Numbers tab.', 'telephonyinventory') }}</td>
+                  </tr>
+               {% endfor %}
+               {% for rejected in preview.rejected %}
+                  <tr>
+                     <td>{{ rejected.value ?: '-' }}</td>
+                     <td></td>
+                     <td>{% include '@telephonyinventory/_badge.html.twig' with {kind: 'danger', label: actions['refused']} %}</td>
+                     <td class="small text-danger">{{ reasons[rejected.reason] }}</td>
+                  </tr>
+               {% endfor %}
+            </tbody>
+         </table>
+      </div>
+   {% endif %}
+   <div class="card-footer">
+      <form method="post" action="{{ import_url }}">
+         <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
+         <input type="hidden" name="token" value="{{ preview.token }}" />
+         {% if not preview.error and (preview.plans is not empty or preview.gone is not empty) %}
+            <button type="submit" name="confirm" value="1" class="btn btn-primary"><i class="ti ti-check me-1"></i>{{ __('Confirm the import', 'telephonyinventory') }}</button>
+         {% endif %}
+         <button type="submit" name="cancel" value="1" class="btn btn-outline-secondary"><i class="ti ti-x me-1"></i>{{ __('Cancel') }}</button>
+      </form>
+   </div>
+</div>

@@ -37,6 +37,14 @@ use GlpiPlugin\Telephonyinventory\Compat\Http;
  *   ACL manquante ou un tenant hors de portée :
  *   https://github.com/wazo-platform/xivo-lib-python/blob/master/xivo/http_exceptions.py
  *
+ * - trunks et numéros publics (#55) : GET /api/confd/1.1/trunks, /incalls et /extensions, ACL
+ *   confd.trunks.read, confd.incalls.read et confd.extensions.read :
+ *   https://github.com/wazo-platform/wazo-confd/blob/master/wazo_confd/plugins/trunk/api.yml ;
+ *   https://github.com/wazo-platform/wazo-confd/blob/master/wazo_confd/plugins/incall/api.yml ;
+ *   https://github.com/wazo-platform/wazo-confd/blob/master/wazo_confd/plugins/extension/api.yml ;
+ *   état d'enregistrement des trunks : GET /api/calld/1.0/trunks, ACL calld.trunks.read (facultative) :
+ *   https://github.com/wazo-platform/wazo-calld/blob/master/wazo_calld/plugins/endpoints/api.yml
+ *
  * Jamais d'autre requête : ni écriture, ni les GET /devices/{id}/synchronize et /autoprov, qui
  * modifient l'appareil. Le jeton, demandé pour 5 minutes, n'est pas révoqué (ce serait une
  * écriture). Appels par Compat\Http (client de GLPI, sans redirection) ; un transport de
@@ -46,6 +54,7 @@ final class WazoClient
 {
     public const TOKEN_PATH = '/api/auth/0.1/token';
     public const CONFD_PATH = '/api/confd/1.1';
+    public const CALLD_PATH = '/api/calld/1.0';
     /** Durée de vie demandée pour le jeton, en secondes : le temps d'une lecture. */
     public const TOKEN_EXPIRATION = 300;
     /** Éléments demandés par page. */
@@ -115,19 +124,88 @@ final class WazoClient
      */
     public function inventory(): array
     {
-        if ($this->url === '' || $this->username === '' || $this->password === '') {
-            throw new WazoError(self::ERROR_NOT_CONFIGURED);
-        }
-        if (strtolower((string) parse_url($this->url, PHP_URL_SCHEME)) !== 'https' && !$this->allowHttp) {
-            throw new WazoError(self::ERROR_HTTP_REFUSED);
-        }
-        $token = $this->token();
+        $token = $this->open();
 
         return [
             'devices' => $this->items($token, 'devices', []),
             'lines'   => $this->items($token, 'lines', []),
             'users'   => $this->items($token, 'users', ['view' => 'directory']),
         ];
+    }
+
+    /**
+     * Trunks, appels entrants, extensions et utilisateurs de Wazo (#55). Un compte sans le droit
+     * calld.trunks.read lit tout de même les trunks, sans leur état d'enregistrement.
+     *
+     * @return array{
+     *     trunks: list<array<string, mixed>>, states: list<array<string, mixed>>,
+     *     incalls: list<array<string, mixed>>, extensions: list<array<string, mixed>>,
+     *     users: list<array<string, mixed>>
+     * }
+     * @throws WazoError
+     */
+    public function lines(): array
+    {
+        $token = $this->open();
+        $read = [
+            // Seuls les champs utiles sont gardés : jamais les options d'authentification du trunk.
+            'trunks'     => array_map(self::trunk(...), $this->items($token, 'trunks', [])),
+            'incalls'    => $this->items($token, 'incalls', []),
+            'extensions' => $this->items($token, 'extensions', []),
+            'users'      => $this->items($token, 'users', ['view' => 'directory']),
+        ];
+        try {
+            $read['states'] = $this->items($token, 'trunks', [], self::CALLD_PATH);
+        } catch (WazoError) {
+            $read['states'] = [];
+        }
+
+        return $read;
+    }
+
+    /**
+     * Identifiant, nom et adresse du serveur d'un trunk. L'adresse vient de l'option client_uri de la
+     * section d'enregistrement (« sip:compte@hôte:port ») : le compte n'est pas gardé.
+     *
+     * @param array<string, mixed> $trunk
+     * @return array{id: mixed, name: string, host: string}
+     */
+    private static function trunk(array $trunk): array
+    {
+        $sip = is_array($trunk['endpoint_sip'] ?? null) ? $trunk['endpoint_sip'] : [];
+        $names = [
+            $sip['label'] ?? '', $sip['name'] ?? '', $trunk['endpoint_iax']['name'] ?? '',
+            $trunk['endpoint_custom']['interface'] ?? '',
+        ];
+        $names = array_values(array_filter($names, static fn (mixed $name): bool => is_string($name) && trim($name) !== ''));
+        $host = '';
+        foreach (is_array($sip['registration_section_options'] ?? null) ? $sip['registration_section_options'] : [] as $option) {
+            if (
+                is_array($option) && ($option[0] ?? '') === 'client_uri' && is_string($option[1] ?? null)
+                && preg_match('/^sips?:(?:[^@]*@)?(\[[0-9a-f:.]+\]|[0-9a-z._-]+)(?::[0-9]+)?(?:;.*)?$/i', $option[1], $match) === 1
+            ) {
+                $host = strtolower($match[1]);
+            }
+        }
+
+        return ['id' => $trunk['id'] ?? null, 'name' => $names[0] ?? '', 'host' => $host];
+    }
+
+    /**
+     * Vérifie les réglages, puis demande un jeton.
+     *
+     * @throws WazoError
+     */
+    private function open(): string
+    {
+        if ($this->url === '' || $this->username === '' || $this->password === '') {
+            throw new WazoError(self::ERROR_NOT_CONFIGURED);
+        }
+        if (strtolower((string) parse_url($this->url, PHP_URL_SCHEME)) !== 'https' && !$this->allowHttp) {
+            throw new WazoError(self::ERROR_HTTP_REFUSED);
+        }
+
+        return $this->token();
     }
 
     /** @throws WazoError */
@@ -152,13 +230,13 @@ final class WazoClient
     }
 
     /**
-     * Tous les éléments d'une liste de wazo-confd, page après page.
+     * Tous les éléments d'une liste de wazo-confd (ou de wazo-calld), page après page.
      *
      * @param array<string, string> $query
      * @return list<array<string, mixed>>
      * @throws WazoError
      */
-    private function items(string $token, string $resource, array $query): array
+    private function items(string $token, string $resource, array $query, string $api = self::CONFD_PATH): array
     {
         $headers = ['X-Auth-Token' => $token, 'Accept' => 'application/json'];
         if ($this->tenant !== '') {
@@ -167,7 +245,7 @@ final class WazoClient
         $items = [];
         $offset = 0;
         do {
-            $target = $this->url . self::CONFD_PATH . '/' . $resource . '?'
+            $target = $this->url . $api . '/' . $resource . '?'
                 . http_build_query($query + ['limit' => self::PAGE_SIZE, 'offset' => $offset]);
             $response = $this->send('GET', $target, null, $headers);
             if ($response['status'] === 401 || $response['status'] === 403) {

@@ -34,12 +34,16 @@ final class MenuPage
     public const TAB_JOURNAL = 'journal';
     public const TAB_FIRMWARE = 'firmware';
     public const TAB_NETWORKS = 'networks';
+    public const TAB_NUMBERS = 'numbers';
 
     /** Onglet demandé, ramené à un onglet permis. */
     public static function tab(string $requested): string
     {
         if ($requested === self::TAB_IMPORT && self::canImport()) {
             return self::TAB_IMPORT;
+        }
+        if ($requested === self::TAB_NUMBERS && LineView::isVisible()) {
+            return self::TAB_NUMBERS;
         }
 
         return in_array($requested, [self::TAB_JOURNAL, self::TAB_FIRMWARE, self::TAB_NETWORKS], true) ? $requested : self::TAB_PHONES;
@@ -63,13 +67,18 @@ final class MenuPage
         $tabs = [];
         $all = [
             self::TAB_PHONES  => [__('Phones', 'telephonyinventory'), 'ti ti-phone'],
+            self::TAB_NUMBERS => [__('Numbers', 'telephonyinventory'), 'ti ti-phone-calling'],
             self::TAB_NETWORKS => [__('Outside known networks', 'telephonyinventory'), 'ti ti-network'],
             self::TAB_FIRMWARE => [__('Firmware', 'telephonyinventory'), 'ti ti-cpu'],
             self::TAB_IMPORT  => [__('Import', 'telephonyinventory'), 'ti ti-file-import'],
             self::TAB_JOURNAL => [__('Import log', 'telephonyinventory'), 'ti ti-history'],
         ];
         foreach ($all as $key => [$label, $icon]) {
-            if ($key !== self::TAB_IMPORT || self::canImport()) {
+            if (match ($key) {
+                self::TAB_IMPORT  => self::canImport(),
+                self::TAB_NUMBERS => LineView::isVisible(),
+                default           => true,
+            }) {
                 $tabs[] = [
                     'label' => $label, 'icon' => $icon, 'url' => $url . '?tab=' . $key, 'active' => $key === $tab,
                 ];
@@ -102,6 +111,13 @@ final class MenuPage
                 'menu_url'      => $url,
                 'export_url'    => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/networks.export.php',
                 'can_configure' => (bool) Session::haveRight('config', UPDATE),
+            ],
+            self::TAB_NUMBERS => $data + LineView::data($query) + [
+                'line_fields'    => Labels::lineFields(),
+                'menu_url'       => $url,
+                'export_url'     => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/numbers.export.php',
+                'can_import'     => self::canImport(),
+                'import_tab_url' => $url . '?tab=' . self::TAB_IMPORT,
             ],
             default           => $data + [
                 'phones'         => self::withNetworks(PhoneInventory::overview($absentDays)),
@@ -195,6 +211,30 @@ final class MenuPage
         ];
     }
 
+    /**
+     * Aperçu des trunks et des numéros publics lus (#55).
+     *
+     * @param array{content: string, filename: string, entities_id: int, source: string} $stored
+     * @return array<string, mixed>
+     */
+    private static function linePreview(string $token, array $stored, string $source): array
+    {
+        $read = LineSource::records($stored);
+        $importer = new LineImporter($stored['entities_id']);
+
+        return [
+            'token'    => $token,
+            'filename' => $stored['filename'],
+            'entity'   => Dropdown::getDropdownName('glpi_entities', $stored['entities_id']),
+            'error'    => $read['error'] !== null ? Labels::fileErrors()[$read['error']] : '',
+            'rejected' => $read['rejected'],
+            'plans'    => $importer->plan($read['records']),
+            'gone'     => $read['error'] === null ? $importer->gone($read['records'], $source) : [],
+            'kinds'    => Labels::lineKinds(),
+            'fields'   => Labels::lineFields(),
+        ];
+    }
+
     /** @return array<string, mixed> */
     private static function importData(string $token): array
     {
@@ -209,6 +249,7 @@ final class MenuPage
             'wazo_ready'    => self::wazoReady(),
             'threecx_ready' => self::threecxReady(),
             'can_configure' => (bool) Session::haveRight('config', UPDATE),
+            'line_sources'  => array_values(array_filter(LineSource::ALL, LineSource::isEnabled(...))),
         ];
         if ($token === '') {
             return $data;
@@ -217,6 +258,10 @@ final class MenuPage
         $stored = ImportUpload::get($token);
         if ($stored === null || !Session::haveAccessToEntity($stored['entities_id'])) {
             return ['expired' => true] + $data;
+        }
+        $lineSource = LineSource::of($stored['source']);
+        if ($lineSource !== '') {
+            return ['line_preview' => self::linePreview($token, $stored, $lineSource)] + $data;
         }
         $read = ImportUpload::records($stored);
         $data['preview'] = [

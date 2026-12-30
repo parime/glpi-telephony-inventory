@@ -25,6 +25,7 @@ use Glpi\Plugin\Hooks;
 use GlpiPlugin\Telephonyinventory\Config;
 use GlpiPlugin\Telephonyinventory\FirmwareReference;
 use GlpiPlugin\Telephonyinventory\Import;
+use GlpiPlugin\Telephonyinventory\LineInventory;
 use GlpiPlugin\Telephonyinventory\Menu;
 use GlpiPlugin\Telephonyinventory\PhoneInventory;
 use GlpiPlugin\Telephonyinventory\PhoneTab;
@@ -76,6 +77,8 @@ function plugin_init_telephonyinventory(): void
         'Phone'      => [PhoneInventory::class, 'onPhonePurge'],
         // Un modèle supprimé emporte sa version de firmware de référence.
         'PhoneModel' => [FirmwareReference::class, 'onModelPurge'],
+        // Une ligne supprimée emporte ce que les sources disent de ce trunk ou de ce numéro.
+        'Line'       => [LineInventory::class, 'onLinePurge'],
     ];
 
     // Charte, section 9 : tous les réglages dans la page du plugin (Configuration > Plugins)...

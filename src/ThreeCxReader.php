@@ -27,7 +27,7 @@ namespace GlpiPlugin\Telephonyinventory;
  * Registrar (Pbx.PhoneRegistrar) ; l'extension vient de son DN (Pbx.Peer, Number) ; le nom et
  * l'utilisateur (adresse e-mail) viennent de l'utilisateur de 3CX qui a ce numéro (GET
  * /xapi/v1/Users), quand le DN est de type « Extension ». 3CX ne donne pas de numéro de série dans
- * ces ressources : il reste vide. Champs d'après https://github.com/3cx/xapi-tutorial/blob/main/swagger.yaml.
+ * ces ressources : il reste vide. Champs d'après https://github.com/3cx/xapi-tutorial/blob/master/swagger.yaml.
  *
  * Clé de rapprochement « 3cx:<Id du poste> » ; un téléphone déjà connu par son adresse MAC
  * (fichier CSV, inventaire, autre IPBX) est complété, pas dupliqué.
