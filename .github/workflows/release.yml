@@ -94,7 +94,7 @@ jobs:
         run: |
           list=$(unzip -Z1 "$ARCHIVE")
           status=0
-          for f in setup.php hook.php LICENSE README.md CHANGELOG.md src/Menu.php src/PhoneImporter.php \
+          for f in setup.php hook.php data/phone-makers.json LICENSE README.md CHANGELOG.md src/Menu.php src/PhoneImporter.php \
                    front/import.php templates/menu.html.twig locales/telephonyinventory.pot \
                    locales/fr_FR.mo locales/en_GB.mo locales/de_DE.mo; do
             grep -qxF "$PLUGIN_KEY/$f" <<< "$list" || { echo "::error::$f absent de l'archive"; status=1; }

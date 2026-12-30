@@ -20,6 +20,7 @@ use GlpiPlugin\Telephonyinventory\Config;
 use GlpiPlugin\Telephonyinventory\FirmwareReference;
 use GlpiPlugin\Telephonyinventory\Labels;
 use GlpiPlugin\Telephonyinventory\Menu;
+use GlpiPlugin\Telephonyinventory\PhoneMakers;
 use GlpiPlugin\Telephonyinventory\PluginVersion;
 use GlpiPlugin\Telephonyinventory\ScheduledImport;
 
@@ -37,6 +38,13 @@ if (isset($_POST['update'])) {
     if (Config::ranges($_POST['remote_ranges'] ?? '')['refused'] > 0) {
         Session::addMessageAfterRedirect(
             htmlescape(__('Some remote work ranges are not valid and were not saved.', 'telephonyinventory')),
+            false,
+            WARNING
+        );
+    }
+    if (PhoneMakers::custom((string) ($_POST['phone_prefixes'] ?? ''))['refused'] > 0) {
+        Session::addMessageAfterRedirect(
+            htmlescape(__('Some MAC prefixes are not valid and were not saved.', 'telephonyinventory')),
             false,
             WARNING
         );
@@ -59,6 +67,9 @@ Html::header(Menu::getTypeName(), '', 'config', 'plugin');
 TemplateRenderer::getInstance()->display('@telephonyinventory/config.html.twig', [
     'values'         => $values,
     'scheduled'      => ScheduledImport::forDisplay(),
+    'phone_makers'   => PhoneMakers::registry(),
+    'phone_makers_off' => Config::items($values['phone_makers_off']),
+    'unmanaged_entities' => array_map('intval', Config::items($values['unmanaged_entities'])),
     'firmware_models' => FirmwareReference::forSettings(),
     'version'        => PLUGIN_TELEPHONYINVENTORY_VERSION,
     'plugin_version' => $pluginVersion,

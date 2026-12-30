@@ -56,6 +56,45 @@ final class PhoneInventory
         return 0;
     }
 
+    /**
+     * Téléphones de GLPI qui ont déjà l'une de ces adresses MAC : rapprochés par un import, ou par un
+     * de leurs ports réseau. Sans contrôle de droits : à faire sur le résultat.
+     *
+     * @param list<string> $macs
+     * @return list<int>
+     */
+    public static function phonesForMacs(array $macs): array
+    {
+        global $DB;
+
+        if ($macs === []) {
+            return [];
+        }
+        $ids = [];
+        $links = [
+            Installer::PHONES   => ['phones_id', ['mac' => $macs]],
+            'glpi_networkports' => ['items_id', ['mac' => $macs, 'itemtype' => Phone::class, 'is_deleted' => 0]],
+        ];
+        foreach ($links as $table => [$key, $where]) {
+            $criteria = ['glpi_phones.is_template' => 0];
+            foreach ($where as $field => $value) {
+                $criteria[$table . '.' . $field] = $value;
+            }
+            $iterator = $DB->request([
+                'SELECT'     => ['glpi_phones.id'],
+                'DISTINCT'   => true,
+                'FROM'       => $table,
+                'INNER JOIN' => ['glpi_phones' => ['ON' => [$table => $key, 'glpi_phones' => 'id']]],
+                'WHERE'      => $criteria,
+            ]);
+            foreach ($iterator as $row) {
+                $ids[] = (int) $row['id'];
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
     /** Téléphone déjà rapproché de cette clé de source (par exemple « freepbx:1001 »), 0 sinon. */
     public static function phoneForSourceKey(string $key): int
     {

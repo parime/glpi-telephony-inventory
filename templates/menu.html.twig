@@ -141,7 +141,7 @@
                {% for import in imports %}
                   <div class="list-group-item">
                      <div class="d-flex flex-wrap align-items-center gap-2">
-                        <strong>{{ import.filename }}</strong>
+                        <strong>{{ import.source == 'network' ? __('Phones found in the network inventory', 'telephonyinventory') : import.filename }}</strong>
                         {% include '@telephonyinventory/_badge.html.twig' with {kind: import.automatic ? 'info' : 'neutral', label: import.automatic ? __('Automatic import', 'telephonyinventory') : __('Manual import', 'telephonyinventory')} %}
                         <span class="text-muted small">{{ import.date_creation|formatted_datetime }}{% if import.user %} - {{ import.user }}{% endif %} - {{ import.entity }}</span>
                         <span class="ms-auto d-flex flex-wrap gap-1">
@@ -268,6 +268,8 @@
             </script>
          </div>
       {% endif %}
+
+      {% include '@telephonyinventory/_network_phones.html.twig' %}
 
       <form method="post" action="{{ import_url }}" enctype="multipart/form-data">
          <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />

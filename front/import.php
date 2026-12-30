@@ -22,9 +22,11 @@ use GlpiPlugin\Telephonyinventory\ImportUpload;
 use GlpiPlugin\Telephonyinventory\IpbxSource;
 use GlpiPlugin\Telephonyinventory\Labels;
 use GlpiPlugin\Telephonyinventory\Menu;
+use GlpiPlugin\Telephonyinventory\NetworkPhones;
 use GlpiPlugin\Telephonyinventory\PhoneImporter;
 use GlpiPlugin\Telephonyinventory\ScheduledImport;
 use GlpiPlugin\Telephonyinventory\ThreeCxError;
+use GlpiPlugin\Telephonyinventory\UnmanagedConverter;
 use GlpiPlugin\Telephonyinventory\WazoError;
 
 // Import en deux temps : dépôt d'un fichier CSV ou lecture de FreePBX, d'Asterisk, de Wazo ou de
@@ -37,6 +39,30 @@ Session::checkRight(Menu::RIGHTNAME, UPDATE);
 $back = Menu::getSearchURL() . '?tab=import';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     Html::redirect($back);
+}
+
+// Conversion confirmée des équipements non gérés choisis (#49) : « devices » donne, par équipement, ce que
+// l'aperçu a annoncé. Droits vérifiés un par un par NetworkPhones, juste avant l'écriture.
+if (isset($_POST['network_convert'])) {
+    try {
+        $result = (new UnmanagedConverter(NetworkPhones::fromConfig()))->apply(
+            is_array($_POST['devices'] ?? null) ? $_POST['devices'] : []
+        );
+    } catch (ImportBusy) {
+        Session::addMessageAfterRedirect(
+            htmlescape(__('Another import is running. Confirm again in a moment.', 'telephonyinventory')),
+            false,
+            WARNING
+        );
+        Html::redirect($back);
+    }
+    Session::addMessageAfterRedirect(htmlescape(sprintf(
+        __('Conversion done: %1$d new phones, %2$d known phones completed, %3$d refused.', 'telephonyinventory'),
+        $result['converted'],
+        $result['completed'],
+        $result['rejected']
+    )), false, $result['rejected'] > 0 ? WARNING : INFO);
+    Html::redirect(Menu::getSearchURL() . '?tab=journal');
 }
 
 if (isset($_POST['preview']) || isset($_POST['freepbx']) || isset($_POST['asterisk']) || isset($_POST['wazo'])

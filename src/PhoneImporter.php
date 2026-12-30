@@ -45,6 +45,8 @@ final class PhoneImporter
     public const SOURCE_ASTERISK = 'asterisk';
     public const SOURCE_WAZO = 'wazo';
     public const SOURCE_3CX = '3cx';
+    /** Équipements non gérés convertis (#49), écrits par UnmanagedConverter. */
+    public const SOURCE_NETWORK = 'network';
 
     public const ACTION_CREATE = 'create';
     public const ACTION_UPDATE = 'update';
@@ -163,7 +165,7 @@ final class PhoneImporter
         }
         sort($pending);
         foreach (array_chunk($plans, self::BATCH_SIZE) as $batch) {
-            $this->inTransaction(function () use ($batch, &$counts, &$details, &$done): void {
+            self::inTransaction(function () use ($batch, &$counts, &$details, &$done): void {
                 foreach ($batch as $plan) {
                     $this->applyOne($plan, $counts, $details, $done);
                 }
@@ -174,7 +176,7 @@ final class PhoneImporter
         usort($details, static fn (array $a, array $b): int => [in_array($a['reason'], $logged, true), $a['line']]
             <=> [in_array($b['reason'], $logged, true), $b['line']]);
         $addresses = [];
-        $importId = (int) $this->inTransaction(function () use ($source, $filename, $counts, $details, $done, $pending, &$addresses): int {
+        $importId = (int) self::inTransaction(function () use ($source, $filename, $counts, $details, $done, $pending, &$addresses): int {
             $importId = ImportJournal::record(
                 $this->entityId,
                 $source,
@@ -207,7 +209,7 @@ final class PhoneImporter
      * Exécute $write dans une transaction (un point de sauvegarde si une transaction est déjà ouverte),
      * annulée si une erreur survient. Rend ce que rend $write.
      */
-    private function inTransaction(callable $write): mixed
+    public static function inTransaction(callable $write): mixed
     {
         global $DB;
 

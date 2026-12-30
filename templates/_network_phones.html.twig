@@ -1,0 +1,169 @@
+{#
+ # -------------------------------------------------------------------------
+ # Telephony inventory for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-telephony-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Encadré « Téléphones repérés dans l'inventaire réseau » de l'onglet Import (#49) : équipements non
+   gérés à convertir, puis aperçu (lecture seule, en GET), puis confirmation (POST, front/import.php). #}
+<div class="card mb-3" id="telephonyinventory-network-phones">
+   <div class="card-header">
+      <h3 class="card-title"><i class="ti ti-radar-2 me-2"></i>{{ __('Phones found in the network inventory', 'telephonyinventory') }}</h3>
+   </div>
+   <div class="card-body">
+      <p class="text-muted mb-2">{{ __('Unmanaged devices of GLPI whose MAC address starts with a prefix of an IP phone manufacturer. Choose the ones that are phones and preview: nothing is converted before you confirm.', 'telephonyinventory') }}</p>
+      <div class="alert alert-info mb-0">
+         <i class="ti ti-info-circle me-1"></i>{{ __('A MAC prefix gives the manufacturer of the network card, not the type of device. Manufacturers marked "To check" also make switches, Wi-Fi access points or gateways: make sure that the device is a phone.', 'telephonyinventory') }}
+         {% if can_configure %}
+            <a href="{{ config_url }}" class="ms-1">{{ __('Open the plugin settings', 'telephonyinventory') }}</a>
+         {% endif %}
+      </div>
+   </div>
+   {% if not network.visible %}
+      <div class="card-body border-top text-muted">{{ __('Your profile cannot see the unmanaged devices of GLPI.', 'telephonyinventory') }}</div>
+
+   {% elseif network.plans is not empty %}
+      {% set accepted = network.plans|filter(plan => plan.reason == '') %}
+      <form method="post" action="{{ import_url }}" id="telephonyinventory-network-confirm">
+         <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
+         <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+               <thead>
+                  <tr>
+                     <th>{{ __('Line', 'telephonyinventory') }}</th>
+                     <th>{{ __('Unmanaged device', 'telephonyinventory') }}</th>
+                     <th>{{ __('Action', 'telephonyinventory') }}</th>
+                     <th>{{ __('Changes', 'telephonyinventory') }}</th>
+                  </tr>
+               </thead>
+               <tbody>
+                  {% for plan in network.plans %}
+                     <tr>
+                        <td>{{ plan.line }}</td>
+                        <td>
+                           {% if plan.device %}
+                              <a href="{{ plan.device.url }}">{{ plan.device.name ?: plan.device.mac }}</a>
+                              <div class="small text-muted"><code>{{ plan.device.mac }}</code> - {{ plan.device.entity }}</div>
+                           {% endif %}
+                        </td>
+                        <td>
+                           {% if plan.reason == '' %}<input type="hidden" name="devices[{{ plan.id }}]" value="{{ plan.expected }}" />{% endif %}
+                           {% include '@telephonyinventory/_badge.html.twig' with {kind: {'convert': 'info', 'complete': 'warning'}[plan.action] ?? 'danger', label: network.actions[plan.action]} %}
+                           {% if plan.reason %}<div class="small text-danger">{{ reasons[plan.reason] }}</div>{% endif %}
+                           {% if plan.phone_url %}<div class="small"><a href="{{ plan.phone_url }}">{{ plan.phone_name ?: plan.device.mac }}</a></div>{% endif %}
+                           {% if plan.device and plan.device.generalist and plan.reason == '' %}
+                              <div class="mt-1">{% include '@telephonyinventory/_badge.html.twig' with {kind: 'warning', label: __('To check', 'telephonyinventory')} %}</div>
+                           {% endif %}
+                        </td>
+                        <td class="small">
+                           {% for field, change in plan.changes %}
+                              <div><strong class="me-1">{{ fields[field] }}</strong>{{ change[1] }}</div>
+                           {% endfor %}
+                           {% if plan.reason == '' %}
+                              <div class="text-muted">{{ plan.action == 'complete'
+                                 ? __('The phone receives the network ports and the history of the device. Only its empty fields are filled in.', 'telephonyinventory')
+                                 : __('Network ports, connections and history are kept.', 'telephonyinventory') }}</div>
+                           {% endif %}
+                        </td>
+                     </tr>
+                  {% endfor %}
+               </tbody>
+            </table>
+         </div>
+         <div class="card-footer d-flex flex-wrap align-items-center gap-2">
+            {% if accepted is not empty %}
+               <button type="submit" name="network_convert" value="1" class="btn btn-primary"><i class="ti ti-check me-1"></i>{{ __('Confirm the conversion', 'telephonyinventory') }}</button>
+               <span class="text-muted small">{{ __('The unmanaged devices are replaced by the phones.', 'telephonyinventory') }}</span>
+            {% endif %}
+            <a href="{{ menu_url }}?tab=import" class="btn btn-outline-secondary"><i class="ti ti-x me-1"></i>{{ __('Cancel') }}</a>
+         </div>
+      </form>
+
+   {% elseif network.rows is empty %}
+      <div class="card-body border-top">
+         <div class="empty">
+            <div class="empty-icon"><i class="ti ti-radar-off"></i></div>
+            <p class="empty-title">{{ __('No phone to convert', 'telephonyinventory') }}</p>
+            <p class="empty-subtitle text-muted">{{ __('No unmanaged device that you can see has a prefix of the list. The network discovery of GLPI fills in the unmanaged devices.', 'telephonyinventory') }}</p>
+         </div>
+      </div>
+
+   {% else %}
+      <form method="get" action="{{ menu_url }}" id="telephonyinventory-network-form">
+         <input type="hidden" name="tab" value="import" />
+         {% if network.more %}
+            <div class="card-body border-top text-muted py-2">{{ __('Only the first %d devices are shown.', 'telephonyinventory')|format(network.limit) }}</div>
+         {% endif %}
+         <div class="table-responsive" style="max-height: 480px;">
+            <table class="table table-vcenter card-table">
+               <thead>
+                  <tr>
+                     <th class="w-1"><input type="checkbox" class="form-check-input" id="telephonyinventory-network-all" aria-label="{{ __('Select all', 'telephonyinventory') }}" /></th>
+                     <th>{{ __('Unmanaged device', 'telephonyinventory') }}</th>
+                     <th>{{ fields.manufacturer }}</th>
+                     <th>{{ fields.mac }}</th>
+                     <th>{{ fields.ip }}</th>
+                     <th>{{ __('Switch port', 'telephonyinventory') }}</th>
+                     <th>{{ __('Entity') }}</th>
+                     <th>{{ __('Last seen', 'telephonyinventory') }}</th>
+                  </tr>
+               </thead>
+               <tbody>
+                  {% for row in network.rows %}
+                     <tr>
+                        <td><input type="checkbox" class="form-check-input" name="devices[]" value="{{ row.id }}" aria-label="{{ row.name ?: row.mac }}"{% if not row.can_update %} disabled title="{{ reasons['no_device_right'] }}"{% endif %} /></td>
+                        <td><a href="{{ row.url }}">{{ row.name ?: row.mac }}</a></td>
+                        <td>
+                           {{ row.maker ?: __('Prefix added in the settings', 'telephonyinventory') }}
+                           {% if row.generalist %}{% include '@telephonyinventory/_badge.html.twig' with {kind: 'warning', label: __('To check', 'telephonyinventory')} %}{% endif %}
+                        </td>
+                        <td><code>{{ row.mac }}</code></td>
+                        <td>{{ row.ips|join(', ') }}</td>
+                        <td>
+                           {% for switch in row.switches %}
+                              <div><a href="{{ switch.url }}">{{ switch.name }}</a>{% if switch.port %} - {{ switch.port }}{% endif %}</div>
+                           {% endfor %}
+                        </td>
+                        <td>{{ row.entity }}</td>
+                        <td>{% if row.last_seen %}{{ row.last_seen|formatted_datetime }}{% endif %}</td>
+                     </tr>
+                  {% endfor %}
+               </tbody>
+            </table>
+         </div>
+         <div class="card-footer d-flex flex-wrap align-items-center gap-2">
+            <button type="submit" class="btn btn-primary" id="telephonyinventory-network-preview" disabled><i class="ti ti-eye me-1"></i>{{ __('Preview', 'telephonyinventory') }}</button>
+            <span class="text-muted small">{{ __('%d devices at most at a time.', 'telephonyinventory')|format(network.max_selected) }}</span>
+         </div>
+      </form>
+      <script>
+         (function () {
+            // Bouton actif de 1 à N équipements ; « tout sélectionner » s'arrête au même nombre.
+            const form = document.getElementById('telephonyinventory-network-form');
+            const all = document.getElementById('telephonyinventory-network-all');
+            const button = document.getElementById('telephonyinventory-network-preview');
+            const max = {{ network.max_selected }};
+            const boxes = Array.from(form.querySelectorAll('input[name="devices[]"]:not(:disabled)'));
+            const refresh = function () {
+               const count = boxes.filter(function (box) { return box.checked; }).length;
+               button.disabled = count === 0 || count > max;
+            };
+            all.addEventListener('change', function () {
+               boxes.forEach(function (box, index) { box.checked = all.checked && index < max; });
+               refresh();
+            });
+            boxes.forEach(function (box) { box.addEventListener('change', refresh); });
+            refresh();
+         })();
+      </script>
+   {% endif %}
+</div>
