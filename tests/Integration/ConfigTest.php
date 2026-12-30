@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace GlpiPlugin\Telephonyinventory\Tests\Integration;
 
 use GlpiPlugin\Telephonyinventory\Config;
+use GlpiPlugin\Telephonyinventory\Labels;
 
 /**
  * Plugin settings stored in the GLPI configuration (context plugin:telephonyinventory): defaults, input
@@ -46,6 +47,50 @@ final class ConfigTest extends IntegrationTestCase
         $this->assertSame('365', $config['absent_days'], 'Capped at one year');
         $this->assertSame('0', $config['version_check']);
         $this->assertSame(array_keys(Config::DEFAULTS), array_keys($config));
+    }
+
+    /**
+     * The saved secret of each source stays with its server.
+     */
+    public function testSavedSecretStaysWithItsServer(): void
+    {
+        $url = static fn (string $key): array => [
+            [$key => 'https://pbx.example.org'],
+            [[$key => 'https://other.example.org'], [$key => 'https://pbx.example.org:8443'], [$key => 'http://pbx.example.org']],
+        ];
+        $asterisk = ['asterisk_host' => '2001:db8::10', 'asterisk_port' => '5039', 'asterisk_tls' => '1'];
+        $sources = [
+            'freepbx'  => ['freepbx_client_secret', ...$url('freepbx_url')],
+            'wazo'     => ['wazo_password', ...$url('wazo_url')],
+            '3cx'      => ['threecx_client_secret', ...$url('threecx_url')],
+            'asterisk' => ['asterisk_secret', $asterisk, [
+                ['asterisk_host' => '192.0.2.10'] + $asterisk,
+                ['asterisk_port' => '5038'] + $asterisk,
+                ['asterisk_tls' => ''] + $asterisk,
+            ]],
+        ];
+        foreach ($sources as $source => [$field, $saved, $others]) {
+            $source = (string) $source;
+            $this->assertSame([], Config::save($saved + [$field => 'fictive-one']), $source);
+            $before = Config::load();
+            $this->assertSame([], Config::save($saved), $source . ': same server');
+            $this->assertSame($before, Config::load(), $source);
+
+            foreach ($others as $other) {
+                $this->assertSame([$source], Config::save($other + ['absent_days' => '45']), $source);
+                $this->assertSame(['absent_days' => '45'] + $before, Config::load(), $source . ': connection kept');
+            }
+
+            $this->assertSame([], Config::save($others[0] + [$field => 'fictive-two']), $source);
+            $address = (string) array_key_first($others[0]);
+            $this->assertSame($others[0][$address], Config::load()[$address], $source);
+            $this->assertNotSame('', Config::load()[$field], $source);
+
+            // Address removed: the secret goes with it.
+            $this->assertSame([], Config::save([]), $source);
+            $this->assertSame('', Config::load()[$field], $source);
+        }
+        $this->assertStringContainsString('3CX', Labels::secretRequired('3cx'));
     }
 
     public function testUninstallRemovesTheSavedValues(): void

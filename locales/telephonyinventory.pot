@@ -1239,3 +1239,8 @@ msgstr ""
 #: templates/menu.html.twig
 msgid "Check each of these phones with its user. Declare your networks in GLPI and the allowed remote work ranges in the plugin settings to avoid false alerts. Nothing is ever sent to the phones or to the IPBX."
 msgstr ""
+
+#: src/Labels.php
+#, php-format
+msgid "%s: connection not changed, because the server address changed. Enter the secret again: a saved secret is only used with the server it was entered for."
+msgstr ""

@@ -213,7 +213,7 @@ final class AsteriskImportTest extends IntegrationTestCase
         $this->assertStringNotContainsString(self::SECRET, $stored);
         $this->assertSame(self::SECRET, Config::asteriskSecret());
 
-        Config::save(['asterisk_host' => '192.0.2.10', 'asterisk_port' => '5039', 'asterisk_username' => 'glpi-lecture']);
+        Config::save(['asterisk_host' => 'PBX.example.org', 'asterisk_port' => '5038', 'asterisk_username' => 'glpi-lecture', 'asterisk_tls' => '1']);
         $this->assertSame(self::SECRET, Config::asteriskSecret(), 'empty field keeps the secret');
         $display = Config::forDisplay();
         $this->assertArrayNotHasKey('asterisk_secret', $display);
