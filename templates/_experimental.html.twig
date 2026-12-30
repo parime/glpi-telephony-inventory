@@ -1,0 +1,23 @@
+{#
+ # -------------------------------------------------------------------------
+ # Telephony inventory for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-telephony-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Source construite sur la documentation de l'éditeur, pas encore confirmée sur un IPBX réel. #}
+<div class="alert alert-warning">
+   <div>
+      <div class="mb-1">{% include '@telephonyinventory/_badge.html.twig' with {kind: 'warning', label: __('Experimental', 'telephonyinventory')} %}</div>
+      {{ __('Built from the official documentation, not yet confirmed on a real system. Check the preview carefully and tell us the result:', 'telephonyinventory') }}
+      <a href="https://github.com/parime/glpi-telephony-inventory/issues" class="text-decoration-underline" target="_blank" rel="noopener noreferrer">{{ __('project issues', 'telephonyinventory') }}</a>
+   </div>
+</div>

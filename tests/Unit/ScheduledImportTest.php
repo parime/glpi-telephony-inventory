@@ -34,7 +34,7 @@ final class ScheduledImportTest extends TestCase
     {
         $this->assertSame(IpbxSource::ALL, array_keys(ScheduledImport::TASKS));
         $this->assertSame(
-            ['freepbx', 'asterisk', 'wazo', 'threecx', 'yeastar'],
+            ['freepbx', 'asterisk', 'wazo', 'threecx', 'yeastar', 'cucm'],
             array_map(IpbxSource::prefix(...), IpbxSource::ALL)
         );
     }

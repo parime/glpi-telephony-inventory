@@ -76,6 +76,12 @@ final class Config
         'yeastar_client_id'     => '',
         'yeastar_client_secret' => '',
         'yeastar_allow_http'    => '0',
+        // Source Cisco CUCM (AXL et RisPort70, HTTPS seulement) : adresse, compte, mot de passe chiffré,
+        // version du schéma AXL.
+        'cucm_url'              => '',
+        'cucm_username'         => '',
+        'cucm_password'         => '',
+        'cucm_version'          => CucmClient::DEFAULT_VERSION,
         // Trunks et numéros publics (#55), par source : lecture désactivée par défaut. Puis les types de
         // ligne créés au premier import, qui peuvent être renommés dans GLPI.
         'freepbx_lines'         => '0', 'wazo_lines' => '0', 'threecx_lines' => '0',
@@ -89,11 +95,13 @@ final class Config
         'wazo_auto_create'     => '0', 'wazo_auto_entity'     => '0', 'wazo_auto_notify'     => '0',
         'threecx_auto_create'  => '0', 'threecx_auto_entity'  => '0', 'threecx_auto_notify'  => '0',
         'yeastar_auto_create'  => '0', 'yeastar_auto_entity'  => '0', 'yeastar_auto_notify'  => '0',
+        'cucm_auto_create'     => '0', 'cucm_auto_entity'     => '0', 'cucm_auto_notify'     => '0',
         'freepbx_auto_failing_since'  => '', 'freepbx_auto_pending_hash'  => '',
         'asterisk_auto_failing_since' => '', 'asterisk_auto_pending_hash' => '',
         'wazo_auto_failing_since'     => '', 'wazo_auto_pending_hash'     => '',
         'threecx_auto_failing_since'  => '', 'threecx_auto_pending_hash'  => '',
         'yeastar_auto_failing_since'  => '', 'yeastar_auto_pending_hash'  => '',
+        'cucm_auto_failing_since'     => '', 'cucm_auto_pending_hash'     => '',
     ];
 
     /**
@@ -102,6 +110,7 @@ final class Config
      */
     public const SECURED = [
         'freepbx_client_secret', 'asterisk_secret', 'wazo_password', 'threecx_client_secret', 'yeastar_client_secret',
+        'cucm_password',
     ];
 
     /** @var array<string, string> secret => case « oublier » et indicateur de présence */
@@ -111,6 +120,7 @@ final class Config
         'wazo_password'         => 'wazo',
         'threecx_client_secret' => 'threecx',
         'yeastar_client_secret' => 'yeastar',
+        'cucm_password'         => 'cucm',
     ];
 
     /**
@@ -178,6 +188,10 @@ final class Config
             ),
             'yeastar_client_id'  => self::singleLine($input['yeastar_client_id'] ?? ''),
             'yeastar_allow_http' => empty($input['yeastar_allow_http']) ? '0' : '1',
+            'cucm_url'           => self::cucmUrl($input['cucm_url'] ?? ''),
+            'cucm_username'      => self::singleLine($input['cucm_username'] ?? ''),
+            'cucm_version'       => in_array($input['cucm_version'] ?? '', CucmClient::VERSIONS, true)
+                ? $input['cucm_version'] : CucmClient::DEFAULT_VERSION,
         ];
         // Champs absents du formulaire : valeur enregistrée conservée.
         if (isset($input['remote_ranges'])) {
@@ -340,6 +354,23 @@ final class Config
     public static function yeastarSecret(): string
     {
         return self::secret('yeastar_client_secret');
+    }
+
+    /** Mot de passe du compte CUCM en clair, pour les appels seulement ; vide s'il manque. */
+    public static function cucmPassword(): string
+    {
+        return self::secret('cucm_password');
+    }
+
+    /** Adresse de CUCM : sans le chemin d'AXL, avec le port 8443 si aucun n'est saisi. */
+    public static function cucmUrl(mixed $value): string
+    {
+        $url = self::url(preg_replace('#/axl/*$#i', '', trim((string) $value)));
+        $parts = parse_url($url);
+
+        return $url === '' || !is_array($parts) || isset($parts['port']) || isset($parts['path'])
+            ? $url
+            : $url . ':' . CucmClient::DEFAULT_PORT;
     }
 
     /**

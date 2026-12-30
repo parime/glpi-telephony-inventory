@@ -207,6 +207,10 @@
                   <div class="alert alert-danger mb-0"><i class="ti ti-alert-octagon me-1"></i>{{ preview.error }}</div>
                </div>
             {% else %}
+               {# Ligne 0 : information que la source n'a pas donnée, dite avant la liste. #}
+               {% for notice in preview.rejected|filter(row => row.line == 0) %}
+                  <div class="alert alert-warning mx-3 mt-3 mb-0"><i class="ti ti-alert-triangle me-1"></i>{{ reasons[notice.reason] }}{% if notice.value %} ({{ notice.value }}){% endif %}</div>
+               {% endfor %}
                <div class="table-responsive">
                   <table class="table table-vcenter card-table">
                      <thead>
@@ -238,9 +242,9 @@
                               </td>
                            </tr>
                         {% endfor %}
-                        {% for rejected in preview.rejected %}
+                        {% for rejected in preview.rejected|filter(row => row.line > 0) %}
                            <tr>
-                              <td>{{ rejected.line ?: '' }}</td>
+                              <td>{{ rejected.line }}</td>
                               <td><code>{{ rejected.value }}</code></td>
                               <td>{% include '@telephonyinventory/_badge.html.twig' with {kind: 'danger', label: actions['refused']} %}</td>
                               <td class="small text-danger">{{ reasons[rejected.reason] }}</td>
@@ -343,6 +347,12 @@
          title: __('Read the phones from Yeastar P-Series', 'telephonyinventory'),
          description: __('Reads the phones of the Auto Provisioning list of Yeastar through its API (read only): MAC address, manufacturer, model, firmware and, when Yeastar gives it, IP address, with the name and email address of their extension. The other extensions registered on a SIP phone are added with their IP address. Phones are matched by extension, then by MAC address: a phone already imported from a CSV file or another IP PBX is completed, not duplicated.', 'telephonyinventory'),
          missing: __('Yeastar is not set up yet: its edition, address, Client ID and Client Secret are entered in the Yeastar tab of the plugin settings.', 'telephonyinventory'),
+      } %}
+      {% include '@telephonyinventory/_ipbx_read.html.twig' with {
+         prefix: 'cucm', icon: 'ti ti-building-skyscraper', ready: cucm_ready, lines: false, unconfirmed: 'cucm' in experimental,
+         title: __('Read the phones from Cisco CUCM', 'telephonyinventory'),
+         description: __('Reads the IP phones of Cisco Unified Communications Manager (SEP devices), read only: MAC address, model, description, owner and extension through AXL, then registration, IP address and firmware through RisPort70. Phones are matched by device, then by MAC address, then by extension when only one phone has it: a known phone is completed, not duplicated.', 'telephonyinventory'),
+         missing: __('Cisco CUCM is not set up yet: its address, user and password are entered in the Cisco CUCM tab of the plugin settings.', 'telephonyinventory'),
       } %}
    {% endif %}
 </div>

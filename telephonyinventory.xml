@@ -5,8 +5,8 @@
     <state>stable</state>
     <description>
         <short>
-            <fr>Arrêtez de saisir vos téléphones IP à la main : GLPI les crée et les tient à jour depuis FreePBX, Asterisk, Wazo, 3CX, Yeastar ou l’export CSV de n’importe quel IPBX.</fr>
-            <en>Stop typing your IP phones by hand: GLPI creates and updates them from FreePBX, Asterisk, Wazo, 3CX, Yeastar or the CSV export of any IPBX.</en>
+            <fr>Arrêtez de saisir vos téléphones IP à la main : GLPI les crée et les tient à jour depuis FreePBX, Asterisk, Wazo, 3CX, Yeastar, Cisco CUCM (expérimental) ou l’export CSV de n’importe quel IPBX.</fr>
+            <en>Stop typing your IP phones by hand: GLPI creates and updates them from FreePBX, Asterisk, Wazo, 3CX, Yeastar, Cisco CUCM (experimental) or the CSV export of any IPBX.</en>
         </short>
         <long>
             <fr>
@@ -21,7 +21,7 @@ Compatible GLPI 11 et 12, PHP 8.2 et plus.
 
 **Vos IPBX, en lecture seule**
 
-- FreePBX par son API GraphQL, Asterisk par l’AMI (contacts PJSIP, modèle et firmware déduits du User-Agent), Wazo Platform par son API REST, 3CX et Yeastar série P par leur API.
+- FreePBX par son API GraphQL, Asterisk par l’AMI (contacts PJSIP, modèle et firmware déduits du User-Agent), Wazo Platform par son API REST, 3CX et Yeastar série P par leur API, Cisco CUCM par AXL et RisPort70 (expérimental).
 - N’importe quel autre IPBX par un export CSV, colonnes reconnues en français ou en anglais.
 
 **Des imports sans mauvaise surprise**
@@ -44,7 +44,7 @@ Compatible with GLPI 11 and 12, PHP 8.2 and later.
 
 **Your IPBX, read only**
 
-- FreePBX through its GraphQL API, Asterisk through the AMI (PJSIP contacts, model and firmware derived from the User-Agent), Wazo Platform through its REST API, 3CX and Yeastar P-Series through their API.
+- FreePBX through its GraphQL API, Asterisk through the AMI (PJSIP contacts, model and firmware derived from the User-Agent), Wazo Platform through its REST API, 3CX and Yeastar P-Series through their API, Cisco CUCM through AXL and RisPort70 (experimental).
 - Any other IPBX through a CSV export, columns recognised in English or French.
 
 **Imports without bad surprises**

@@ -22,7 +22,7 @@ namespace GlpiPlugin\Telephonyinventory;
 use GlpiPlugin\Telephonyinventory\Compat\Http;
 
 /**
- * Base des clients qui lisent un IPBX par une API REST en JSON (Wazo, 3CX, Yeastar) : contrôle de
+ * Base des clients qui lisent un IPBX par une API REST en JSON (Wazo, 3CX, Yeastar) ou SOAP (Cisco CUCM) : contrôle de
  * l'adresse (https sauf choix explicite), appels par Compat\Http (client de GLPI, sans redirection),
  * taille des réponses bornée, échecs traduits en codes stables. Un transport de remplacement sert aux
  * tests unitaires.
@@ -131,18 +131,30 @@ abstract class RestClient
      */
     protected function decode(array $response, string $what): array
     {
+        try {
+            $json = json_decode($this->body($response, $what), true, 32, JSON_THROW_ON_ERROR);
+        } catch (\JsonException $e) {
+            throw $this->error(self::RESPONSE, $what . ' JSON', $e);
+        }
+
+        return is_array($json) ? $json : throw $this->error(self::RESPONSE, $what . ' JSON');
+    }
+
+    /**
+     * Corps d'une réponse 2xx, de taille bornée.
+     *
+     * @param array{status: int, body: string} $response
+     * @throws IpbxError
+     */
+    protected function body(array $response, string $what): string
+    {
         if ($response['status'] < 200 || $response['status'] >= 300) {
             throw $this->error(self::RESPONSE, $what . ' HTTP ' . $response['status']);
         }
         if (strlen($response['body']) > self::MAX_BYTES) {
             throw $this->error(self::RESPONSE, $what . ' too large');
         }
-        try {
-            $json = json_decode($response['body'], true, 32, JSON_THROW_ON_ERROR);
-        } catch (\JsonException $e) {
-            throw $this->error(self::RESPONSE, $what . ' JSON', $e);
-        }
 
-        return is_array($json) ? $json : throw $this->error(self::RESPONSE, $what . ' JSON');
+        return $response['body'];
     }
 }

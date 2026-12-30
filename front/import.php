@@ -29,7 +29,7 @@ use GlpiPlugin\Telephonyinventory\ScheduledImport;
 use GlpiPlugin\Telephonyinventory\UnmanagedConverter;
 
 // Import en deux temps : dépôt d'un fichier CSV ou lecture de FreePBX, d'Asterisk, de Wazo, de
-// 3CX ou de Yeastar, puis aperçu (rien n'est écrit), puis confirmation, qui importe exactement ce que
+// 3CX, de Yeastar ou de Cisco CUCM, puis aperçu (rien n'est écrit), puis confirmation, qui importe exactement ce que
 // l'aperçu a montré.
 // POST seulement, CSRF contrôlé par GLPI (jeton sous GLPI 11, en-têtes Origin et Sec-Fetch-Site
 // sous GLPI 12) ; droit de modification du plugin ;
