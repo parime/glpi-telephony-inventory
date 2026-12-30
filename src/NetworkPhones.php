@@ -28,7 +28,7 @@ use Session;
 use Unmanaged;
 
 /**
- * Téléphones repérés dans l'inventaire réseau (#49) : équipements non gérés de GLPI (Unmanaged) dont
+ * Téléphones repérés dans l'inventaire réseau (#49) : actifs non gérés de GLPI (Unmanaged) dont
  * une adresse MAC a le préfixe d'un fabricant de téléphones IP (PhoneMakers), et aperçu de leur
  * conversion. Lecture seule : UnmanagedConverter écrit. Une personne ne voit que les équipements
  * qu'elle peut lire, et ne convertit que ceux qu'elle peut modifier, avec le droit de créer un

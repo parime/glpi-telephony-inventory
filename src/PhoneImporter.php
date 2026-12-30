@@ -45,7 +45,7 @@ final class PhoneImporter
     public const SOURCE_ASTERISK = 'asterisk';
     public const SOURCE_WAZO = 'wazo';
     public const SOURCE_3CX = '3cx';
-    /** Équipements non gérés convertis (#49), écrits par UnmanagedConverter. */
+    /** Actifs non gérés convertis (#49), écrits par UnmanagedConverter. */
     public const SOURCE_NETWORK = 'network';
 
     public const ACTION_CREATE = 'create';

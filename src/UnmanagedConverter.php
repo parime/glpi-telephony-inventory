@@ -133,7 +133,7 @@ final class UnmanagedConverter
         $this->moveHistory(Unmanaged::class, $id, self::PARKED, $id);
         $phonesId = (int) (new Unmanaged())->convert($id, Phone::class);
         if ($phonesId <= 0) {
-            throw new \RuntimeException('GLPI refused the phone converted from unmanaged device ' . $id);
+            throw new \RuntimeException('GLPI refused the phone converted from unmanaged asset ' . $id);
         }
         $this->moveHistory(self::PARKED, $id, Phone::class, $phonesId);
         $phone = new Phone();
@@ -246,7 +246,7 @@ final class UnmanagedConverter
     {
         $rows = (new IPAddress())->find(['itemtype' => NetworkName::class, 'items_id' => $nameId, 'is_deleted' => 0]);
 
-        return array_values(array_map('strval', array_column($rows, 'name')));
+        return array_map('strval', array_column($rows, 'name'));
     }
 
     /**
@@ -341,7 +341,7 @@ final class UnmanagedConverter
     private function check(mixed $written): void
     {
         if (!$written) {
-            throw new \RuntimeException('GLPI refused a write during the conversion of an unmanaged device');
+            throw new \RuntimeException('GLPI refused a write during the conversion of an unmanaged asset');
         }
     }
 }

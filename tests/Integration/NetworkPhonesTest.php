@@ -485,11 +485,7 @@ final class NetworkPhonesTest extends IntegrationTestCase
 
         [$id] = $this->device();
         $real = $DB;
-        $DB = new class ($real) {
-            public function __construct(private readonly \DBmysql $real)
-            {
-            }
-
+        $DB = new class {
             public function getLock(string $name): bool
             {
                 return $name !== PhoneImporter::LOCK;

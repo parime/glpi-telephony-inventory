@@ -1082,7 +1082,7 @@ msgid "This device is no longer in the list: already converted, or changed since
 msgstr "Questo dispositivo non è più nell'elenco: già convertito o modificato nel frattempo"
 
 #: src/Labels.php
-msgid "You cannot update this unmanaged device"
+msgid "You cannot update this unmanaged asset"
 msgstr "Non può modificare questo dispositivo non gestito"
 
 #: src/Labels.php
@@ -1102,7 +1102,7 @@ msgid "GLPI refused the conversion: nothing was changed. See the PHP error log o
 msgstr "GLPI ha rifiutato la conversione: nulla è stato modificato. Vedere il registro degli errori PHP di GLPI."
 
 #: src/Labels.php
-msgid "Unmanaged device converted to a phone"
+msgid "Unmanaged asset converted to a phone"
 msgstr "Dispositivo non gestito convertito in telefono"
 
 #: src/Labels.php
@@ -1122,7 +1122,7 @@ msgid "Phones found in the network inventory"
 msgstr "Telefoni trovati nell'inventario di rete"
 
 #: templates/_network_phones.html.twig
-msgid "Unmanaged devices of GLPI whose MAC address starts with a prefix of an IP phone manufacturer. Choose the ones that are phones and preview: nothing is converted before you confirm."
+msgid "Unmanaged assets of GLPI whose MAC address starts with a prefix of an IP phone manufacturer. Choose the ones that are phones and preview: nothing is converted before you confirm."
 msgstr "Dispositivi non gestiti di GLPI il cui indirizzo MAC inizia con un prefisso di un produttore di telefoni IP. Scegliere quelli che sono telefoni e aprire l'anteprima: nulla viene convertito prima della conferma."
 
 #: templates/_network_phones.html.twig
@@ -1130,11 +1130,11 @@ msgid "A MAC prefix gives the manufacturer of the network card, not the type of 
 msgstr "Un prefisso MAC indica il produttore della scheda di rete, non il tipo di dispositivo. I produttori contrassegnati «Da verificare» fanno anche switch, access point Wi-Fi o gateway: verificare che il dispositivo sia un telefono."
 
 #: templates/_network_phones.html.twig
-msgid "Your profile cannot see the unmanaged devices of GLPI."
+msgid "Your profile cannot see the unmanaged assets of GLPI."
 msgstr "Il suo profilo non può vedere i dispositivi non gestiti di GLPI."
 
 #: templates/_network_phones.html.twig
-msgid "Unmanaged device"
+msgid "Unmanaged asset"
 msgstr "Dispositivo non gestito"
 
 #: templates/_network_phones.html.twig templates/_phone_makers.html.twig
@@ -1154,7 +1154,7 @@ msgid "Confirm the conversion"
 msgstr "Conferma la conversione"
 
 #: templates/_network_phones.html.twig
-msgid "The unmanaged devices are replaced by the phones."
+msgid "The unmanaged assets are replaced by the phones."
 msgstr "I dispositivi non gestiti vengono sostituiti dai telefoni."
 
 #: templates/_network_phones.html.twig
@@ -1162,7 +1162,7 @@ msgid "No phone to convert"
 msgstr "Nessun telefono da convertire"
 
 #: templates/_network_phones.html.twig
-msgid "No unmanaged device that you can see has a prefix of the list. The network discovery of GLPI fills in the unmanaged devices."
+msgid "No unmanaged asset that you can see has a prefix of the list. The network discovery of GLPI fills in the unmanaged assets."
 msgstr "Nessun dispositivo non gestito a lei visibile ha un prefisso dell'elenco. È la scoperta di rete di GLPI ad alimentare i dispositivi non gestiti."
 
 #: templates/_network_phones.html.twig
@@ -1193,7 +1193,7 @@ msgstr "Al massimo %d dispositivi alla volta."
 
 #: templates/_phone_makers.html.twig
 #, php-format
-msgid "The Import tab of Assets > Telephony inventory lists the unmanaged devices of GLPI whose MAC address starts with a prefix of these manufacturers. Nothing is downloaded: the prefixes come with the plugin, from the public registry of the IEEE (standards-oui.ieee.org) of %s."
+msgid "The Import tab of Assets > Telephony inventory lists the unmanaged assets of GLPI whose MAC address starts with a prefix of these manufacturers. Nothing is downloaded: the prefixes come with the plugin, from the public registry of the IEEE (standards-oui.ieee.org) of %s."
 msgstr "La scheda Importazione di Risorse > Inventario telefonia elenca i dispositivi non gestiti di GLPI il cui indirizzo MAC inizia con un prefisso di questi produttori. Nulla viene scaricato: i prefissi sono forniti con il plugin, dal registro pubblico IEEE (standards-oui.ieee.org) del %s."
 
 #: templates/_phone_makers.html.twig

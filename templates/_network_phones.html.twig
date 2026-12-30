@@ -20,7 +20,7 @@
       <h3 class="card-title"><i class="ti ti-radar-2 me-2"></i>{{ __('Phones found in the network inventory', 'telephonyinventory') }}</h3>
    </div>
    <div class="card-body">
-      <p class="text-muted mb-2">{{ __('Unmanaged devices of GLPI whose MAC address starts with a prefix of an IP phone manufacturer. Choose the ones that are phones and preview: nothing is converted before you confirm.', 'telephonyinventory') }}</p>
+      <p class="text-muted mb-2">{{ __('Unmanaged assets of GLPI whose MAC address starts with a prefix of an IP phone manufacturer. Choose the ones that are phones and preview: nothing is converted before you confirm.', 'telephonyinventory') }}</p>
       <div class="alert alert-info mb-0">
          <i class="ti ti-info-circle me-1"></i>{{ __('A MAC prefix gives the manufacturer of the network card, not the type of device. Manufacturers marked "To check" also make switches, Wi-Fi access points or gateways: make sure that the device is a phone.', 'telephonyinventory') }}
          {% if can_configure %}
@@ -29,7 +29,7 @@
       </div>
    </div>
    {% if not network.visible %}
-      <div class="card-body border-top text-muted">{{ __('Your profile cannot see the unmanaged devices of GLPI.', 'telephonyinventory') }}</div>
+      <div class="card-body border-top text-muted">{{ __('Your profile cannot see the unmanaged assets of GLPI.', 'telephonyinventory') }}</div>
 
    {% elseif network.plans is not empty %}
       {% set accepted = network.plans|filter(plan => plan.reason == '') %}
@@ -40,7 +40,7 @@
                <thead>
                   <tr>
                      <th>{{ __('Line', 'telephonyinventory') }}</th>
-                     <th>{{ __('Unmanaged device', 'telephonyinventory') }}</th>
+                     <th>{{ __('Unmanaged asset', 'telephonyinventory') }}</th>
                      <th>{{ __('Action', 'telephonyinventory') }}</th>
                      <th>{{ __('Changes', 'telephonyinventory') }}</th>
                   </tr>
@@ -82,7 +82,7 @@
          <div class="card-footer d-flex flex-wrap align-items-center gap-2">
             {% if accepted is not empty %}
                <button type="submit" name="network_convert" value="1" class="btn btn-primary"><i class="ti ti-check me-1"></i>{{ __('Confirm the conversion', 'telephonyinventory') }}</button>
-               <span class="text-muted small">{{ __('The unmanaged devices are replaced by the phones.', 'telephonyinventory') }}</span>
+               <span class="text-muted small">{{ __('The unmanaged assets are replaced by the phones.', 'telephonyinventory') }}</span>
             {% endif %}
             <a href="{{ menu_url }}?tab=import" class="btn btn-outline-secondary"><i class="ti ti-x me-1"></i>{{ __('Cancel') }}</a>
          </div>
@@ -93,7 +93,7 @@
          <div class="empty">
             <div class="empty-icon"><i class="ti ti-radar-off"></i></div>
             <p class="empty-title">{{ __('No phone to convert', 'telephonyinventory') }}</p>
-            <p class="empty-subtitle text-muted">{{ __('No unmanaged device that you can see has a prefix of the list. The network discovery of GLPI fills in the unmanaged devices.', 'telephonyinventory') }}</p>
+            <p class="empty-subtitle text-muted">{{ __('No unmanaged asset that you can see has a prefix of the list. The network discovery of GLPI fills in the unmanaged assets.', 'telephonyinventory') }}</p>
          </div>
       </div>
 
@@ -108,7 +108,7 @@
                <thead>
                   <tr>
                      <th class="w-1"><input type="checkbox" class="form-check-input" id="telephonyinventory-network-all" aria-label="{{ __('Select all', 'telephonyinventory') }}" /></th>
-                     <th>{{ __('Unmanaged device', 'telephonyinventory') }}</th>
+                     <th>{{ __('Unmanaged asset', 'telephonyinventory') }}</th>
                      <th>{{ fields.manufacturer }}</th>
                      <th>{{ fields.mac }}</th>
                      <th>{{ fields.ip }}</th>

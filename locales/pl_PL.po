@@ -1078,7 +1078,7 @@ msgid "This device is no longer in the list: already converted, or changed since
 msgstr "Tego urządzenia nie ma już na liście: zostało przekształcone lub zmienione"
 
 #: src/Labels.php
-msgid "You cannot update this unmanaged device"
+msgid "You cannot update this unmanaged asset"
 msgstr "Nie możesz zmienić tego niezarządzanego urządzenia"
 
 #: src/Labels.php
@@ -1098,7 +1098,7 @@ msgid "GLPI refused the conversion: nothing was changed. See the PHP error log o
 msgstr "GLPI odrzuciło przekształcenie: nic nie zostało zmienione. Zobacz dziennik błędów PHP w GLPI."
 
 #: src/Labels.php
-msgid "Unmanaged device converted to a phone"
+msgid "Unmanaged asset converted to a phone"
 msgstr "Niezarządzane urządzenie przekształcone w telefon"
 
 #: src/Labels.php
@@ -1118,7 +1118,7 @@ msgid "Phones found in the network inventory"
 msgstr "Telefony znalezione w inwentarzu sieci"
 
 #: templates/_network_phones.html.twig
-msgid "Unmanaged devices of GLPI whose MAC address starts with a prefix of an IP phone manufacturer. Choose the ones that are phones and preview: nothing is converted before you confirm."
+msgid "Unmanaged assets of GLPI whose MAC address starts with a prefix of an IP phone manufacturer. Choose the ones that are phones and preview: nothing is converted before you confirm."
 msgstr "Niezarządzane urządzenia GLPI, których adres MAC zaczyna się od prefiksu producenta telefonów IP. Wybierz te, które są telefonami, i otwórz podgląd: nic nie zostanie przekształcone przed potwierdzeniem."
 
 #: templates/_network_phones.html.twig
@@ -1126,11 +1126,11 @@ msgid "A MAC prefix gives the manufacturer of the network card, not the type of 
 msgstr "Prefiks MAC wskazuje producenta karty sieciowej, a nie typ urządzenia. Producenci oznaczeni „Do sprawdzenia” wytwarzają także przełączniki, punkty dostępowe Wi-Fi lub bramy: upewnij się, że urządzenie jest telefonem."
 
 #: templates/_network_phones.html.twig
-msgid "Your profile cannot see the unmanaged devices of GLPI."
+msgid "Your profile cannot see the unmanaged assets of GLPI."
 msgstr "Twój profil nie może wyświetlać niezarządzanych urządzeń GLPI."
 
 #: templates/_network_phones.html.twig
-msgid "Unmanaged device"
+msgid "Unmanaged asset"
 msgstr "Niezarządzane urządzenie"
 
 #: templates/_network_phones.html.twig templates/_phone_makers.html.twig
@@ -1150,7 +1150,7 @@ msgid "Confirm the conversion"
 msgstr "Potwierdź przekształcenie"
 
 #: templates/_network_phones.html.twig
-msgid "The unmanaged devices are replaced by the phones."
+msgid "The unmanaged assets are replaced by the phones."
 msgstr "Niezarządzane urządzenia zostają zastąpione telefonami."
 
 #: templates/_network_phones.html.twig
@@ -1158,7 +1158,7 @@ msgid "No phone to convert"
 msgstr "Brak telefonów do przekształcenia"
 
 #: templates/_network_phones.html.twig
-msgid "No unmanaged device that you can see has a prefix of the list. The network discovery of GLPI fills in the unmanaged devices."
+msgid "No unmanaged asset that you can see has a prefix of the list. The network discovery of GLPI fills in the unmanaged assets."
 msgstr "Żadne widoczne dla ciebie niezarządzane urządzenie nie ma prefiksu z listy. Niezarządzane urządzenia pochodzą z wykrywania sieci w GLPI."
 
 #: templates/_network_phones.html.twig
@@ -1189,7 +1189,7 @@ msgstr "Najwyżej %d urządzeń naraz."
 
 #: templates/_phone_makers.html.twig
 #, php-format
-msgid "The Import tab of Assets > Telephony inventory lists the unmanaged devices of GLPI whose MAC address starts with a prefix of these manufacturers. Nothing is downloaded: the prefixes come with the plugin, from the public registry of the IEEE (standards-oui.ieee.org) of %s."
+msgid "The Import tab of Assets > Telephony inventory lists the unmanaged assets of GLPI whose MAC address starts with a prefix of these manufacturers. Nothing is downloaded: the prefixes come with the plugin, from the public registry of the IEEE (standards-oui.ieee.org) of %s."
 msgstr "Karta Import w Zasoby > Inwentarz telefonii zawiera niezarządzane urządzenia GLPI, których adres MAC zaczyna się od prefiksu tych producentów. Nic nie jest pobierane: prefiksy są dostarczane z wtyczką, z publicznego rejestru IEEE (standards-oui.ieee.org) z dnia %s."
 
 #: templates/_phone_makers.html.twig

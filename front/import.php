@@ -41,7 +41,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     Html::redirect($back);
 }
 
-// Conversion confirmée des équipements non gérés choisis (#49) : « devices » donne, par équipement, ce que
+// Conversion confirmée des actifs non gérés choisis (#49) : « devices » donne, par équipement, ce que
 // l'aperçu a annoncé. Droits vérifiés un par un par NetworkPhones, juste avant l'écriture.
 if (isset($_POST['network_convert'])) {
     try {

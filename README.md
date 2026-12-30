@@ -96,6 +96,19 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   firmware et User-Agent, avec l'extension du poste et l'utilisateur 3CX de cette extension (par
   son adresse e-mail). Rapprochement par la clé `3cx:<poste>` puis par l'adresse MAC : un téléphone
   importé d'un CSV ou d'un autre IPBX est complété.
+- Onglet **Import**, encadré **Téléphones repérés dans l'inventaire réseau** : les **actifs non gérés** de
+  GLPI (`Unmanaged`, remplis par la découverte réseau) dont l'adresse MAC commence par un préfixe d'un
+  fabricant de téléphones IP, avec adresse IP, port du commutateur et dernière vue. Cocher ceux qui
+  sont des téléphones (100 au plus à la fois), vérifier l'aperçu, confirmer : rien n'est converti sans
+  confirmation, et une ligne qui a changé depuis l'aperçu est refusée. La conversion est celle de GLPI :
+  le téléphone garde les ports réseau, les liaisons, les adresses IP et l'historique. Si un téléphone a
+  déjà cette adresse MAC, il est complété (champs vides seulement), reçoit les ports et l'historique,
+  et aucun second téléphone n'est créé ; s'il est déjà relié à un autre port de commutateur, sa liaison
+  est gardée. Un préfixe donne le **fabricant de la carte réseau, pas le type de matériel** : les
+  fabricants marqués « À vérifier » (Cisco, Avaya, Grandstream, Alcatel-Lucent Enterprise) vendent
+  aussi des commutateurs, des bornes ou des passerelles. Droits exigés : modification du plugin,
+  modification de l'actif non géré, et création d'un téléphone dans son entité (ou modification du
+  téléphone déjà connu). Un actif que GLPI a déjà identifié comme un autre type n'est pas listé.
 - Onglet **Journal des imports** : qui a importé quel fichier, quand, et le détail des lignes
   refusées ; chaque import est marqué « manuel » ou « automatique ».
 - **Import planifié** (bloc de l'onglet de chaque source dans la configuration du plugin, désactivé
@@ -118,6 +131,12 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   FreePBX du réseau local, ajouter `GlpiPlugin\Telephonyinventory\Menu` à
   `GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS` dans `config/local_define.php`.
 
+- Onglet **Général**, section **Téléphones repérés dans l'inventaire réseau** : fabricants recherchés
+  (à décocher au besoin), autres préfixes MAC (un par ligne, suivi du nom du fabricant ; 6, 7 ou 9
+  chiffres hexadécimaux) et entités concernées, avec leurs sous-entités. Les préfixes livrés
+  (`data/phone-makers.json`) viennent du
+  [registre public de l'IEEE](https://standards-oui.ieee.org/), organisation par organisation ; le
+  plugin ne télécharge rien, une mise à jour du registre arrive avec une nouvelle version.
 - Onglet **Asterisk** de la même page : hôte, port AMI (5038, ou 5039 en TLS), utilisateur et secret
   AMI (chiffré par la clé de GLPI, jamais réaffiché), TLS avec vérification du certificat. Dans
   `manager.conf`, un utilisateur dédié avec `write = system` (PJSIPShowContacts l'exige),

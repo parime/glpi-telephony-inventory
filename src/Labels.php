@@ -124,7 +124,7 @@ final class Labels
         ] + self::conversionReasons();
     }
 
-    /** @return array<string, string> refus et résultats de la conversion des équipements non gérés (#49) */
+    /** @return array<string, string> refus et résultats de la conversion des actifs non gérés (#49) */
     public static function conversionReasons(): array
     {
         return [
@@ -132,7 +132,7 @@ final class Labels
                 'This device is no longer in the list: already converted, or changed since',
                 'telephonyinventory'
             ),
-            NetworkPhones::REFUSE_DEVICE_RIGHT   => __('You cannot update this unmanaged device', 'telephonyinventory'),
+            NetworkPhones::REFUSE_DEVICE_RIGHT   => __('You cannot update this unmanaged asset', 'telephonyinventory'),
             NetworkPhones::REFUSE_SEVERAL_PHONES => __(
                 'Several phones already have this MAC address: keep only one first',
                 'telephonyinventory'
@@ -149,7 +149,7 @@ final class Labels
                 'GLPI refused the conversion: nothing was changed. See the PHP error log of GLPI.',
                 'telephonyinventory'
             ),
-            'converted'                          => __('Unmanaged device converted to a phone', 'telephonyinventory'),
+            'converted'                          => __('Unmanaged asset converted to a phone', 'telephonyinventory'),
             'completed'                          => __('Known phone completed', 'telephonyinventory'),
         ];
     }
