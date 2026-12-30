@@ -118,7 +118,7 @@ final class FreePbxClient
     public function lines(): array
     {
         $token = $this->open();
-        $routes = $this->query($token, self::ROUTES_QUERY, 'allInboundRoutes')['inboundRoutes'] ?? [];
+        $routes = $this->fetch($token, self::ROUTES_QUERY, 'allInboundRoutes')['inboundRoutes'] ?? [];
 
         return [
             'routes'     => is_array($routes) ? array_values(array_filter($routes, 'is_array')) : [],
@@ -153,7 +153,7 @@ final class FreePbxClient
      */
     private function extensionsWith(string $token): array
     {
-        $extensions = $this->query($token, self::QUERY, 'fetchAllExtensions')['extension'] ?? [];
+        $extensions = $this->fetch($token, self::QUERY, 'fetchAllExtensions')['extension'] ?? [];
 
         return is_array($extensions) ? array_values(array_filter($extensions, 'is_array')) : [];
     }
@@ -164,7 +164,7 @@ final class FreePbxClient
      * @return array<string, mixed>
      * @throws FreePbxError
      */
-    private function query(string $token, string $query, string $root): array
+    private function fetch(string $token, string $query, string $root): array
     {
         $response = $this->send($this->url . self::GQL_PATH, (string) json_encode(['query' => $query]), [
             'Authorization' => 'Bearer ' . $token,

@@ -15,7 +15,7 @@ deviennent des objets **Téléphone** natifs de GLPI, sans saisie à la main.
 
 - **Lecture seule vers les IPBX** : le plugin lit les postes, il ne modifie rien sur l'IPBX.
 - **Objets natifs de GLPI** : téléphones (`Phone`), ports réseau avec l'adresse MAC et l'adresse IP,
-  lignes (`Line`) des extensions, fabricants, modèles et lieux. Ce que GLPI n'a pas de champ pour
+  lignes (`Line`) des extensions, des trunks SIP et des numéros publics, fabricants, modèles et lieux. Ce que GLPI n'a pas de champ pour
   (firmware, dernier enregistrement SIP) est dans l'onglet **IPBX** de la fiche du téléphone.
 - **Imports idempotents avec aperçu** : un poste est rapproché par son adresse MAC, puis par son
   numéro de série ; relancer le même import ne crée aucun doublon. Un aperçu montre ce qui sera créé
@@ -109,6 +109,27 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   aussi des commutateurs, des bornes ou des passerelles. Droits exigés : modification du plugin,
   modification de l'actif non géré, et création d'un téléphone dans son entité (ou modification du
   téléphone déjà connu). Un actif que GLPI a déjà identifié comme un autre type n'est pas listé.
+- Onglet **Import**, bouton **Aperçu des trunks et numéros publics** (encadrés FreePBX, Wazo et 3CX,
+  si l'option **Lire les trunks et les numéros publics** est cochée dans l'onglet de la source ;
+  désactivée par défaut) : après l'aperçu et la confirmation, chaque trunk SIP et chaque numéro public
+  (SDA) devient une **ligne** de GLPI, avec un type de ligne créé au premier import (renommable). Une
+  ligne est rapprochée par la clé de la source, puis par son numéro dans l'entité choisie. Sur une ligne
+  connue, seuls l'opérateur et l'utilisateur sont écrits, et seulement s'ils sont vides ou s'ils viennent
+  du dernier import : une saisie manuelle est toujours gardée. Un numéro disparu de la source est
+  signalé, jamais supprimé. L'import planifié ne lit pas les trunks ni les numéros.
+
+  | Source | Trunks | Numéros et destination | Lien numéro / trunk |
+  | --- | --- | --- | --- |
+  | FreePBX | non (absents de son API) | routes entrantes | non |
+  | Wazo | oui, avec leur état | oui | non |
+  | 3CX | oui, avec leur état et le nombre d'appels simultanés | oui, destination pendant les heures d'ouverture | oui |
+
+- Onglet **Numéros** (affiché dès qu'une option est cochée ou qu'une ligne est connue) : trunks et
+  numéros publics avec opérateur, destination, utilisateur, contrats liés à la ligne et état, ceux à
+  vérifier en premier (sans destination, extension inconnue, disparu de la source, trunk non connecté),
+  filtres et export CSV. L'IPBX ne donne pas l'opérateur : il est repris si le nom d'un **opérateur de
+  ligne** de GLPI figure dans le nom ou l'hôte du trunk, sinon le choisir sur la fiche de la ligne du
+  trunk ; avec 3CX, ses numéros le reprennent à l'import suivant.
 - Onglet **Journal des imports** : qui a importé quel fichier, quand, et le détail des lignes
   refusées ; chaque import est marqué « manuel » ou « automatique ».
 - **Import planifié** (bloc de l'onglet de chaque source dans la configuration du plugin, désactivé
@@ -145,7 +166,9 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
 - Onglet **Wazo** : adresse du serveur Wazo (sans `/api`), utilisateur et mot de passe wazo-auth
   (chiffré par la clé de GLPI, jamais réaffiché), tenant facultatif (UUID, en-tête `Wazo-Tenant`),
   HTTP non chiffré refusé sauf choix explicite. Dans Wazo, un utilisateur wazo-auth dédié dont la
-  politique n'accorde que `confd.devices.read`, `confd.lines.read` et `confd.users.read` : le plugin
+  politique n'accorde que `confd.devices.read`, `confd.lines.read` et `confd.users.read` (pour les trunks et
+  les numéros publics, ajouter `confd.trunks.read`, `confd.incalls.read`, `confd.extensions.read` et,
+  pour l'état des trunks, `calld.trunks.read`) : le plugin
   n'appelle jamais `/devices/{id}/synchronize` ni `/autoprov`, qui modifient l'appareil. Jeton
   demandé pour 5 minutes, non révoqué (ce serait une écriture). Même règle que FreePBX pour les
   adresses de réseau privé sous GLPI 12.

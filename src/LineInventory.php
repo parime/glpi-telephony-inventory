@@ -50,9 +50,9 @@ final class LineInventory
     {
         global $DB;
 
-        return array_values(iterator_to_array($DB->request([
+        return iterator_to_array($DB->request([
             'FROM' => Installer::LINES, 'WHERE' => ['source' => $source], 'ORDER' => 'id',
-        ]), false));
+        ]), false);
     }
 
     public static function isEmpty(): bool

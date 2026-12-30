@@ -1230,3 +1230,240 @@ msgstr "Algunos prefijos MAC no son válidos y no se han guardado."
 #, php-format
 msgid "Conversion done: %1$d new phones, %2$d known phones completed, %3$d refused."
 msgstr "Conversión terminada: %1$d teléfonos nuevos, %2$d teléfonos conocidos completados, %3$d rechazados."
+
+#: front/import.php
+#, php-format
+msgid "No longer given by the source: %d. These lines are kept in GLPI and reported in the Numbers tab."
+msgstr "Ya no los proporciona la fuente: %d. Estas líneas se conservan en GLPI y se señalan en la pestaña Números."
+
+#: src/Labels.php
+msgid "Inbound route without a usable number"
+msgstr "Ruta entrante sin número utilizable"
+
+#: src/Labels.php
+msgid "Trunk without a valid identifier"
+msgstr "Troncal sin identificador válido"
+
+#: src/Labels.php
+msgid "Same number already read"
+msgstr "El mismo número ya se ha leído"
+
+#: src/Labels.php
+msgid "Route for one caller only: the general route of this number is kept"
+msgstr "Ruta para un solo llamante: se conserva la ruta general de este número"
+
+#: src/Labels.php
+msgid "You cannot update this line"
+msgstr "No puede modificar esta línea"
+
+#: src/Labels.php
+msgid "You cannot create a line in this entity"
+msgstr "No puede crear una línea en esta entidad"
+
+#: src/Labels.php
+msgid "This line is in the trash bin: restore it or delete it first"
+msgstr "Esta línea está en la papelera: restáurela o elimínela primero"
+
+#: src/Labels.php
+msgid "Several lines already have this number: keep only one first"
+msgstr "Varias líneas ya tienen este número: conserve primero solo una"
+
+#: src/Labels.php
+msgid "This line already comes from another source or another trunk"
+msgstr "Esta línea ya proviene de otra fuente o de otra troncal"
+
+#: src/Labels.php
+msgid "No longer given by the source: line kept in GLPI"
+msgstr "Ya no lo proporciona la fuente: línea conservada en GLPI"
+
+#: src/Labels.php
+msgid "SIP trunk"
+msgstr "Troncal SIP"
+
+#: src/Labels.php
+msgid "Public number (DID)"
+msgstr "Número público (DID)"
+
+#: src/Labels.php
+msgid "Number or trunk"
+msgstr "Número o troncal"
+
+#: src/Labels.php
+msgid "Trunk"
+msgstr "Troncal"
+
+#: src/Labels.php
+msgid "Destination"
+msgstr "Destino"
+
+#: src/Labels.php
+msgid "Host"
+msgstr "Host"
+
+#: src/Labels.php
+msgid "Simultaneous calls"
+msgstr "Llamadas simultáneas"
+
+#: src/Labels.php
+msgid "Trunk status"
+msgstr "Estado de la troncal"
+
+#: src/Labels.php
+msgid "Last read"
+msgstr "Última lectura"
+
+#: src/Labels.php
+msgid "Connected"
+msgstr "Conectada"
+
+#: src/Labels.php
+msgid "Not connected"
+msgstr "No conectada"
+
+#: src/Labels.php
+msgid "Extension not found"
+msgstr "Extensión no encontrada"
+
+#: src/Labels.php
+msgid "No destination"
+msgstr "Sin destino"
+
+#: src/Labels.php
+#: templates/_line_preview.html.twig
+msgid "No longer in the source"
+msgstr "Ya no está en la fuente"
+
+#: src/Labels.php
+msgid "Status not given"
+msgstr "Estado no proporcionado"
+
+#: src/Labels.php
+msgid "Routed"
+msgstr "Enrutado"
+
+#: src/Labels.php
+msgid "Voicemail"
+msgstr "Buzón de voz"
+
+#: src/Labels.php
+msgid "Ring group"
+msgstr "Grupo de timbrado"
+
+#: src/Labels.php
+msgid "Queue"
+msgstr "Cola"
+
+#: src/Labels.php
+msgid "Voice menu (IVR)"
+msgstr "Menú de voz (IVR)"
+
+#: src/Labels.php
+msgid "Conference"
+msgstr "Conferencia"
+
+#: src/Labels.php
+msgid "Fax"
+msgstr "Fax"
+
+#: src/Labels.php
+msgid "External number"
+msgstr "Número externo"
+
+#: src/Labels.php
+msgid "Hang up"
+msgstr "Colgar"
+
+#: src/Labels.php
+msgid "Other destination"
+msgstr "Otro destino"
+
+#: src/Labels.php
+msgid "FreePBX sent an unexpected answer. Check that the API application has the gql:core scope, which includes the inbound routes."
+msgstr "FreePBX envió una respuesta inesperada. Compruebe que la aplicación de API tenga el ámbito gql:core, que incluye las rutas entrantes."
+
+#: src/Labels.php
+msgid "The Wazo user may not read the trunks or numbers: its policy needs confd.trunks.read, confd.incalls.read, confd.extensions.read and confd.users.read (and calld.trunks.read for the status of the trunks)."
+msgstr "El usuario de Wazo no puede leer las troncales o los números: su política necesita confd.trunks.read, confd.incalls.read, confd.extensions.read y confd.users.read (y calld.trunks.read para el estado de las troncales)."
+
+#: src/Labels.php
+msgid "The 3CX API client may not read the trunks, numbers or users: give it a role that can read the whole system (System Owner or System Admin)."
+msgstr "El cliente de API de 3CX no puede leer las troncales, los números ni los usuarios: asígnele un rol que pueda leer todo el sistema (System Owner o System Admin)."
+
+#: src/MenuPage.php
+msgid "Numbers"
+msgstr "Números"
+
+#: templates/_line_preview.html.twig
+msgid "Preview of the trunks and public numbers"
+msgstr "Vista previa de las troncales y los números públicos"
+
+#: templates/_line_preview.html.twig
+msgid "The line is kept in GLPI and reported in the Numbers tab."
+msgstr "La línea se conserva en GLPI y se señala en la pestaña Números."
+
+#: templates/_line_preview.html.twig
+msgid "The source gives no trunk and no public number."
+msgstr "La fuente no proporciona ninguna troncal ni ningún número público."
+
+#: templates/_lines_option.html.twig
+msgid "Adds a button to the Import tab: after a preview, each trunk and each public number becomes a line of GLPI. Read on request only, never by the scheduled import. The passwords of the trunks are never requested."
+msgstr "Añade un botón en la pestaña de importación: tras una vista previa, cada troncal y cada número público se convierte en una línea de GLPI. Lectura solo a petición, nunca por la importación programada. Las contraseñas de las troncales nunca se solicitan."
+
+#: templates/_lines_option.html.twig
+msgid "Read the trunks and public numbers"
+msgstr "Leer las troncales y los números públicos"
+
+#: templates/_lines_option.html.twig
+#: templates/_numbers.html.twig
+#: templates/menu.html.twig
+msgid "Trunks and public numbers"
+msgstr "Troncales y números públicos"
+
+#: templates/_numbers.html.twig
+#, php-format
+msgid "First %1$d of %2$d lines shown: filter, or export to CSV to get them all."
+msgstr "Se muestran las primeras %1$d de %2$d líneas: filtre o exporte a CSV para obtenerlas todas."
+
+#: templates/_numbers.html.twig
+msgid "No line matches these filters."
+msgstr "Ninguna línea coincide con estos filtros."
+
+#: templates/_numbers.html.twig
+msgid "No operator"
+msgstr "Sin operador"
+
+#: templates/_numbers.html.twig
+msgid "No trunk or public number yet"
+msgstr "Aún no hay troncales ni números públicos"
+
+#: templates/_numbers.html.twig
+msgid "Open the Import tab"
+msgstr "Abrir la pestaña de importación"
+
+#: templates/_numbers.html.twig
+msgid "Read them from your IPBX: the Import tab has a button for each source where this option is on."
+msgstr "Léalos desde su IPBX: la pestaña de importación tiene un botón para cada fuente en la que esta opción está activada."
+
+#: templates/config.html.twig
+msgid "3CX gives the trunks, their status, their simultaneous calls and their numbers, with the destination during office hours."
+msgstr "3CX proporciona las troncales, su estado, sus llamadas simultáneas y sus números, con el destino en horario de oficina."
+
+#: templates/config.html.twig
+msgid "FreePBX only gives the inbound routes: its API exposes neither the trunks nor the link between a number and a trunk."
+msgstr "FreePBX solo proporciona las rutas entrantes: su API no expone ni las troncales ni el vínculo entre un número y una troncal."
+
+#: templates/config.html.twig
+msgid "The Wazo user also needs confd.trunks.read, confd.incalls.read, confd.extensions.read and, for the status of the trunks, calld.trunks.read. Wazo does not link a number to a trunk."
+msgstr "El usuario de Wazo también necesita confd.trunks.read, confd.incalls.read, confd.extensions.read y, para el estado de las troncales, calld.trunks.read. Wazo no vincula un número a una troncal."
+
+#: templates/menu.html.twig
+msgid "Check the numbers without destination, those sent to an extension that no longer exists and those that are no longer in the source. Set the operator on the line of the trunk: its numbers take it at the next import. Nothing is ever sent to the IPBX."
+msgstr "Compruebe los números sin destino, los dirigidos a una extensión que ya no existe y los que ya no están en la fuente. Indique el operador en la línea de la troncal: sus números lo adoptan en la siguiente importación. Nunca se envía nada a la IPBX."
+
+#: templates/menu.html.twig
+msgid "Lists the SIP trunks and the public numbers read from your IPBX, with their operator, their destination and their contracts: useful when changing operator, porting numbers or during an outage."
+msgstr "Muestra las troncales SIP y los números públicos leídos de sus IPBX, con su operador, su destino y sus contratos: útil al cambiar de operador, portar números o durante una avería."
+
+#: templates/menu.html.twig
+msgid "Preview the trunks and public numbers"
+msgstr "Ver las troncales y los números públicos"

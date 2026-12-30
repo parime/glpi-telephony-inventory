@@ -108,7 +108,10 @@ final class LineImportTest extends IntegrationTestCase
         return (int) (new \LineOperator())->add(['name' => $name, 'mcc' => mt_rand(10000, 99999), 'mnc' => mt_rand(1, 9999)]);
     }
 
-    /** @return array{0: int, 1: int, 2: int, 3: int} */
+    /**
+     * @param array{id: int, created: int, updated: int, unchanged: int, rejected: int, gone: int} $result
+     * @return array{0: int, 1: int, 2: int, 3: int}
+     */
     private static function counts(array $result): array
     {
         return [$result['created'], $result['updated'], $result['unchanged'], $result['rejected']];
@@ -146,7 +149,7 @@ final class LineImportTest extends IntegrationTestCase
     {
         $first = self::operator('PHPUnit Telecom');
         $other = self::operator('PHPUnit Autre');
-        $user = self::user('phpunitsda');
+        self::user('phpunitsda');
         $records = [self::trunk(), self::did(email: 'phpunitsda@phpunit.example')];
         self::import($records);
         $trunk = self::line(self::TRUNK);
@@ -170,18 +173,18 @@ final class LineImportTest extends IntegrationTestCase
         $did->update(['id' => $did->getID(), 'users_id' => 2]);
         self::import([self::trunk(), self::did(type: LineRecord::TO_QUEUE, to: '88800')]);
         $this->assertSame(2, (int) self::line('3cx:did:' . self::NUMBER)->fields['users_id']);
-        $this->assertGreaterThan(0, $user);
     }
 
     public function testTheUserFollowsTheDestination(): void
     {
         $user = self::user('phpunitsda');
         self::import([self::did(email: 'phpunitsda@phpunit.example')]);
-        $this->assertSame($user, (int) self::line('3cx:did:' . self::NUMBER)->fields['users_id']);
+        $seen = [(int) self::line('3cx:did:' . self::NUMBER)->fields['users_id']];
 
         // Même destination, adresse e-mail devenue inconnue : rien n'est effacé.
         self::import([self::did()]);
-        $this->assertSame($user, (int) self::line('3cx:did:' . self::NUMBER)->fields['users_id']);
+        $seen[] = (int) self::line('3cx:did:' . self::NUMBER)->fields['users_id'];
+        $this->assertSame([$user, $user], $seen);
 
         // Numéro renvoyé vers une file : l'utilisateur écrit par l'import n'est plus le bon.
         $result = self::import([self::did(type: LineRecord::TO_QUEUE, to: '88800')]);

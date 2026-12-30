@@ -9,6 +9,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ### Added
 
+- **Trunks SIP et numéros publics (SDA)** (#55) : lus dans FreePBX, Wazo et 3CX, ils deviennent des
+  lignes (`Line`) de GLPI, avec leur destination (extension, file, menu vocal…), leur opérateur, leur
+  utilisateur et leurs contrats. Option **désactivée par défaut**, à cocher dans l'onglet de chaque
+  source ; import sur demande, toujours après un aperçu. Nouvel onglet **Numéros** avec filtres et export
+  CSV : numéros sans destination, dirigés vers une extension inconnue ou disparus de la source. Une
+  valeur saisie à la main n'est jamais remplacée, une ligne n'est jamais supprimée. FreePBX ne donne que
+  les routes entrantes (pas les trunks). Rien n'est envoyé à l'IPBX, et les mots de passe des trunks ne
+  sont ni demandés ni enregistrés.
 - **Téléphones repérés dans l'inventaire réseau** (#49) : l'onglet **Import** liste les actifs non gérés
   de GLPI dont l'adresse MAC commence par un préfixe (OUI) d'un fabricant de téléphones IP, avec
   l'adresse IP, le port du commutateur et la date de dernière vue. Conversion **proposée** en

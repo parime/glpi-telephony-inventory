@@ -178,7 +178,7 @@ if (isset($_POST['confirm']) && Session::haveAccessToEntity($stored['entities_id
     )));
     if (($result['gone'] ?? 0) > 0) {
         Session::addMessageAfterRedirect(htmlescape(sprintf(
-            __('%d lines are no longer given by the source: they are kept in GLPI and reported in the Numbers tab.', 'telephonyinventory'),
+            __('No longer given by the source: %d. These lines are kept in GLPI and reported in the Numbers tab.', 'telephonyinventory'),
             $result['gone']
         )), false, WARNING);
     }

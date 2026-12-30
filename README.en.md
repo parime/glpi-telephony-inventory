@@ -15,7 +15,7 @@ native GLPI **Phone** items, with no manual entry.
 
 - **Read-only towards the IPBX**: the plugin reads the phones, it changes nothing on the IPBX.
 - **Native GLPI items**: phones, network ports with the MAC and IP address, lines for the
-  extensions, manufacturers, models and locations. What GLPI has no field for (firmware, last SIP
+  extensions, SIP trunks and public numbers, manufacturers, models and locations. What GLPI has no field for (firmware, last SIP
   registration) is in the **IPBX** tab of the phone.
 - **Idempotent imports with a preview**: a phone is matched by its MAC address, then by its serial
   number; running the same import again creates no duplicate. A preview shows what will be created
@@ -103,6 +103,27 @@ An update never changes rights already set.
   Rights needed: update on the plugin, update on the unmanaged asset, and creation of a phone in its
   entity (or update of the known phone). An asset that GLPI already identified as another type is not
   listed.
+- **Import** tab, **Preview the trunks and public numbers** button (FreePBX, Wazo and 3CX boxes, when the
+  **Read the trunks and public numbers** option is ticked in the tab of the source; off by default):
+  after the preview and the confirmation, each SIP trunk and each public number (DID) becomes a **line**
+  of GLPI, with a line type created at the first import (it can be renamed). A line is matched by the key
+  of the source, then by its number in the chosen entity. On a known line, only the operator and the user
+  are written, and only when they are empty or come from the last import: a value entered by hand is
+  always kept. A number that is no longer in the source is reported, never deleted. The scheduled import
+  does not read the trunks or the numbers.
+
+  | Source | Trunks | Numbers and destination | Number to trunk link |
+  | --- | --- | --- | --- |
+  | FreePBX | no (not in its API) | inbound routes | no |
+  | Wazo | yes, with their status | yes | no |
+  | 3CX | yes, with their status and simultaneous calls | yes, destination during office hours | yes |
+
+- **Numbers** tab (shown once an option is ticked or a line is known): trunks and public numbers with
+  operator, destination, user, contracts linked to the line and status, those to check first (no
+  destination, unknown extension, no longer in the source, trunk not connected), filters and a CSV
+  export. The IPBX does not give the operator: it is set when the name of a **line operator** of GLPI is
+  in the name or host of the trunk, otherwise choose it on the line of the trunk; with 3CX, its numbers
+  take it at the next import.
 - **Import log** tab: who imported which file, when, and the refused lines; each import is marked
   "manual" or "automatic".
 - **Scheduled import** (block of each source tab in the plugin configuration, disabled by default): a
@@ -137,7 +158,9 @@ An update never changes rights already set.
 - **Wazo** tab: address of the Wazo server (without `/api`), wazo-auth user and password (encrypted
   with the GLPI key, never displayed again), optional tenant (UUID, `Wazo-Tenant` header),
   unencrypted HTTP refused unless explicitly allowed. In Wazo, a dedicated wazo-auth user whose
-  policy only grants `confd.devices.read`, `confd.lines.read` and `confd.users.read`: the plugin
+  policy only grants `confd.devices.read`, `confd.lines.read` and `confd.users.read` (for the trunks and
+  the public numbers, add `confd.trunks.read`, `confd.incalls.read`, `confd.extensions.read` and, for the
+  status of the trunks, `calld.trunks.read`): the plugin
   never calls `/devices/{id}/synchronize` nor `/autoprov`, which change the device. Token requested
   for 5 minutes, not revoked (that would be a write). Same rule as FreePBX for private network
   addresses under GLPI 12.
