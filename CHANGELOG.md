@@ -7,6 +7,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-30
+
 ### Changed
 
 - **Trunks et numéros publics** (#55) : l'aperçu de l'import et l'onglet **Numéros** disent ce que la source
