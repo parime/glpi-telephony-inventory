@@ -19,6 +19,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
   configuration. Un fabricant qui vend aussi d'autres équipements (Cisco, Avaya, Grandstream,
   Alcatel-Lucent Enterprise) est marqué « À vérifier ».
 
+## [1.3.1] - 2026-12-30
+
 ### Changed
 
 - Connexions aux IPBX : le secret enregistré reste lié à son serveur ; le saisir de nouveau quand l'hôte, le
