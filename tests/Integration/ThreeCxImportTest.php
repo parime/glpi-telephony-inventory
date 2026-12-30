@@ -177,7 +177,11 @@ final class ThreeCxImportTest extends IntegrationTestCase
         $this->assertSame(self::API_KEY, Config::threecxSecret());
         $this->assertTrue(MenuPage::data(MenuPage::TAB_IMPORT)['threecx_ready']);
 
-        Config::save(['threecx_url' => 'http://pbx.lab:5000/xapi/v1/', 'threecx_client_id' => 'glpi_inventaire', 'threecx_allow_http' => '1']);
+        Config::save([
+            'threecx_url' => 'http://pbx.lab:5000/xapi/v1/', 'threecx_client_id' => 'glpi_inventaire', 'threecx_allow_http' => '1',
+            'threecx_client_secret' => self::API_KEY,
+        ]);
+        Config::save(['threecx_url' => 'http://pbx.lab:5000', 'threecx_client_id' => 'glpi_inventaire', 'threecx_allow_http' => '1']);
         $this->assertSame(self::API_KEY, Config::threecxSecret(), 'empty field keeps the API key');
         $this->assertSame('http://pbx.lab:5000', Config::load()['threecx_url'], 'API path removed from the address');
         $this->assertSame('1', Config::load()['threecx_allow_http']);

@@ -120,11 +120,13 @@ final class Config
 
     /**
      * Enregistre les réglages. Secrets : un champ vide garde le secret enregistré ; la case
-     * « oublier » l'efface.
+     * « oublier » l'efface. Un secret reste lié à son serveur : autre adresse sans nouvelle saisie,
+     * la connexion de cette source n'est pas modifiée ; adresse vidée, le secret est effacé.
      *
      * @param array<string, mixed> $input
+     * @return list<string> sources (IpbxSource::ALL) dont le secret doit être saisi de nouveau
      */
-    public static function save(array $input): void
+    public static function save(array $input): array
     {
         $values = [
             'absent_days'        => (string) self::absentDays($input['absent_days'] ?? null),
@@ -163,15 +165,53 @@ final class Config
                 $values[$prefix . '_auto_entity'] = (string) (int) $entity;
             }
         }
-        foreach (self::SECRET_FIELDS as $field => $prefix) {
+        $secrets = [];
+        $refused = [];
+        $current = self::load();
+        foreach (IpbxSource::ALL as $source) {
+            $prefix = IpbxSource::prefix($source);
+            $field = (string) array_search($prefix, self::SECRET_FIELDS, true);
             $secret = self::singleLine($input[$field] ?? '', 1024);
-            if (!empty($input[$prefix . '_forget_secret'])) {
-                $values[$field] = '';
+            $address = self::address($prefix, $values);
+            if (!empty($input[$prefix . '_forget_secret']) || ($secret === '' && $address === '')) {
+                $secrets[$field] = '';
             } elseif ($secret !== '') {
-                $values[$field] = self::encrypted($field, $secret);
+                $secrets[$field] = self::encrypted($field, $secret);
+            } elseif (
+                $current[$field] !== '' && !SecretBinding::sameServer(self::address($prefix, $current), $address)
+            ) {
+                $refused[] = $source;
+                $values = array_filter(
+                    $values,
+                    static fn (string $key): bool => !str_starts_with($key, $prefix . '_')
+                        || str_starts_with($key, $prefix . '_auto_'),
+                    ARRAY_FILTER_USE_KEY
+                );
             }
         }
-        \Config::setConfigurationValues(self::CONTEXT, $values);
+        // Secrets écrits avant les adresses.
+        \Config::setConfigurationValues(self::CONTEXT, $secrets + $values);
+
+        return $refused;
+    }
+
+    /**
+     * Adresse du serveur d'une source, comparable par SecretBinding ; '' si elle n'est pas réglée.
+     *
+     * @param array<string, string> $values
+     */
+    private static function address(string $prefix, array $values): string
+    {
+        if ($prefix !== PhoneImporter::SOURCE_ASTERISK) {
+            return $values[$prefix . '_url'];
+        }
+        $host = $values['asterisk_host'];
+        if ($host === '') {
+            return '';
+        }
+
+        return ($values['asterisk_tls'] === '1' ? 'https' : 'http') . '://'
+            . (str_contains($host, ':') ? '[' . $host . ']' : $host) . ':' . $values['asterisk_port'];
     }
 
     /**

@@ -1067,3 +1067,8 @@ msgstr "Pokazuje telefony zarejestrowane z adresu publicznego lub z zakresu loka
 #: templates/menu.html.twig
 msgid "Check each of these phones with its user. Declare your networks in GLPI and the allowed remote work ranges in the plugin settings to avoid false alerts. Nothing is ever sent to the phones or to the IPBX."
 msgstr "Sprawdź każdy z tych telefonów z jego użytkownikiem. Aby uniknąć fałszywych alarmów, zadeklaruj swoje sieci w GLPI, a dozwolone zakresy pracy zdalnej w ustawieniach wtyczki. Nic nigdy nie jest wysyłane do telefonów ani do centrali."
+
+#: src/Labels.php
+#, php-format
+msgid "%s: connection not changed, because the server address changed. Enter the secret again: a saved secret is only used with the server it was entered for."
+msgstr "%s: połączenie nie zostało zmienione, ponieważ zmienił się adres serwera. Wprowadź ponownie sekret: zapisany sekret jest używany tylko z serwerem, dla którego został wprowadzony."

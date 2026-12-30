@@ -359,6 +359,15 @@ final class Labels
         ];
     }
 
+    /** Connexion d'une source non modifiée : autre serveur, secret à saisir de nouveau. */
+    public static function secretRequired(string $source): string
+    {
+        return sprintf(
+            __('%s: connection not changed, because the server address changed. Enter the secret again: a saved secret is only used with the server it was entered for.', 'telephonyinventory'),
+            IpbxSource::name($source)
+        );
+    }
+
     /** @return array<string, string> */
     public static function firmwareRefusals(): array
     {

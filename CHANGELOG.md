@@ -7,6 +7,11 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Changed
+
+- Connexions aux IPBX : le secret enregistré reste lié à son serveur ; le saisir de nouveau quand l'hôte, le
+  port ou le protocole change. Les connexions existantes continuent sans nouvelle saisie.
+
 ## [1.3.0] - 2026-12-29
 
 ### Added

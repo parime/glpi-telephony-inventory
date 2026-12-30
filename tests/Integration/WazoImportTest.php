@@ -170,7 +170,9 @@ final class WazoImportTest extends IntegrationTestCase
         $this->assertSame(self::PASSWORD, Config::wazoPassword());
         $this->assertTrue(MenuPage::data(MenuPage::TAB_IMPORT)['wazo_ready']);
 
-        Config::save(['wazo_url' => 'http://wazo.lab:8080', 'wazo_username' => 'glpi-lecture', 'wazo_tenant' => 'pas-un-uuid', 'wazo_allow_http' => '1']);
+        $lab = ['wazo_url' => 'http://wazo.lab:8080', 'wazo_username' => 'glpi-lecture', 'wazo_tenant' => 'pas-un-uuid', 'wazo_allow_http' => '1'];
+        Config::save($lab + ['wazo_password' => self::PASSWORD]);
+        Config::save($lab);
         $this->assertSame(self::PASSWORD, Config::wazoPassword(), 'empty field keeps the password');
         $this->assertSame('', Config::load()['wazo_tenant']);
         $display = Config::forDisplay();
