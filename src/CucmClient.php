@@ -78,7 +78,7 @@ final class CucmClient extends RestClient
     public const DEVICE_NAME = '/^SEP([0-9A-F]{12})$/D';
 
     private const SOAP = 'http://schemas.xmlsoap.org/soap/envelope/';
-    private const RIS_NAMESPACE = 'http://schemas.cisco.com/ast/soap';
+    private const RIS_NAMESPACE = 'http://schemas.cisco.com/ast/soap'; // NOSONAR : nom d'espace XML de Cisco, aucune connexion
     /** Codes d'un nœud qui a répondu (RisReturnCode). */
     private const RIS_ANSWERED = ['Ok', 'NotFound'];
     /** Numéro d'annuaire, avec « + » international éventuellement précédé de « \ ». */
@@ -349,7 +349,7 @@ final class CucmClient extends RestClient
             self::AXL_PATH,
             'CUCM:DB ver=' . $version . ' ' . $operation,
             'ns',
-            'http://www.cisco.com/AXL/API/' . $version,
+            'http://www.cisco.com/AXL/API/' . $version, // NOSONAR : nom d'espace XML, aucune connexion
             $operation,
             $body
         );
