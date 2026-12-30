@@ -139,6 +139,7 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   filtres et export CSV. L'IPBX ne donne pas l'opérateur : il est repris si le nom d'un **opérateur de
   ligne** de GLPI figure dans le nom ou l'hôte du trunk, sinon le choisir sur la fiche de la ligne du
   trunk ; avec 3CX et Yeastar, ses numéros le reprennent à l'import suivant.
+  Avec FreePBX et Wazo, qui ne relient pas un numéro à un trunk, le choisir sur la ligne de chaque numéro.
 - Onglet **Journal des imports** : qui a importé quel fichier, quand, et le détail des lignes
   refusées ; chaque import est marqué « manuel » ou « automatique ».
 - **Import planifié** (bloc de l'onglet de chaque source dans la configuration du plugin, désactivé

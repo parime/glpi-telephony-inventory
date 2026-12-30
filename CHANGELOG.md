@@ -7,6 +7,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Changed
+
+- **Trunks et numéros publics** (#55) : l'aperçu de l'import et l'onglet **Numéros** disent ce que la source
+  ne donne pas. FreePBX n'expose pas ses trunks, et ni FreePBX ni Wazo ne relient un numéro à un trunk :
+  la colonne Trunk affiche « Non donné par la source » au lieu d'un tiret, et l'opérateur est à choisir sur
+  la ligne de chaque numéro.
+
 ## [1.6.0] - 2026-12-30
 
 ### Added

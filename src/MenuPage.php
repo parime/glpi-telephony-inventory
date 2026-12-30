@@ -202,6 +202,7 @@ final class MenuPage
             'error'    => $read['error'] !== null ? Labels::fileErrors()[$read['error']] : '',
             'rejected' => $read['rejected'],
             'plans'    => $importer->plan($read['records']),
+            'limit'    => Labels::lineLimit($source),
             'gone'     => $read['error'] === null ? $importer->gone($read['records'], $source) : [],
             'kinds'    => Labels::lineKinds(),
             'fields'   => Labels::lineFields(),

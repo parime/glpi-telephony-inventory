@@ -187,6 +187,21 @@ final class Labels
         ];
     }
 
+    /**
+     * Ce que la source ne donne pas (#55), à dire là où l'on lit ses lignes ; vide si rien ne manque. Sans
+     * lien entre un numéro et un trunk, l'opérateur du trunk n'est pas repris sur ses numéros.
+     */
+    public static function lineLimit(string $source): string
+    {
+        $limit = match ($source) {
+            PhoneImporter::SOURCE_FREEPBX => __('FreePBX only gives the inbound routes: its API exposes neither the trunks nor the link between a number and a trunk.', 'telephonyinventory'),
+            PhoneImporter::SOURCE_WAZO    => __('Wazo does not link a number to a trunk.', 'telephonyinventory'),
+            default                       => '',
+        };
+
+        return $limit === '' ? '' : $limit . ' ' . __('Set the operator on the line of each number.', 'telephonyinventory');
+    }
+
     /** @return array<string, string> */
     public static function registrations(): array
     {

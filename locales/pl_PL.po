@@ -1621,3 +1621,15 @@ msgid ""
 msgstr ""
 "Yeastar nie jest jeszcze skonfigurowany: edycję, adres, Client ID i Client "
 "Secret wpisuje się na karcie Yeastar ustawień wtyczki."
+
+#: src/Labels.php
+msgid "Wazo does not link a number to a trunk."
+msgstr "Wazo nie wiąże numeru z trunkiem."
+
+#: src/Labels.php
+msgid "Set the operator on the line of each number."
+msgstr "Ustaw operatora na linii każdego numeru."
+
+#: templates/_numbers.html.twig
+msgid "Not given by the source"
+msgstr "Nie podano przez źródło"
