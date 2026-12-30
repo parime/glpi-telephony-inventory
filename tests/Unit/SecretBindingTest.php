@@ -23,6 +23,8 @@ use GlpiPlugin\Telephonyinventory\SecretBinding;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+require_once __DIR__ . '/../../src/SecretBinding.php';
+
 /**
  * Le secret enregistré reste lié à son serveur : comparaison des adresses.
  */
