@@ -7,6 +7,20 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Added
+
+- **Yeastar série P** (#54), éditions boîtier, logicielle et cloud : nouvelle source de l'onglet
+  **Import**, en lecture seule, avec aperçu et import planifié. Téléphones de la liste Auto Provisioning
+  (adresse MAC, fabricant, modèle, firmware), extensions (numéro, nom, adresse e-mail, adresse IP du
+  téléphone SIP enregistré) et, si l'option est cochée, trunks et numéros des routes entrantes. Client
+  Secret chiffré, HTTPS exigé (HTTP sur choix explicite, jamais avec l'édition cloud). Yeastar n'accepte
+  que 8 jetons d'accès à la fois : le plugin rend le sien à la fin de chaque lecture.
+
+### Changed
+
+- Configuration : version et licence en bas de l'onglet **Général**, l'onglet « À propos » est retiré pour
+  garder 7 onglets.
+
 ## [1.5.0] - 2026-12-30
 
 ### Added
@@ -19,17 +33,6 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
   valeur saisie à la main n'est jamais remplacée, une ligne n'est jamais supprimée. FreePBX ne donne que
   les routes entrantes (pas les trunks). Rien n'est envoyé à l'IPBX, et les mots de passe des trunks ne
   sont ni demandés ni enregistrés.
-- **Yeastar série P** (#54), éditions boîtier, logicielle et cloud : nouvelle source de l'onglet
-  **Import**, en lecture seule, avec aperçu et import planifié. Téléphones de la liste Auto Provisioning
-  (adresse MAC, fabricant, modèle, firmware), extensions (numéro, nom, adresse e-mail, adresse IP du
-  téléphone SIP enregistré) et, si l'option est cochée, trunks et numéros des routes entrantes. Client
-  Secret chiffré, HTTPS exigé (HTTP sur choix explicite, jamais avec l'édition cloud). Yeastar n'accepte
-  que 8 jetons d'accès à la fois : le plugin rend le sien à la fin de chaque lecture.
-
-### Changed
-
-- Configuration : version et licence en bas de l'onglet **Général**, l'onglet « À propos » est retiré pour
-  garder 7 onglets.
 
 ## [1.4.0] - 2026-12-30
 
