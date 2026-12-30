@@ -1612,3 +1612,15 @@ msgid ""
 msgstr ""
 "Yeastar is not set up yet: its edition, address, Client ID and Client Secret "
 "are entered in the Yeastar tab of the plugin settings."
+
+#: src/Labels.php
+msgid "Wazo does not link a number to a trunk."
+msgstr "Wazo does not link a number to a trunk."
+
+#: src/Labels.php
+msgid "Set the operator on the line of each number."
+msgstr "Set the operator on the line of each number."
+
+#: templates/_numbers.html.twig
+msgid "Not given by the source"
+msgstr "Not given by the source"

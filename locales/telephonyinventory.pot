@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 09:35+0000\n"
+"POT-Creation-Date: 2026-12-30 11:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -127,7 +127,7 @@ msgstr ""
 msgid "Unchanged"
 msgstr ""
 
-#: src/Labels.php:49 src/Labels.php:297
+#: src/Labels.php:49 src/Labels.php:312
 msgid "Refused"
 msgstr ""
 
@@ -147,7 +147,7 @@ msgstr ""
 msgid "SIP User-Agent"
 msgstr ""
 
-#: src/Labels.php:82 src/Labels.php:220
+#: src/Labels.php:82 src/Labels.php:235
 msgid "Extension"
 msgstr ""
 
@@ -305,7 +305,7 @@ msgstr ""
 msgid "Trunk status"
 msgstr ""
 
-#: src/Labels.php:185 src/LineView.php:302 src/NetworkView.php:186
+#: src/Labels.php:185 src/LineView.php:307 src/NetworkView.php:186
 #: src/NotificationTargetImport.php:74 templates/_networks.html.twig
 msgid "Source"
 msgstr ""
@@ -314,470 +314,484 @@ msgstr ""
 msgid "Last read"
 msgstr ""
 
-#: src/Labels.php:194
+#: src/Labels.php:197 templates/config.html.twig
+msgid ""
+"FreePBX only gives the inbound routes: its API exposes neither the trunks "
+"nor the link between a number and a trunk."
+msgstr ""
+
+#: src/Labels.php:198
+msgid "Wazo does not link a number to a trunk."
+msgstr ""
+
+#: src/Labels.php:202
+msgid "Set the operator on the line of each number."
+msgstr ""
+
+#: src/Labels.php:209
 msgid "Connected"
 msgstr ""
 
-#: src/Labels.php:195
+#: src/Labels.php:210
 msgid "Not connected"
 msgstr ""
 
-#: src/Labels.php:203
+#: src/Labels.php:218
 msgid "Extension not found"
 msgstr ""
 
-#: src/Labels.php:204 src/Labels.php:219
+#: src/Labels.php:219 src/Labels.php:234
 msgid "No destination"
 msgstr ""
 
-#: src/Labels.php:205 templates/_line_preview.html.twig
+#: src/Labels.php:220 templates/_line_preview.html.twig
 msgid "No longer in the source"
 msgstr ""
 
-#: src/Labels.php:206
+#: src/Labels.php:221
 msgid "Status not given"
 msgstr ""
 
-#: src/Labels.php:207
+#: src/Labels.php:222
 msgid "Routed"
 msgstr ""
 
-#: src/Labels.php:221
+#: src/Labels.php:236
 msgid "Voicemail"
 msgstr ""
 
-#: src/Labels.php:222
+#: src/Labels.php:237
 msgid "Ring group"
 msgstr ""
 
-#: src/Labels.php:223
+#: src/Labels.php:238
 msgid "Queue"
 msgstr ""
 
-#: src/Labels.php:224
+#: src/Labels.php:239
 msgid "Voice menu (IVR)"
 msgstr ""
 
-#: src/Labels.php:225
+#: src/Labels.php:240
 msgid "Conference"
 msgstr ""
 
-#: src/Labels.php:226
+#: src/Labels.php:241
 msgid "Fax"
 msgstr ""
 
-#: src/Labels.php:227
+#: src/Labels.php:242
 msgid "External number"
 msgstr ""
 
-#: src/Labels.php:228
+#: src/Labels.php:243
 msgid "Hang up"
 msgstr ""
 
-#: src/Labels.php:229
+#: src/Labels.php:244
 msgid "Other destination"
 msgstr ""
 
-#: src/Labels.php:247
+#: src/Labels.php:262
 msgid ""
 "FreePBX sent an unexpected answer. Check that the API application has the "
 "gql:core scope, which includes the inbound routes."
 msgstr ""
 
-#: src/Labels.php:251
+#: src/Labels.php:266
 msgid ""
 "The Wazo user may not read the trunks or numbers: its policy needs "
 "confd.trunks.read, confd.incalls.read, confd.extensions.read and "
 "confd.users.read (and calld.trunks.read for the status of the trunks)."
 msgstr ""
 
-#: src/Labels.php:255
+#: src/Labels.php:270
 msgid ""
 "The 3CX API client may not read the trunks, numbers or users: give it a role "
 "that can read the whole system (System Owner or System Admin)."
 msgstr ""
 
-#: src/Labels.php:266
+#: src/Labels.php:281
 msgid ""
 "This device is no longer in the list: already converted, or changed since"
 msgstr ""
 
-#: src/Labels.php:269
+#: src/Labels.php:284
 msgid "You cannot update this unmanaged asset"
 msgstr ""
 
-#: src/Labels.php:271
+#: src/Labels.php:286
 msgid "Several phones already have this MAC address: keep only one first"
 msgstr ""
 
-#: src/Labels.php:275
+#: src/Labels.php:290
 msgid ""
 "The phone with this MAC address is in the trash bin: restore it or delete it "
 "first"
 msgstr ""
 
-#: src/Labels.php:279
+#: src/Labels.php:294
 msgid "Something changed since the preview: preview it again"
 msgstr ""
 
-#: src/Labels.php:283
+#: src/Labels.php:298
 msgid ""
 "GLPI refused the conversion: nothing was changed. See the PHP error log of "
 "GLPI."
 msgstr ""
 
-#: src/Labels.php:286
+#: src/Labels.php:301
 msgid "Unmanaged asset converted to a phone"
 msgstr ""
 
-#: src/Labels.php:287
+#: src/Labels.php:302
 msgid "Known phone completed"
 msgstr ""
 
-#: src/Labels.php:295
+#: src/Labels.php:310
 msgid "New phone"
 msgstr ""
 
-#: src/Labels.php:296
+#: src/Labels.php:311
 msgid "Known phone to complete"
 msgstr ""
 
-#: src/Labels.php:305
+#: src/Labels.php:320
 msgid "The file is empty."
 msgstr ""
 
-#: src/Labels.php:306
+#: src/Labels.php:321
 msgid "The file is larger than 2 MB."
 msgstr ""
 
-#: src/Labels.php:307
+#: src/Labels.php:322
 msgid "The file has more than 5000 phones."
 msgstr ""
 
-#: src/Labels.php:309
+#: src/Labels.php:324
 msgid ""
 "No \"MAC address\" or \"Serial number\" column was found in the first line."
 msgstr ""
 
-#: src/Labels.php:313
+#: src/Labels.php:328
 msgid "The file could not be received. Choose it again."
 msgstr ""
 
-#: src/Labels.php:317
+#: src/Labels.php:332
 msgid "Only CSV files (.csv or .txt, plain text) are accepted."
 msgstr ""
 
-#: src/Labels.php:321 templates/menu.html.twig
+#: src/Labels.php:336 templates/menu.html.twig
 msgid "This preview has expired. Choose the file again."
 msgstr ""
 
-#: src/Labels.php:336
+#: src/Labels.php:351
 msgid "Unexpected error during the import: see the PHP error log of GLPI."
 msgstr ""
 
-#: src/Labels.php:351
+#: src/Labels.php:366
 msgid ""
 "FreePBX is not set up: fill in its address, client ID and secret in the "
 "plugin settings."
 msgstr ""
 
-#: src/Labels.php:355
+#: src/Labels.php:370
 msgid ""
 "FreePBX uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin "
 "settings."
 msgstr ""
 
-#: src/Labels.php:359
+#: src/Labels.php:374
 msgid ""
 "GLPI does not allow requests to this FreePBX address (server-side URL "
 "allowlist of GLPI)."
 msgstr ""
 
-#: src/Labels.php:364 src/Labels.php:432 src/Labels.php:468 src/Labels.php:504
+#: src/Labels.php:379 src/Labels.php:447 src/Labels.php:483 src/Labels.php:519
 #, php-format
 msgid ""
 "GLPI refuses private network addresses: add %1$s to %2$s in config/"
 "local_define.php."
 msgstr ""
 
-#: src/Labels.php:371
+#: src/Labels.php:386
 msgid ""
 "FreePBX could not be reached. Check its address and that GLPI can reach it."
 msgstr ""
 
-#: src/Labels.php:375
+#: src/Labels.php:390
 msgid ""
 "FreePBX refused the client ID or secret. Check the API application (scope "
 "gql:core) in FreePBX."
 msgstr ""
 
-#: src/Labels.php:379
+#: src/Labels.php:394
 msgid ""
 "FreePBX sent an unexpected answer. Check that the API module is up to date."
 msgstr ""
 
-#: src/Labels.php:383
+#: src/Labels.php:398
 msgid ""
 "Asterisk is not set up: fill in its host, AMI user and secret in the plugin "
 "settings."
 msgstr ""
 
-#: src/Labels.php:387
+#: src/Labels.php:402
 msgid ""
 "Asterisk could not be reached. Check the host, the AMI port (5038) and the "
 "firewall."
 msgstr ""
 
-#: src/Labels.php:391
+#: src/Labels.php:406
 msgid ""
 "The TLS connection to Asterisk failed. Check the certificate of the AMI "
 "(port 5039 by default)."
 msgstr ""
 
-#: src/Labels.php:395
+#: src/Labels.php:410
 msgid "The server at this address and port is not the AMI of Asterisk."
 msgstr ""
 
-#: src/Labels.php:399
+#: src/Labels.php:414
 msgid ""
 "Asterisk refused the AMI user or secret (manager.conf, and permit lines for "
 "the GLPI server)."
 msgstr ""
 
-#: src/Labels.php:403
+#: src/Labels.php:418
 msgid ""
 "The AMI user may not list the contacts: give it write = system in "
 "manager.conf."
 msgstr ""
 
-#: src/Labels.php:407
+#: src/Labels.php:422
 msgid ""
 "Asterisk does not know PJSIPShowContacts: the PJSIP channel driver "
 "(res_pjsip) is required."
 msgstr ""
 
-#: src/Labels.php:411
+#: src/Labels.php:426
 msgid "Asterisk did not answer in time."
 msgstr ""
 
-#: src/Labels.php:415
+#: src/Labels.php:430
 msgid "Asterisk sent an unexpected answer."
 msgstr ""
 
-#: src/Labels.php:419
+#: src/Labels.php:434
 msgid ""
 "Wazo is not set up: fill in its address, user and password in the plugin "
 "settings."
 msgstr ""
 
-#: src/Labels.php:423
+#: src/Labels.php:438
 msgid ""
 "Wazo uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin settings."
 msgstr ""
 
-#: src/Labels.php:427
+#: src/Labels.php:442
 msgid ""
 "GLPI does not allow requests to this Wazo address (server-side URL allowlist "
 "of GLPI)."
 msgstr ""
 
-#: src/Labels.php:439
+#: src/Labels.php:454
 msgid ""
 "Wazo could not be reached. Check its address and that GLPI can reach it."
 msgstr ""
 
-#: src/Labels.php:443
+#: src/Labels.php:458
 msgid "Wazo refused the user or password (wazo-auth)."
 msgstr ""
 
-#: src/Labels.php:447
+#: src/Labels.php:462
 msgid ""
 "The Wazo user may not read the devices, lines or users: its policy needs "
 "confd.devices.read, confd.lines.read and confd.users.read, and the tenant "
 "must be its own or a sub-tenant."
 msgstr ""
 
-#: src/Labels.php:451
+#: src/Labels.php:466
 msgid ""
 "Wazo sent an unexpected answer. Check that the address is the one of the "
 "Wazo server, without /api."
 msgstr ""
 
-#: src/Labels.php:455
+#: src/Labels.php:470
 msgid ""
 "3CX is not set up: fill in its address, API client ID and API key in the "
 "plugin settings."
 msgstr ""
 
-#: src/Labels.php:459
+#: src/Labels.php:474
 msgid ""
 "3CX uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin settings."
 msgstr ""
 
-#: src/Labels.php:463
+#: src/Labels.php:478
 msgid ""
 "GLPI does not allow requests to this 3CX address (server-side URL allowlist "
 "of GLPI)."
 msgstr ""
 
-#: src/Labels.php:475
+#: src/Labels.php:490
 msgid "3CX could not be reached. Check its address and that GLPI can reach it."
 msgstr ""
 
-#: src/Labels.php:479
+#: src/Labels.php:494
 msgid ""
 "3CX refused the API client ID or API key (Admin Console, Integrations, API)."
 msgstr ""
 
-#: src/Labels.php:483
+#: src/Labels.php:498
 msgid ""
 "The 3CX API client may not read the phones or users: check the 3CX "
 "Configuration API Access box and give it a role that can read them (System "
 "Owner or System Admin for the whole system)."
 msgstr ""
 
-#: src/Labels.php:487
+#: src/Labels.php:502
 msgid ""
 "3CX sent an unexpected answer. Check that the address is the one of the 3CX "
 "web client, without /xapi, and that the 3CX license includes the "
 "Configuration API (8SC or higher)."
 msgstr ""
 
-#: src/Labels.php:491
+#: src/Labels.php:506
 msgid ""
 "Yeastar is not set up: fill in its edition, address, Client ID and Client "
 "Secret in the plugin settings."
 msgstr ""
 
-#: src/Labels.php:495
+#: src/Labels.php:510
 msgid ""
 "Yeastar uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin "
 "settings (never possible with the Cloud Edition)."
 msgstr ""
 
-#: src/Labels.php:499
+#: src/Labels.php:514
 msgid ""
 "GLPI does not allow requests to this Yeastar address (server-side URL "
 "allowlist of GLPI)."
 msgstr ""
 
-#: src/Labels.php:511
+#: src/Labels.php:526
 msgid ""
 "Yeastar could not be reached. Check its address, its port (8088 by default, "
 "none for the Cloud Edition) and its HTTPS certificate."
 msgstr ""
 
-#: src/Labels.php:515
+#: src/Labels.php:530
 msgid ""
 "Yeastar did not give an access token. Check the Client ID and Client Secret "
 "(Integrations, API). If they are right, 8 tokens may already be in use: try "
 "again in 30 minutes."
 msgstr ""
 
-#: src/Labels.php:519
+#: src/Labels.php:534
 msgid ""
 "Yeastar refuses the address of the GLPI server: add it to the permitted IP "
 "addresses (Integrations, API, IP Restriction), or unblock it on the PBX."
 msgstr ""
 
-#: src/Labels.php:523
+#: src/Labels.php:538
 msgid "The API of Yeastar is turned off: turn it on in Integrations, API."
 msgstr ""
 
-#: src/Labels.php:527
+#: src/Labels.php:542
 msgid ""
 "Yeastar refused to give this information: a feature is turned off, or the "
 "API may not read it."
 msgstr ""
 
-#: src/Labels.php:531
+#: src/Labels.php:546
 msgid ""
 "This Yeastar PBX does not know one of the API requests of the plugin: update "
 "its firmware."
 msgstr ""
 
-#: src/Labels.php:535
+#: src/Labels.php:550
 msgid ""
 "Yeastar sent an unexpected answer. Check that the address is the one of the "
 "web portal of the PBX, without /openapi."
 msgstr ""
 
-#: src/Labels.php:545
+#: src/Labels.php:560
 msgid "Registered"
 msgstr ""
 
-#: src/Labels.php:546
+#: src/Labels.php:561
 msgid "Absent"
 msgstr ""
 
-#: src/Labels.php:547 src/Labels.php:557
+#: src/Labels.php:562 src/Labels.php:572
 msgid "Unknown"
 msgstr ""
 
-#: src/Labels.php:555
+#: src/Labels.php:570
 msgid "Late"
 msgstr ""
 
-#: src/Labels.php:556 templates/_plugin_version.html.twig
+#: src/Labels.php:571 templates/_plugin_version.html.twig
 msgid "Up to date"
 msgstr ""
 
-#: src/Labels.php:565
+#: src/Labels.php:580
 msgid "Phone without model"
 msgstr ""
 
-#: src/Labels.php:566
+#: src/Labels.php:581
 msgid "No reference version for this model"
 msgstr ""
 
-#: src/Labels.php:567
+#: src/Labels.php:582
 msgid "Firmware not given by the source"
 msgstr ""
 
-#: src/Labels.php:568
+#: src/Labels.php:583
 msgid "The two versions cannot be compared"
 msgstr ""
 
-#: src/Labels.php:576
+#: src/Labels.php:591
 msgid "Update ticket created."
 msgstr ""
 
-#: src/Labels.php:577 templates/_firmware.html.twig
+#: src/Labels.php:592 templates/_firmware.html.twig
 msgid "A ticket is already open for this model."
 msgstr ""
 
-#: src/Labels.php:578
+#: src/Labels.php:593
 msgid "No late phone of this model."
 msgstr ""
 
-#: src/Labels.php:579
+#: src/Labels.php:594
 msgid "You may not create this ticket in the current entity."
 msgstr ""
 
-#: src/Labels.php:580
+#: src/Labels.php:595
 msgid "A ticket is being created. Try again in a moment."
 msgstr ""
 
-#: src/Labels.php:581
+#: src/Labels.php:596
 msgid "The ticket could not be created."
 msgstr ""
 
-#: src/Labels.php:589
+#: src/Labels.php:604
 #, php-format
 msgid ""
 "%s: connection not changed, because the server address changed. Enter the "
 "secret again: a saved secret is only used with the server it was entered for."
 msgstr ""
 
-#: src/Labels.php:598
+#: src/Labels.php:613
 msgid "Invalid release date: not saved."
 msgstr ""
 
-#: src/Labels.php:599
+#: src/Labels.php:614
 msgid "Release notes link not saved: only https addresses are accepted."
 msgstr ""
 
-#: src/Labels.php:600
+#: src/Labels.php:615
 msgid "A date or a link without a reference version is not saved."
 msgstr ""
 
@@ -1089,6 +1103,10 @@ msgstr ""
 
 #: templates/_numbers.html.twig
 msgid "No trunk or public number yet"
+msgstr ""
+
+#: templates/_numbers.html.twig
+msgid "Not given by the source"
 msgstr ""
 
 #: templates/_numbers.html.twig
@@ -1454,12 +1472,6 @@ msgstr ""
 
 #: templates/config.html.twig
 msgid "FreePBX address"
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"FreePBX only gives the inbound routes: its API exposes neither the trunks "
-"nor the link between a number and a trunk."
 msgstr ""
 
 #: templates/config.html.twig

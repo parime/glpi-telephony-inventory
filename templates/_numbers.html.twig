@@ -72,6 +72,10 @@
       </div>
    </form>
 
+   {% for limit in limits %}
+      <div class="alert alert-info"><i class="ti ti-info-circle me-1"></i>{{ limit }}</div>
+   {% endfor %}
+
    <div class="card">
       <div class="card-header">
          <h3 class="card-title"><i class="ti ti-phone-calling me-2"></i>{{ __('Trunks and public numbers', 'telephonyinventory') }}</h3>
@@ -112,7 +116,7 @@
                            {% elseif row.kind == 'trunk' %}
                               {{ row.host }}
                               {% if row.channels > 0 %}<div class="small text-muted">{{ line_fields.channels }} : {{ row.channels }}</div>{% endif %}
-                           {% else %}-{% endif %}
+                           {% else %}<span class="text-muted">{{ __('Not given by the source', 'telephonyinventory') }}</span>{% endif %}
                         </td>
                         <td>
                            {% if row.phone_url %}<a href="{{ row.phone_url }}" class="text-decoration-underline">{{ row.destination }}</a>{% else %}{{ row.destination ?: '-' }}{% endif %}

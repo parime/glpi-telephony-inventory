@@ -278,6 +278,11 @@ final class LineView
             'rows'         => array_slice($shown, 0, self::DISPLAY_LIMIT),
             'total'        => count($shown),
             'any_line'     => $rows !== [],
+            // Ce que les sources des lignes affichées ne donnent pas.
+            'limits'       => array_values(array_filter(array_map(
+                Labels::lineLimit(...),
+                array_unique(array_column($shown, 'source'))
+            ), static fn (string $limit): bool => $limit !== '')),
             'export_query' => http_build_query(array_filter(
                 $filters,
                 static fn (mixed $value): bool => $value !== '' && $value !== -1

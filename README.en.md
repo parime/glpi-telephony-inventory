@@ -133,6 +133,7 @@ An update never changes rights already set.
   export. The IPBX does not give the operator: it is set when the name of a **line operator** of GLPI is
   in the name or host of the trunk, otherwise choose it on the line of the trunk; with 3CX and Yeastar, its numbers
   take it at the next import.
+  With FreePBX and Wazo, which do not link a number to a trunk, choose it on the line of each number.
 - **Import log** tab: who imported which file, when, and the refused lines; each import is marked
   "manual" or "automatic".
 - **Scheduled import** (block of each source tab in the plugin configuration, disabled by default): a

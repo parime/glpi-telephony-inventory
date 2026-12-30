@@ -368,6 +368,24 @@ final class LineImportTest extends IntegrationTestCase
         $this->assertSame([1, 0, 0, 1], self::counts($result));
         $journal = TemplateRenderer::getInstance()->render('@telephonyinventory/menu.html.twig', MenuPage::data(MenuPage::TAB_JOURNAL));
         $this->assertStringContainsString('Wazo wazo.example.org', $journal);
+
+        // Ce que la source ne donne pas est dit dans l'aperçu et dans l'onglet Numéros.
+        $limit = htmlspecialchars(Labels::lineLimit(PhoneImporter::SOURCE_WAZO), ENT_QUOTES);
+        $this->assertStringContainsString($limit, $html);
+        $this->assertStringContainsString($limit, TemplateRenderer::getInstance()
+            ->render('@telephonyinventory/menu.html.twig', MenuPage::data(MenuPage::TAB_NUMBERS, '')));
+    }
+
+    public function testTheLimitsOfASourceAreStatedOnlyWhereTheyApply(): void
+    {
+        $this->assertNotSame('', Labels::lineLimit(PhoneImporter::SOURCE_FREEPBX));
+        $this->assertNotSame(
+            Labels::lineLimit(PhoneImporter::SOURCE_FREEPBX),
+            Labels::lineLimit(PhoneImporter::SOURCE_WAZO)
+        );
+        // 3CX et Yeastar donnent les trunks, les numéros et leur lien.
+        $this->assertSame('', Labels::lineLimit(PhoneImporter::SOURCE_3CX));
+        $this->assertSame('', Labels::lineLimit(PhoneImporter::SOURCE_YEASTAR));
     }
 
     public function testEveryCodeHasALabel(): void
