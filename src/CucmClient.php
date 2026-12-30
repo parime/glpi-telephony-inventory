@@ -308,7 +308,7 @@ final class CucmClient extends RestClient
      * Extension d'un appareil de RisPort70 si elle est sans ambiguïté : une seule ligne dans
      * LinesStatus, ou DirNumber réduit à un numéro (son format n'est pas documenté). '' sinon.
      */
-    private static function directoryNumber(\DOMXPath $xml, \DOMElement $device): string
+    private static function directoryNumber(\DOMDocument $xml, \DOMElement $device): string
     {
         $lines = SafeXml::all($xml, 'LinesStatus/item', $device);
         if (count($lines) > 1) {
@@ -323,7 +323,7 @@ final class CucmClient extends RestClient
     }
 
     /** Adresse IP de l'appareil : IPv4 d'abord, sinon IPv6. */
-    private static function address(\DOMXPath $xml, \DOMElement $device): string
+    private static function address(\DOMDocument $xml, \DOMElement $device): string
     {
         $found = [];
         foreach (SafeXml::all($xml, 'IPAddress/item', $device) as $address) {
@@ -342,7 +342,7 @@ final class CucmClient extends RestClient
     }
 
     /** @throws CucmError */
-    private function axl(string $operation, string $body): \DOMXPath
+    private function axl(string $operation, string $body): \DOMDocument
     {
         $version = in_array($this->version, self::VERSIONS, true) ? $this->version : self::DEFAULT_VERSION;
         $xml = $this->soap(
@@ -373,7 +373,7 @@ final class CucmClient extends RestClient
         string $namespace,
         string $operation,
         string $body
-    ): \DOMXPath {
+    ): \DOMDocument {
         if (($this->clock)() >= $this->deadline) {
             throw new CucmError(self::ERROR_TIMEOUT, $operation);
         }

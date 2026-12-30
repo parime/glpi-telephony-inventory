@@ -26,7 +26,7 @@ namespace GlpiPlugin\Telephonyinventory;
 final class SafeXml
 {
     /** Document lu, null s'il est illisible ou s'il contient une déclaration de type. */
-    public static function parse(string $xml): ?\DOMXPath
+    public static function parse(string $xml): ?\DOMDocument
     {
         if ($xml === '' || stripos($xml, '<!DOCTYPE') !== false || stripos($xml, '<!ENTITY') !== false) {
             return null;
@@ -42,32 +42,40 @@ final class SafeXml
         }
 
         // Second contrôle après lecture : un autre encodage (UTF-16) cacherait la déclaration.
-        return $loaded && $document->doctype === null ? new \DOMXPath($document) : null;
+        return $loaded && $document->doctype === null ? $document : null;
     }
 
     /**
-     * Éléments d'un chemin de noms locaux (« return/phone »), sous $from ou n'importe où.
+     * Éléments d'un chemin de noms locaux (« return/phone »), enfants de $from ; sans $from, le premier
+     * nom est cherché dans tout le document.
      *
      * @return list<\DOMElement>
      */
-    public static function all(\DOMXPath $xpath, string $path, ?\DOMElement $from = null): array
+    public static function all(\DOMDocument $document, string $path, ?\DOMElement $from = null): array
     {
-        $steps = array_map(
-            static fn (string $name): string => '*[local-name()="' . $name . '"]',
-            explode('/', $path)
-        );
-        $nodes = $xpath->query(($from === null ? '//' : './') . implode('/', $steps), $from);
+        $names = explode('/', $path);
+        $found = $from === null
+            ? iterator_to_array($document->getElementsByTagNameNS('*', array_shift($names)), false)
+            : [$from];
+        foreach ($names as $name) {
+            $children = [];
+            foreach ($found as $element) {
+                foreach ($element->childNodes as $child) {
+                    if ($child instanceof \DOMElement && $child->localName === $name) {
+                        $children[] = $child;
+                    }
+                }
+            }
+            $found = $children;
+        }
 
-        return $nodes === false ? [] : array_values(array_filter(
-            iterator_to_array($nodes, false),
-            static fn (mixed $node): bool => $node instanceof \DOMElement
-        ));
+        return $found;
     }
 
     /** Texte du premier élément d'un chemin sous $from, '' s'il manque ; tronqué à $max caractères. */
-    public static function text(\DOMXPath $xpath, string $path, \DOMElement $from, int $max = 255): string
+    public static function text(\DOMDocument $document, string $path, \DOMElement $from, int $max = 255): string
     {
-        $found = self::all($xpath, $path, $from);
+        $found = self::all($document, $path, $from);
 
         return $found === [] ? '' : mb_substr(trim($found[0]->textContent), 0, $max);
     }
