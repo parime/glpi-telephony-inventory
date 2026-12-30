@@ -109,6 +109,7 @@
                {{ fields.sliderField('freepbx_allow_http', values.freepbx_allow_http, __('Allow unencrypted HTTP', 'telephonyinventory'), {
                   'add_field_html': '<div class="form-hint">' ~ __('Off: only HTTPS addresses are read. Turn it on only for a test network: the secret and the token would travel in clear text.', 'telephonyinventory')|e ~ '</div>',
                }) }}
+               {% include '@telephonyinventory/_lines_option.html.twig' with {prefix: 'freepbx', values: values, note: __('FreePBX only gives the inbound routes: its API exposes neither the trunks nor the link between a number and a trunk.', 'telephonyinventory')} %}
                {% if scheduled is defined %}
                   {% include '@telephonyinventory/_scheduled_import.html.twig' with {prefix: 'freepbx', state: scheduled.freepbx, values: values} %}
                {% endif %}
@@ -169,6 +170,7 @@
                {{ fields.sliderField('wazo_allow_http', values.wazo_allow_http, __('Allow unencrypted HTTP', 'telephonyinventory'), {
                   'add_field_html': '<div class="form-hint">' ~ __('Off: only HTTPS addresses are read. Turn it on only for a test network: the password and the token would travel in clear text.', 'telephonyinventory')|e ~ '</div>',
                }) }}
+               {% include '@telephonyinventory/_lines_option.html.twig' with {prefix: 'wazo', values: values, note: __('The Wazo user also needs confd.trunks.read, confd.incalls.read, confd.extensions.read and, for the status of the trunks, calld.trunks.read. Wazo does not link a number to a trunk.', 'telephonyinventory')} %}
                {% if scheduled is defined %}
                   {% include '@telephonyinventory/_scheduled_import.html.twig' with {prefix: 'wazo', state: scheduled.wazo, values: values} %}
                {% endif %}
@@ -195,6 +197,7 @@
                {{ fields.sliderField('threecx_allow_http', values.threecx_allow_http, __('Allow unencrypted HTTP', 'telephonyinventory'), {
                   'add_field_html': '<div class="form-hint">' ~ __('Off: only HTTPS addresses are read. Turn it on only for a test network: the API key and the token would travel in clear text.', 'telephonyinventory')|e ~ '</div>',
                }) }}
+               {% include '@telephonyinventory/_lines_option.html.twig' with {prefix: 'threecx', values: values, note: __('3CX gives the trunks, their status, their simultaneous calls and their numbers, with the destination during office hours.', 'telephonyinventory')} %}
                {% if scheduled is defined %}
                   {% include '@telephonyinventory/_scheduled_import.html.twig' with {prefix: 'threecx', state: scheduled.threecx, values: values} %}
                {% endif %}

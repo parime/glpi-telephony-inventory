@@ -121,7 +121,136 @@ final class Labels
                 'Phone of another entity than the one of the source',
                 'telephonyinventory'
             ),
-        ] + self::conversionReasons();
+        ] + self::conversionReasons() + self::lineReasons();
+    }
+
+    /** @return array<string, string> trunks et numéros publics (#55) */
+    public static function lineReasons(): array
+    {
+        return [
+            LineRecord::REJECT_NUMBER            => __('Inbound route without a usable number', 'telephonyinventory'),
+            LineRecord::REJECT_TRUNK             => __('Trunk without a valid identifier', 'telephonyinventory'),
+            LineRecord::REJECT_DUPLICATE         => __('Same number already read', 'telephonyinventory'),
+            LineRecord::REJECT_CALLER            => __(
+                'Route for one caller only: the general route of this number is kept',
+                'telephonyinventory'
+            ),
+            LineImporter::REFUSE_NO_UPDATE_RIGHT => __('You cannot update this line', 'telephonyinventory'),
+            LineImporter::REFUSE_NO_CREATE_RIGHT => __('You cannot create a line in this entity', 'telephonyinventory'),
+            LineImporter::REFUSE_IN_BIN          => __(
+                'This line is in the trash bin: restore it or delete it first',
+                'telephonyinventory'
+            ),
+            LineImporter::REFUSE_SEVERAL         => __(
+                'Several lines already have this number: keep only one first',
+                'telephonyinventory'
+            ),
+            LineImporter::REFUSE_OTHER_SOURCE    => __(
+                'This line already comes from another source or another trunk',
+                'telephonyinventory'
+            ),
+            LineImporter::LOG_GONE               => __(
+                'No longer given by the source: line kept in GLPI',
+                'telephonyinventory'
+            ),
+        ];
+    }
+
+    /** @return array<string, string> */
+    public static function lineKinds(): array
+    {
+        return [
+            LineRecord::TRUNK => __('SIP trunk', 'telephonyinventory'),
+            LineRecord::DID   => __('Public number (DID)', 'telephonyinventory'),
+        ];
+    }
+
+    /** @return array<string, string> */
+    public static function lineFields(): array
+    {
+        return [
+            'name'         => __('Number or trunk', 'telephonyinventory'),
+            'operator'     => \LineOperator::getTypeName(1),
+            'user'         => __('User'),
+            'trunk'        => __('Trunk', 'telephonyinventory'),
+            'destination'  => __('Destination', 'telephonyinventory'),
+            'host'         => __('Host', 'telephonyinventory'),
+            'channels'     => __('Simultaneous calls', 'telephonyinventory'),
+            'registration' => __('Trunk status', 'telephonyinventory'),
+            'source'       => __('Source', 'telephonyinventory'),
+            'last_seen'    => __('Last read', 'telephonyinventory'),
+        ];
+    }
+
+    /** @return array<string, string> */
+    public static function registrations(): array
+    {
+        return [
+            LineRecord::ONLINE  => __('Connected', 'telephonyinventory'),
+            LineRecord::OFFLINE => __('Not connected', 'telephonyinventory'),
+        ];
+    }
+
+    /** @return array<string, string> */
+    public static function lineStatuses(): array
+    {
+        return self::registrations() + [
+            LineView::UNKNOWN_EXTENSION => __('Extension not found', 'telephonyinventory'),
+            LineView::UNROUTED          => __('No destination', 'telephonyinventory'),
+            LineView::GONE              => __('No longer in the source', 'telephonyinventory'),
+            LineView::NO_STATE          => __('Status not given', 'telephonyinventory'),
+            LineView::ROUTED            => __('Routed', 'telephonyinventory'),
+        ];
+    }
+
+    /**
+     * Destination d'un numéro public en une ligne : type, numéro et nom.
+     *
+     * @param array<string, mixed> $values
+     */
+    public static function destination(array $values): string
+    {
+        $types = [
+            LineRecord::TO_NOTHING    => __('No destination', 'telephonyinventory'),
+            LineRecord::TO_EXTENSION  => __('Extension', 'telephonyinventory'),
+            LineRecord::TO_VOICEMAIL  => __('Voicemail', 'telephonyinventory'),
+            LineRecord::TO_GROUP      => __('Ring group', 'telephonyinventory'),
+            LineRecord::TO_QUEUE      => __('Queue', 'telephonyinventory'),
+            LineRecord::TO_IVR        => __('Voice menu (IVR)', 'telephonyinventory'),
+            LineRecord::TO_CONFERENCE => __('Conference', 'telephonyinventory'),
+            LineRecord::TO_FAX        => __('Fax', 'telephonyinventory'),
+            LineRecord::TO_EXTERNAL   => __('External number', 'telephonyinventory'),
+            LineRecord::TO_HANGUP     => __('Hang up', 'telephonyinventory'),
+            LineRecord::TO_OTHER      => __('Other destination', 'telephonyinventory'),
+        ];
+
+        return implode(' ', array_filter(
+            [$types[$values['dest_type']] ?? '', (string) $values['dest_number'], (string) $values['dest_name']],
+            static fn (string $part): bool => $part !== ''
+        ));
+    }
+
+    /**
+     * Échecs de lecture des trunks et numéros : ceux de la source, avec les droits propres à cette lecture.
+     *
+     * @return array<string, string>
+     */
+    public static function lineSourceErrors(): array
+    {
+        return [
+            FreePbxClient::ERROR_RESPONSE   => __(
+                'FreePBX sent an unexpected answer. Check that the API application has the gql:core scope, which includes the inbound routes.',
+                'telephonyinventory'
+            ),
+            WazoClient::ERROR_PERMISSION    => __(
+                'The Wazo user may not read the trunks or numbers: its policy needs confd.trunks.read, confd.incalls.read, confd.extensions.read and confd.users.read (and calld.trunks.read for the status of the trunks).',
+                'telephonyinventory'
+            ),
+            ThreeCxClient::ERROR_PERMISSION => __(
+                'The 3CX API client may not read the trunks, numbers or users: give it a role that can read the whole system (System Owner or System Admin).',
+                'telephonyinventory'
+            ),
+        ] + self::sourceErrors();
     }
 
     /** @return array<string, string> refus et résultats de la conversion des actifs non gérés (#49) */

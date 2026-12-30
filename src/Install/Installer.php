@@ -38,6 +38,9 @@ final class Installer
     /** Firmware de référence par modèle de téléphone (#51) et dernier ticket de mise à jour. */
     public const FIRMWARES = 'glpi_plugin_telephonyinventory_firmwares';
 
+    /** Ce que les sources disent de chaque trunk et numéro public (#55), une ligne par ligne de GLPI. */
+    public const LINES = 'glpi_plugin_telephonyinventory_lines';
+
     public static function install(Migration $migration): void
     {
         global $DB;
@@ -101,6 +104,32 @@ final class Installer
                 UNIQUE KEY `phonemodels_id` (`phonemodels_id`)
             ) ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation} ROW_FORMAT=DYNAMIC");
         }
+        if (!$DB->tableExists(self::LINES)) {
+            $DB->doQuery("CREATE TABLE `" . self::LINES . "` (
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `lines_id` int {$sign} NOT NULL DEFAULT 0,
+                `source` varchar(32) NOT NULL DEFAULT '',
+                `source_key` varchar(255) NOT NULL DEFAULT '',
+                `kind` varchar(16) NOT NULL DEFAULT '',
+                `trunk_key` varchar(255) NOT NULL DEFAULT '',
+                `host` varchar(255) NOT NULL DEFAULT '',
+                `channels` int NOT NULL DEFAULT 0,
+                `registration` varchar(16) NOT NULL DEFAULT '',
+                `dest_type` varchar(16) NOT NULL DEFAULT '',
+                `dest_number` varchar(64) NOT NULL DEFAULT '',
+                `dest_name` varchar(255) NOT NULL DEFAULT '',
+                `dest_unknown` tinyint NOT NULL DEFAULT 0,
+                `written_operators_id` int {$sign} NOT NULL DEFAULT 0,
+                `written_users_id` int {$sign} NOT NULL DEFAULT 0,
+                `is_gone` tinyint NOT NULL DEFAULT 0,
+                `last_seen` timestamp NULL DEFAULT NULL,
+                `plugin_telephonyinventory_imports_id` int {$sign} NOT NULL DEFAULT 0,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `lines_id` (`lines_id`),
+                KEY `source_key` (`source_key`),
+                KEY `source` (`source`)
+            ) ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation} ROW_FORMAT=DYNAMIC");
+        }
         // Lot Asterisk (#24) : User-Agent SIP du poste, pour une table créée par une version antérieure.
         $migration->addField(self::PHONES, 'user_agent', "varchar(255) NOT NULL DEFAULT ''", ['after' => 'firmware']);
         // Import planifié (#50) : import automatique ou manuel, postes à confirmer, échec de lecture.
@@ -118,7 +147,7 @@ final class Installer
 
         \CronTask::unregister('telephonyinventory');
         Notifications::uninstall();
-        foreach ([self::PHONES, self::IMPORTS, self::FIRMWARES] as $table) {
+        foreach ([self::PHONES, self::IMPORTS, self::FIRMWARES, self::LINES] as $table) {
             if ($DB->tableExists($table)) {
                 $DB->doQuery("DROP TABLE `" . $table . "`");
             }

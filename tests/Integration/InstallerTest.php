@@ -34,7 +34,8 @@ final class InstallerTest extends IntegrationTestCase
     {
         global $DB;
 
-        if (countElementsInTable(Installer::PHONES) + countElementsInTable(Installer::IMPORTS) > 0) {
+        if (countElementsInTable(Installer::PHONES) + countElementsInTable(Installer::IMPORTS)
+            + countElementsInTable(Installer::LINES) > 0) {
             $this->markTestSkipped('This instance holds plugin data: it is not uninstalled.');
         }
         // GLPI refuse le DDL dans une transaction : celle du test, vide, est close puis rouverte.
@@ -45,6 +46,7 @@ final class InstallerTest extends IntegrationTestCase
             $DB->clearSchemaCache();
             $this->assertFalse($DB->tableExists(Installer::IMPORTS));
             $this->assertFalse($DB->tableExists(Installer::FIRMWARES));
+            $this->assertFalse($DB->tableExists(Installer::LINES));
             $this->assertSame([0, 0, 0], self::declared());
 
             Installer::install($migration());
@@ -58,6 +60,7 @@ final class InstallerTest extends IntegrationTestCase
 
         $this->assertTrue($DB->tableExists(Installer::PHONES));
         $this->assertTrue($DB->tableExists(Installer::FIRMWARES));
+        $this->assertTrue($DB->tableExists(Installer::LINES));
         foreach (['automatic', 'pending', 'error'] as $field) {
             $this->assertTrue($DB->fieldExists(Installer::IMPORTS, $field), $field);
         }

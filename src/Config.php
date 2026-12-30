@@ -69,6 +69,10 @@ final class Config
         'threecx_client_id'     => '',
         'threecx_client_secret' => '',
         'threecx_allow_http'    => '0',
+        // Trunks et numéros publics (#55), par source : lecture désactivée par défaut. Puis les types de
+        // ligne créés au premier import, qui peuvent être renommés dans GLPI.
+        'freepbx_lines'         => '0', 'wazo_lines' => '0', 'threecx_lines' => '0',
+        'linetype_trunk'        => '0', 'linetype_did' => '0',
         // Import planifié (#50), par source : créer les postes inconnus, entité des nouveaux postes,
         // notification ; puis deux états tenus par la tâche (premier échec, liste à confirmer).
         // L'activation et la fréquence sont celles de l'action automatique de GLPI.
@@ -160,6 +164,12 @@ final class Config
         }
         if (isset($input['public_notify'])) {
             $values['public_notify'] = empty($input['public_notify']) ? '0' : '1';
+        }
+        foreach (LineSource::ALL as $source) {
+            $field = IpbxSource::prefix($source) . '_lines';
+            if (isset($input[$field])) {
+                $values[$field] = empty($input[$field]) ? '0' : '1';
+            }
         }
         $values += self::networkPhones($input);
         foreach (self::SECRET_FIELDS as $prefix) {
@@ -273,6 +283,12 @@ final class Config
             $values[IpbxSource::prefix($source) . '_auto_' . $key] = $value;
         }
         \Config::setConfigurationValues(self::CONTEXT, $values);
+    }
+
+    /** Type de ligne créé par le plugin pour les trunks ou les numéros publics. */
+    public static function setLineType(string $kind, int $id): void
+    {
+        \Config::setConfigurationValues(self::CONTEXT, ['linetype_' . $kind => (string) $id]);
     }
 
     /** Secret du client FreePBX en clair, pour l'appel à l'API seulement ; vide s'il manque. */

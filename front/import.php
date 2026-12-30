@@ -21,6 +21,8 @@ use GlpiPlugin\Telephonyinventory\ImportBusy;
 use GlpiPlugin\Telephonyinventory\ImportUpload;
 use GlpiPlugin\Telephonyinventory\IpbxSource;
 use GlpiPlugin\Telephonyinventory\Labels;
+use GlpiPlugin\Telephonyinventory\LineImporter;
+use GlpiPlugin\Telephonyinventory\LineSource;
 use GlpiPlugin\Telephonyinventory\Menu;
 use GlpiPlugin\Telephonyinventory\NetworkPhones;
 use GlpiPlugin\Telephonyinventory\PhoneImporter;
@@ -65,7 +67,15 @@ if (isset($_POST['network_convert'])) {
     Html::redirect(Menu::getSearchURL() . '?tab=journal');
 }
 
-if (isset($_POST['preview']) || isset($_POST['freepbx']) || isset($_POST['asterisk']) || isset($_POST['wazo'])
+// Lecture des trunks et des numéros publics (#55) : seulement si l'option de la source est activée.
+$lineSource = '';
+foreach (LineSource::ALL as $source) {
+    if (isset($_POST[IpbxSource::prefix($source) . '_numbers']) && LineSource::isEnabled($source)) {
+        $lineSource = $source;
+    }
+}
+
+if ($lineSource !== '' || isset($_POST['preview']) || isset($_POST['freepbx']) || isset($_POST['asterisk']) || isset($_POST['wazo'])
     || isset($_POST['threecx'])) {
     $entityId = (int) ($_POST['entities_id'] ?? -1);
     if (!Session::haveAccessToEntity($entityId)) {
@@ -75,6 +85,19 @@ if (isset($_POST['preview']) || isset($_POST['freepbx']) || isset($_POST['asteri
             ERROR
         );
         Html::redirect($back);
+    }
+    if ($lineSource !== '') {
+        $read = null;
+        try {
+            $read = LineSource::read($lineSource);
+        } catch (FreePbxError | ThreeCxError | WazoError $e) {
+            Session::addMessageAfterRedirect(htmlescape(Labels::lineSourceErrors()[$e->reason]), false, ERROR);
+        }
+        if ($read === null) {
+            Html::redirect($back);
+        }
+        $token = ImportUpload::store($read['content'], $read['filename'], $entityId, $read['source']);
+        Html::redirect($back . '&preview=' . $token);
     }
     // Lecture d'un IPBX sur demande : réglages et secrets de la page du plugin, jamais du formulaire.
     foreach (IpbxSource::ALL as $source) {
@@ -117,19 +140,22 @@ if (isset($_POST['cancel']) || $stored === null) {
 }
 
 if (isset($_POST['confirm']) && Session::haveAccessToEntity($stored['entities_id'])) {
-    $read = ImportUpload::records($stored);
+    $lineSource = LineSource::of($stored['source']);
+    $read = $lineSource !== '' ? LineSource::records($stored) : ImportUpload::records($stored);
     if ($read['error'] !== null) {
         ImportUpload::forget();
         Session::addMessageAfterRedirect(htmlescape(Labels::fileErrors()[$read['error']]), false, ERROR);
         Html::redirect($back);
     }
     try {
-        $result = (new PhoneImporter($stored['entities_id']))->apply(
-            $read['records'],
-            $stored['source'],
-            $stored['filename'],
-            $read['rejected']
-        );
+        $result = $lineSource !== ''
+            ? (new LineImporter($stored['entities_id']))->apply($read['records'], $lineSource, $stored['filename'], $read['rejected'])
+            : (new PhoneImporter($stored['entities_id']))->apply(
+                $read['records'],
+                $stored['source'],
+                $stored['filename'],
+                $read['rejected']
+            );
     } catch (ImportBusy) {
         // L'aperçu reste en session : il suffit de confirmer à nouveau.
         Session::addMessageAfterRedirect(
@@ -140,7 +166,9 @@ if (isset($_POST['confirm']) && Session::haveAccessToEntity($stored['entities_id
         Html::redirect($back . '&preview=' . $token);
     }
     ImportUpload::forget();
-    ScheduledImport::succeeded($stored['source']);
+    if ($lineSource === '') {
+        ScheduledImport::succeeded($stored['source']);
+    }
     Session::addMessageAfterRedirect(htmlescape(sprintf(
         __('Import done: %1$d created, %2$d updated, %3$d unchanged, %4$d refused.', 'telephonyinventory'),
         $result['created'],
@@ -148,7 +176,13 @@ if (isset($_POST['confirm']) && Session::haveAccessToEntity($stored['entities_id
         $result['unchanged'],
         $result['rejected']
     )));
-    Html::redirect(Menu::getSearchURL() . '?tab=journal');
+    if (($result['gone'] ?? 0) > 0) {
+        Session::addMessageAfterRedirect(htmlescape(sprintf(
+            __('No longer given by the source: %d. These lines are kept in GLPI and reported in the Numbers tab.', 'telephonyinventory'),
+            $result['gone']
+        )), false, WARNING);
+    }
+    Html::redirect(Menu::getSearchURL() . '?tab=' . ($lineSource !== '' ? 'numbers' : 'journal'));
 }
 
 Html::redirect($back);

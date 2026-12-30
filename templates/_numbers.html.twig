@@ -1,0 +1,138 @@
+{#
+ # -------------------------------------------------------------------------
+ # Telephony inventory for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-telephony-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Onglet « Numéros » (#55) : trunks et numéros publics, compteurs par état, filtres et export. #}
+{% if not any_line %}
+   <div class="card">
+      <div class="card-body">
+         <div class="empty">
+            <div class="empty-icon"><i class="ti ti-phone-calling"></i></div>
+            <p class="empty-title">{{ __('No trunk or public number yet', 'telephonyinventory') }}</p>
+            <p class="empty-subtitle text-muted">{{ __('Read them from your IPBX: the Import tab has a button for each source where this option is on.', 'telephonyinventory') }}</p>
+            {% if can_import %}
+               <div class="empty-action">
+                  <a href="{{ import_tab_url }}" class="btn btn-primary"><i class="ti ti-file-import me-1"></i>{{ __('Open the Import tab', 'telephonyinventory') }}</a>
+               </div>
+            {% endif %}
+         </div>
+      </div>
+   </div>
+{% else %}
+   <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      {% for status, count in counts %}
+         {% include '@telephonyinventory/_badge.html.twig' with {kind: badges[status], label: statuses[status] ~ ' (' ~ count ~ ')'} %}
+      {% endfor %}
+   </div>
+
+   <form method="get" action="{{ menu_url }}" class="card card-sm mb-3">
+      <input type="hidden" name="tab" value="numbers" />
+      <div class="card-body row g-2 align-items-end">
+         <div class="col-md-4">
+            <label class="form-label" for="telephonyinventory-numbers-status">{{ __('Status') }}</label>
+            <select class="form-select" name="status" id="telephonyinventory-numbers-status">
+               <option value="">{{ __('All', 'telephonyinventory') }}</option>
+               <option value="check"{% if filters.status == 'check' %} selected{% endif %}>{{ __('To check', 'telephonyinventory') }}</option>
+               {% for id, name in statuses %}
+                  <option value="{{ id }}"{% if filters.status == id %} selected{% endif %}>{{ name }}</option>
+               {% endfor %}
+            </select>
+         </div>
+         {% for key, label in {'operator': line_fields.operator, 'entity': __('Entity')} %}
+            <div class="col-md-4">
+               <label class="form-label" for="telephonyinventory-numbers-{{ key }}">{{ label }}</label>
+               <select class="form-select" name="{{ key }}" id="telephonyinventory-numbers-{{ key }}">
+                  <option value="-1">{{ __('All', 'telephonyinventory') }}</option>
+                  {% if key == 'operator' %}
+                     <option value="0"{% if filters.operator == 0 %} selected{% endif %}>{{ __('No operator', 'telephonyinventory') }}</option>
+                  {% endif %}
+                  {% for id, name in attribute(options, key) %}
+                     <option value="{{ id }}"{% if attribute(filters, key) == id %} selected{% endif %}>{{ name }}</option>
+                  {% endfor %}
+               </select>
+            </div>
+         {% endfor %}
+         <div class="col-12 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary"><i class="ti ti-filter me-1"></i>{{ __('Filter', 'telephonyinventory') }}</button>
+            <a href="{{ export_url }}{% if export_query %}?{{ export_query }}{% endif %}" class="btn btn-outline-secondary">
+               <i class="ti ti-download me-1"></i>{{ __('Export to CSV', 'telephonyinventory') }}
+            </a>
+         </div>
+      </div>
+   </form>
+
+   <div class="card">
+      <div class="card-header">
+         <h3 class="card-title"><i class="ti ti-phone-calling me-2"></i>{{ __('Trunks and public numbers', 'telephonyinventory') }}</h3>
+         {% if total > rows|length %}
+            <div class="card-actions text-muted small">{{ __('First %1$d of %2$d lines shown: filter, or export to CSV to get them all.', 'telephonyinventory')|format(rows|length, total) }}</div>
+         {% endif %}
+      </div>
+      {% if rows is empty %}
+         <div class="card-body text-muted">{{ __('No line matches these filters.', 'telephonyinventory') }}</div>
+      {% else %}
+         <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+               <thead>
+                  <tr>
+                     <th>{{ line_fields.name }}</th>
+                     <th>{{ __('Status') }}</th>
+                     <th>{{ line_fields.operator }}</th>
+                     <th>{{ line_fields.trunk }}</th>
+                     <th>{{ line_fields.destination }}</th>
+                     <th>{{ line_fields.user }}</th>
+                     <th>{{ _n('Contract', 'Contracts', 2) }}</th>
+                     <th>{{ __('Entity') }}</th>
+                     <th>{{ line_fields.source }}</th>
+                  </tr>
+               </thead>
+               <tbody>
+                  {% for row in rows %}
+                     <tr>
+                        <td>
+                           <a href="{{ row.url }}" class="text-decoration-underline">{{ row.name }}</a>
+                           <div class="small text-muted">{{ kinds[row.kind] }}</div>
+                        </td>
+                        <td>{% include '@telephonyinventory/_badge.html.twig' with {kind: row.badge, label: statuses[row.status]} %}</td>
+                        <td>{{ row.operator ?: '-' }}</td>
+                        <td>
+                           {% if row.trunk_url %}
+                              <a href="{{ row.trunk_url }}" class="text-decoration-underline">{{ row.trunk }}</a>
+                           {% elseif row.kind == 'trunk' %}
+                              {{ row.host }}
+                              {% if row.channels > 0 %}<div class="small text-muted">{{ line_fields.channels }} : {{ row.channels }}</div>{% endif %}
+                           {% else %}-{% endif %}
+                        </td>
+                        <td>
+                           {% if row.phone_url %}<a href="{{ row.phone_url }}" class="text-decoration-underline">{{ row.destination }}</a>{% else %}{{ row.destination ?: '-' }}{% endif %}
+                        </td>
+                        <td>{{ row.user }}</td>
+                        <td>
+                           {% for contract in row.contracts %}
+                              <div><a href="{{ contract.url }}" class="text-decoration-underline">{{ contract.name }}</a></div>
+                           {% endfor %}
+                        </td>
+                        <td>{{ row.entity }}</td>
+                        <td>
+                           {{ row.source_name }}
+                           {% if row.last_seen %}<div class="small text-muted">{{ row.last_seen|formatted_datetime }}</div>{% endif %}
+                        </td>
+                     </tr>
+                  {% endfor %}
+               </tbody>
+            </table>
+         </div>
+      {% endif %}
+   </div>
+{% endif %}

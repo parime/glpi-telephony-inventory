@@ -28,7 +28,11 @@ use GlpiPlugin\Telephonyinventory\Compat\Http;
  *   access_token} :
  *   https://sangomakb.atlassian.net/wiki/spaces/FCD/pages/10354832/FreePBX+GraphQL+Provisioning+Tutorial
  * - requête fetchAllExtensions : POST /admin/api/api/gql, en-tête « Authorization: Bearer »
- *   (https://sangomakb.atlassian.net/wiki/spaces/PG/pages/25722965/Core+Module+GraphQL+APIs).
+ *   (https://sangomakb.atlassian.net/wiki/spaces/PG/pages/25722965/Core+Module+GraphQL+APIs) ;
+ * - requête allInboundRoutes (#55), « Fetch All Inbound Routes » de la même page : routes entrantes,
+ *   avec leur numéro public (extension) et leur destination. Les trunks ne sont pas exposés : la
+ *   classe Trunks du module Core est entièrement en commentaire
+ *   (https://github.com/FreePBX/core/blob/release/17.0/Api/Gql/Trunks.php).
  *
  * L'API ne donne ni adresse MAC, ni adresse IP, ni état d'enregistrement : seulement les extensions
  * et leur appareil (deviceId, tech, description). Appels par Compat\Http (client de GLPI, sans
@@ -43,6 +47,9 @@ final class FreePbxClient
     /** Seuls les champs utiles : jamais les mots de passe des extensions (password, extPassword). */
     public const QUERY = '{ fetchAllExtensions { status message totalCount extension { extensionId '
         . 'user { name } coreDevice { deviceId tech devicetype description } } } }';
+    /** Routes entrantes : seuls les champs lus. */
+    public const ROUTES_QUERY = '{ allInboundRoutes { inboundRoutes { extension cidnum description '
+        . 'destinationConnection } } }';
     /** Réponse lue au plus (environ 5000 postes). */
     public const MAX_BYTES = 4 * 1024 * 1024;
 
@@ -99,14 +106,67 @@ final class FreePbxClient
      */
     public function extensions(): array
     {
+        return $this->extensionsWith($this->open());
+    }
+
+    /**
+     * Routes entrantes et extensions de FreePBX (#55).
+     *
+     * @return array{routes: list<array<string, mixed>>, extensions: list<string>}
+     * @throws FreePbxError
+     */
+    public function lines(): array
+    {
+        $token = $this->open();
+        $routes = $this->fetch($token, self::ROUTES_QUERY, 'allInboundRoutes')['inboundRoutes'] ?? [];
+
+        return [
+            'routes'     => is_array($routes) ? array_values(array_filter($routes, 'is_array')) : [],
+            'extensions' => array_values(array_filter(array_map(
+                static fn (array $extension): string => is_scalar($extension['extensionId'] ?? null)
+                    ? (string) $extension['extensionId'] : '',
+                $this->extensionsWith($token)
+            ), static fn (string $number): bool => $number !== '')),
+        ];
+    }
+
+    /**
+     * Vérifie les réglages, puis demande un jeton.
+     *
+     * @throws FreePbxError
+     */
+    private function open(): string
+    {
         if ($this->url === '' || $this->clientId === '' || $this->clientSecret === '') {
             throw new FreePbxError(self::ERROR_NOT_CONFIGURED);
         }
         if (strtolower((string) parse_url($this->url, PHP_URL_SCHEME)) !== 'https' && !$this->allowHttp) {
             throw new FreePbxError(self::ERROR_HTTP_REFUSED);
         }
-        $token = $this->token();
-        $response = $this->send($this->url . self::GQL_PATH, (string) json_encode(['query' => self::QUERY]), [
+
+        return $this->token();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     * @throws FreePbxError
+     */
+    private function extensionsWith(string $token): array
+    {
+        $extensions = $this->fetch($token, self::QUERY, 'fetchAllExtensions')['extension'] ?? [];
+
+        return is_array($extensions) ? array_values(array_filter($extensions, 'is_array')) : [];
+    }
+
+    /**
+     * Résultat d'une requête GraphQL de lecture.
+     *
+     * @return array<string, mixed>
+     * @throws FreePbxError
+     */
+    private function fetch(string $token, string $query, string $root): array
+    {
+        $response = $this->send($this->url . self::GQL_PATH, (string) json_encode(['query' => $query]), [
             'Authorization' => 'Bearer ' . $token,
             'Content-Type'  => 'application/json',
             'Accept'        => 'application/json',
@@ -115,13 +175,12 @@ final class FreePbxClient
             throw new FreePbxError(self::ERROR_AUTH, 'HTTP ' . $response['status']);
         }
         $json = $this->decode($response);
-        $result = $json['data']['fetchAllExtensions'] ?? null;
+        $result = $json['data'][$root] ?? null;
         if (!is_array($result) || !empty($json['errors']) || ($result['status'] ?? true) === false) {
-            throw new FreePbxError(self::ERROR_RESPONSE, 'fetchAllExtensions');
+            throw new FreePbxError(self::ERROR_RESPONSE, $root);
         }
-        $extensions = $result['extension'] ?? [];
 
-        return is_array($extensions) ? array_values(array_filter($extensions, 'is_array')) : [];
+        return $result;
     }
 
     /** @throws FreePbxError */

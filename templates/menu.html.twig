@@ -30,6 +30,12 @@
          purpose: __('Compares the firmware of each phone, as read from your IPBX, with the reference version entered for its model.', 'telephonyinventory'),
          expected: __('Plan the update of the late phones, with a ticket per model if you wish. "Unknown" means that the two versions cannot be compared. Nothing is ever sent to the phones or to the IPBX.', 'telephonyinventory'),
       } %}
+   {% elseif tab == 'numbers' %}
+      {% include '@telephonyinventory/_page_help.html.twig' with {
+         page: 'numbers',
+         purpose: __('Lists the SIP trunks and the public numbers read from your IPBX, with their operator, their destination and their contracts: useful when changing operator, porting numbers or during an outage.', 'telephonyinventory'),
+         expected: __('Check the numbers without destination, those sent to an extension that no longer exists and those that are no longer in the source. Set the operator on the line of the trunk: its numbers take it at the next import. Nothing is ever sent to the IPBX.', 'telephonyinventory'),
+      } %}
    {% elseif tab == 'networks' %}
       {% include '@telephonyinventory/_page_help.html.twig' with {
          page: 'networks',
@@ -52,7 +58,10 @@
 
    {% include '@telephonyinventory/_section_nav.html.twig' with {tabs: tabs} %}
 
-   {% if tab == 'firmware' %}
+   {% if tab == 'numbers' %}
+      {% include '@telephonyinventory/_numbers.html.twig' %}
+
+   {% elseif tab == 'firmware' %}
       {% include '@telephonyinventory/_firmware.html.twig' %}
 
    {% elseif tab == 'networks' %}
@@ -142,6 +151,9 @@
                   <div class="list-group-item">
                      <div class="d-flex flex-wrap align-items-center gap-2">
                         <strong>{{ import.source == 'network' ? __('Phones found in the network inventory', 'telephonyinventory') : import.filename }}</strong>
+                        {% if import.source starts with 'lines:' %}
+                           {% include '@telephonyinventory/_badge.html.twig' with {kind: 'info', label: __('Trunks and public numbers', 'telephonyinventory')} %}
+                        {% endif %}
                         {% include '@telephonyinventory/_badge.html.twig' with {kind: import.automatic ? 'info' : 'neutral', label: import.automatic ? __('Automatic import', 'telephonyinventory') : __('Manual import', 'telephonyinventory')} %}
                         <span class="text-muted small">{{ import.date_creation|formatted_datetime }}{% if import.user %} - {{ import.user }}{% endif %} - {{ import.entity }}</span>
                         <span class="ms-auto d-flex flex-wrap gap-1">
@@ -165,7 +177,7 @@
                         <ul class="small mb-0 mt-2">
                            {% for detail in import.detail_lines %}
                               <li>
-                                 {{ __('Line %d:', 'telephonyinventory')|format(detail.line) }}
+                                 {% if detail.line > 0 %}{{ __('Line %d:', 'telephonyinventory')|format(detail.line) }}{% endif %}
                                  {{ reasons[detail.reason] ?? detail.reason }}{% if detail.value %} (<code>{{ detail.value }}</code>){% endif %}
                               </li>
                            {% endfor %}
@@ -180,6 +192,9 @@
    {% else %}
       {% if expired %}
          <div class="alert alert-warning" style="max-width: 1100px;"><i class="ti ti-alert-triangle me-1"></i>{{ __('This preview has expired. Choose the file again.', 'telephonyinventory') }}</div>
+      {% endif %}
+      {% if line_preview is defined %}
+         {% include '@telephonyinventory/_line_preview.html.twig' with {preview: line_preview} %}
       {% endif %}
       {% if preview is defined %}
          <div class="card mb-3">
@@ -326,6 +341,11 @@
                   <button type="submit" name="freepbx" value="1" class="btn btn-primary">
                      <i class="ti ti-eye me-1"></i>{{ __('Preview', 'telephonyinventory') }}
                   </button>
+                  {% if 'freepbx' in line_sources %}
+                     <button type="submit" name="freepbx_numbers" value="1" class="btn btn-outline-secondary">
+                        <i class="ti ti-phone-calling me-1"></i>{{ __('Preview the trunks and public numbers', 'telephonyinventory') }}
+                     </button>
+                  {% endif %}
                </div>
             {% endif %}
          </div>
@@ -390,6 +410,11 @@
                   <button type="submit" name="wazo" value="1" class="btn btn-primary">
                      <i class="ti ti-eye me-1"></i>{{ __('Preview', 'telephonyinventory') }}
                   </button>
+                  {% if 'wazo' in line_sources %}
+                     <button type="submit" name="wazo_numbers" value="1" class="btn btn-outline-secondary">
+                        <i class="ti ti-phone-calling me-1"></i>{{ __('Preview the trunks and public numbers', 'telephonyinventory') }}
+                     </button>
+                  {% endif %}
                </div>
             {% endif %}
          </div>
@@ -422,6 +447,11 @@
                   <button type="submit" name="threecx" value="1" class="btn btn-primary">
                      <i class="ti ti-eye me-1"></i>{{ __('Preview', 'telephonyinventory') }}
                   </button>
+                  {% if '3cx' in line_sources %}
+                     <button type="submit" name="threecx_numbers" value="1" class="btn btn-outline-secondary">
+                        <i class="ti ti-phone-calling me-1"></i>{{ __('Preview the trunks and public numbers', 'telephonyinventory') }}
+                     </button>
+                  {% endif %}
                </div>
             {% endif %}
          </div>

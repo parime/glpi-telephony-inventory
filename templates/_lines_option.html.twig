@@ -1,0 +1,24 @@
+{#
+ # -------------------------------------------------------------------------
+ # Telephony inventory for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-telephony-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Option « trunks et numéros publics » (#55) de l'onglet d'une source. Paramètres : prefix, values, note. #}
+{% import 'components/form/fields_macros.html.twig' as fields %}
+
+<hr />
+<h4><i class="ti ti-phone-calling me-1"></i>{{ __('Trunks and public numbers', 'telephonyinventory') }}</h4>
+<p class="text-muted">{{ note }}</p>
+{{ fields.sliderField(prefix ~ '_lines', attribute(values, prefix ~ '_lines'), __('Read the trunks and public numbers', 'telephonyinventory'), {
+   'add_field_html': '<div class="form-hint">' ~ __('Adds a button to the Import tab: after a preview, each trunk and each public number becomes a line of GLPI. Read on request only, never by the scheduled import. The passwords of the trunks are never requested.', 'telephonyinventory')|e ~ '</div>',
+}) }}
