@@ -208,7 +208,7 @@ final class FakeYeastar
 
         return self::json([
             'errcode' => 0, 'errmsg' => 'SUCCESS', 'access_token_expire_time' => 1800, 'access_token' => $token,
-            'refresh_token_expire_time' => 86400, 'refresh_token' => 'rafraichissement-54-fictif',
+            'refresh_token_expire_time' => 86400, 'refresh_token' => 'fictif',
         ]);
     }
 
