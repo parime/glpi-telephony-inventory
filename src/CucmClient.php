@@ -78,7 +78,7 @@ final class CucmClient extends RestClient
     public const DEVICE_NAME = '/^SEP([0-9A-F]{12})$/D';
 
     private const SOAP = 'http://schemas.xmlsoap.org/soap/envelope/';
-    private const RIS_NAMESPACE = 'http://schemas.cisco.com/ast/soap'; // NOSONAR : nom d'espace XML de Cisco, aucune connexion
+    private const RIS_NAMESPACE = 'http://schemas.cisco.com/ast/soap'; // NOSONAR : espace XML, aucune connexion
     /** Codes d'un nœud qui a répondu (RisReturnCode). */
     private const RIS_ANSWERED = ['Ok', 'NotFound'];
     /** Numéro d'annuaire, avec « + » international éventuellement précédé de « \ ». */
