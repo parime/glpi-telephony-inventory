@@ -220,10 +220,11 @@
                   'placeholder': 'https://pbx.example.org:8088',
                   'add_field_html': '<div class="form-hint">' ~ __('Address of the web portal of the PBX, with its port (8088 by default on the Appliance and Software editions, none on the Cloud Edition). The plugin calls /openapi/v1.0.', 'telephonyinventory')|e ~ '</div>',
                }) }}
-               {{ fields.textField('yeastar_client_id', values.yeastar_client_id, __('Client ID', 'telephonyinventory'), {
+               {# Noms affichés par Yeastar, non traduits : ce sont ceux à recopier. #}
+               {{ fields.textField('yeastar_client_id', values.yeastar_client_id, 'Client ID', {
                   'additional_attributes': {'autocomplete': 'off'},
                }) }}
-               {{ fields.passwordField('yeastar_client_secret', '', __('Client secret', 'telephonyinventory'), {
+               {{ fields.passwordField('yeastar_client_secret', '', 'Client Secret', {
                   'clearable': false,
                   'additional_attributes': {'autocomplete': 'new-password'},
                   'add_field_html': '<div class="form-hint">' ~ (values.yeastar_has_secret == '1'
