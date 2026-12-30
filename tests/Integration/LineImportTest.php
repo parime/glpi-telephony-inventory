@@ -326,10 +326,10 @@ final class LineImportTest extends IntegrationTestCase
 
     public function testTheOptionIsOffByDefaultAndThePreviewIsReadFromTheSession(): void
     {
-        foreach (['freepbx_lines', 'wazo_lines', 'threecx_lines'] as $field) {
+        foreach (['freepbx_lines', 'wazo_lines', 'threecx_lines', 'yeastar_lines'] as $field) {
             $this->assertSame('0', Config::DEFAULTS[$field]);
         }
-        Config::save(['wazo_lines' => '0', 'freepbx_lines' => '0', 'threecx_lines' => '0']);
+        Config::save(['wazo_lines' => '0', 'freepbx_lines' => '0', 'threecx_lines' => '0', 'yeastar_lines' => '0']);
         $this->assertFalse(LineSource::anyEnabled());
         $wazo = ['wazo_url' => 'https://wazo.example.org', 'wazo_username' => 'glpi', 'wazo_password' => 'phpunit-fictif'];
         Config::save($wazo);

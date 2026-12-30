@@ -23,10 +23,6 @@ namespace GlpiPlugin\Telephonyinventory;
  * Échec de la lecture d'Asterisk par l'AMI. $reason est un code stable (AmiClient::ERROR_*),
  * traduit pour l'écran par Labels::sourceErrors() ; aucun secret dans le message.
  */
-final class AmiError extends \RuntimeException
+final class AmiError extends IpbxError
 {
-    public function __construct(public readonly string $reason, string $message = '', ?\Throwable $previous = null)
-    {
-        parent::__construct($message !== '' ? $message : $reason, 0, $previous);
-    }
 }

@@ -25,10 +25,6 @@ namespace GlpiPlugin\Telephonyinventory;
  * Échec de la lecture de 3CX. $reason est un code stable (ThreeCxClient::ERROR_*), traduit pour
  * l'écran par Labels::sourceErrors() ; aucun secret, jeton ni réponse brute dans le message.
  */
-final class ThreeCxError extends \RuntimeException
+final class ThreeCxError extends IpbxError
 {
-    public function __construct(public readonly string $reason, string $message = '', ?\Throwable $previous = null)
-    {
-        parent::__construct($message !== '' ? $message : $reason, 0, $previous);
-    }
 }

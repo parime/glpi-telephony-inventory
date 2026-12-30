@@ -240,7 +240,7 @@
                         {% endfor %}
                         {% for rejected in preview.rejected %}
                            <tr>
-                              <td>{{ rejected.line }}</td>
+                              <td>{{ rejected.line ?: '' }}</td>
                               <td><code>{{ rejected.value }}</code></td>
                               <td>{% include '@telephonyinventory/_badge.html.twig' with {kind: 'danger', label: actions['refused']} %}</td>
                               <td class="small text-danger">{{ reasons[rejected.reason] }}</td>
@@ -314,147 +314,35 @@
          </div>
       </form>
 
-      <form method="post" action="{{ import_url }}" class="mt-3">
-         <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
-         <div class="card" style="max-width: 1100px;">
-            <div class="card-header">
-               <h3 class="card-title"><i class="ti ti-server-2 me-2"></i>{{ __('Read the phones from FreePBX', 'telephonyinventory') }}</h3>
-            </div>
-            <div class="card-body">
-               <p class="text-muted">{{ __('Reads the extensions of FreePBX through its API (GraphQL, read only). FreePBX gives neither MAC address nor IP address: phones are matched by extension, and a phone already imported from a CSV file with the same extension is completed, not duplicated.', 'telephonyinventory') }}</p>
-               {% if freepbx_ready %}
-                  {{ fields_macros.dropdownField('Entity', 'entities_id', entity, __('Entity'), {
-                     'rand': 'freepbx',
-                     'add_field_html': '<div class="form-hint">' ~ __('New phones and lines are created in this entity.', 'telephonyinventory')|e ~ '</div>',
-                  }) }}
-               {% else %}
-                  <div class="alert alert-info mb-0">
-                     <i class="ti ti-info-circle me-1"></i>{{ __('FreePBX is not set up yet: its address, client ID and secret are entered in the FreePBX tab of the plugin settings.', 'telephonyinventory') }}
-                     {% if can_configure %}
-                        <a href="{{ config_url }}" class="ms-1">{{ __('Open the plugin settings', 'telephonyinventory') }}</a>
-                     {% endif %}
-                  </div>
-               {% endif %}
-            </div>
-            {% if freepbx_ready %}
-               <div class="card-footer">
-                  <button type="submit" name="freepbx" value="1" class="btn btn-primary">
-                     <i class="ti ti-eye me-1"></i>{{ __('Preview', 'telephonyinventory') }}
-                  </button>
-                  {% if 'freepbx' in line_sources %}
-                     <button type="submit" name="freepbx_numbers" value="1" class="btn btn-outline-secondary">
-                        <i class="ti ti-phone-calling me-1"></i>{{ __('Preview the trunks and public numbers', 'telephonyinventory') }}
-                     </button>
-                  {% endif %}
-               </div>
-            {% endif %}
-         </div>
-      </form>
-
-      <form method="post" action="{{ import_url }}" class="mt-3">
-         <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
-         <div class="card" style="max-width: 1100px;">
-            <div class="card-header">
-               <h3 class="card-title"><i class="ti ti-network me-2"></i>{{ __('Read the registered phones from Asterisk', 'telephonyinventory') }}</h3>
-            </div>
-            <div class="card-body">
-               <p class="text-muted">{{ __('Reads the phones registered on Asterisk through the AMI (read only): IP address, SIP User-Agent (manufacturer, model and firmware of the usual brands) and registration. Phones are matched by endpoint, then by extension: a phone already imported from FreePBX or from a CSV file is completed, not duplicated.', 'telephonyinventory') }}</p>
-               {% if asterisk_ready %}
-                  {{ fields_macros.dropdownField('Entity', 'entities_id', entity, __('Entity'), {
-                     'rand': 'asterisk',
-                     'add_field_html': '<div class="form-hint">' ~ __('New phones and lines are created in this entity.', 'telephonyinventory')|e ~ '</div>',
-                  }) }}
-               {% else %}
-                  <div class="alert alert-info mb-0">
-                     <i class="ti ti-info-circle me-1"></i>{{ __('Asterisk is not set up yet: its host, AMI user and secret are entered in the Asterisk tab of the plugin settings.', 'telephonyinventory') }}
-                     {% if can_configure %}
-                        <a href="{{ config_url }}" class="ms-1">{{ __('Open the plugin settings', 'telephonyinventory') }}</a>
-                     {% endif %}
-                  </div>
-               {% endif %}
-            </div>
-            {% if asterisk_ready %}
-               <div class="card-footer">
-                  <button type="submit" name="asterisk" value="1" class="btn btn-primary">
-                     <i class="ti ti-eye me-1"></i>{{ __('Preview', 'telephonyinventory') }}
-                  </button>
-               </div>
-            {% endif %}
-         </div>
-      </form>
-
-      <form method="post" action="{{ import_url }}" class="mt-3">
-         <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
-         <div class="card" style="max-width: 1100px;">
-            <div class="card-header">
-               <h3 class="card-title"><i class="ti ti-cloud me-2"></i>{{ __('Read the phones from Wazo Platform', 'telephonyinventory') }}</h3>
-            </div>
-            <div class="card-body">
-               <p class="text-muted">{{ __('Reads the devices of Wazo Platform through its REST API (wazo-confd, read only): MAC address, IP address, serial number, manufacturer, model and firmware, with the extension and the user of their first line. Phones are matched by device, then by MAC address: a phone already imported from a CSV file is completed, not duplicated.', 'telephonyinventory') }}</p>
-               {% if wazo_ready %}
-                  {{ fields_macros.dropdownField('Entity', 'entities_id', entity, __('Entity'), {
-                     'rand': 'wazo',
-                     'add_field_html': '<div class="form-hint">' ~ __('New phones and lines are created in this entity.', 'telephonyinventory')|e ~ '</div>',
-                  }) }}
-               {% else %}
-                  <div class="alert alert-info mb-0">
-                     <i class="ti ti-info-circle me-1"></i>{{ __('Wazo is not set up yet: its address, user and password are entered in the Wazo tab of the plugin settings.', 'telephonyinventory') }}
-                     {% if can_configure %}
-                        <a href="{{ config_url }}" class="ms-1">{{ __('Open the plugin settings', 'telephonyinventory') }}</a>
-                     {% endif %}
-                  </div>
-               {% endif %}
-            </div>
-            {% if wazo_ready %}
-               <div class="card-footer">
-                  <button type="submit" name="wazo" value="1" class="btn btn-primary">
-                     <i class="ti ti-eye me-1"></i>{{ __('Preview', 'telephonyinventory') }}
-                  </button>
-                  {% if 'wazo' in line_sources %}
-                     <button type="submit" name="wazo_numbers" value="1" class="btn btn-outline-secondary">
-                        <i class="ti ti-phone-calling me-1"></i>{{ __('Preview the trunks and public numbers', 'telephonyinventory') }}
-                     </button>
-                  {% endif %}
-               </div>
-            {% endif %}
-         </div>
-      </form>
-
-      <form method="post" action="{{ import_url }}" class="mt-3">
-         <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
-         <div class="card" style="max-width: 1100px;">
-            <div class="card-header">
-               <h3 class="card-title"><i class="ti ti-phone-call me-2"></i>{{ __('Read the phones from 3CX', 'telephonyinventory') }}</h3>
-            </div>
-            <div class="card-body">
-               <p class="text-muted">{{ __('Reads the SIP phones of 3CX through its Configuration API (read only): MAC address, IP address, manufacturer, model, firmware and User-Agent, with their extension and the 3CX user of that extension. Phones are matched by device, then by MAC address: a phone already imported from a CSV file or another IP PBX is completed, not duplicated.', 'telephonyinventory') }}</p>
-               {% if threecx_ready %}
-                  {{ fields_macros.dropdownField('Entity', 'entities_id', entity, __('Entity'), {
-                     'rand': 'threecx',
-                     'add_field_html': '<div class="form-hint">' ~ __('New phones and lines are created in this entity.', 'telephonyinventory')|e ~ '</div>',
-                  }) }}
-               {% else %}
-                  <div class="alert alert-info mb-0">
-                     <i class="ti ti-info-circle me-1"></i>{{ __('3CX is not set up yet: its address, API client ID and API key are entered in the 3CX tab of the plugin settings.', 'telephonyinventory') }}
-                     {% if can_configure %}
-                        <a href="{{ config_url }}" class="ms-1">{{ __('Open the plugin settings', 'telephonyinventory') }}</a>
-                     {% endif %}
-                  </div>
-               {% endif %}
-            </div>
-            {% if threecx_ready %}
-               <div class="card-footer">
-                  <button type="submit" name="threecx" value="1" class="btn btn-primary">
-                     <i class="ti ti-eye me-1"></i>{{ __('Preview', 'telephonyinventory') }}
-                  </button>
-                  {% if '3cx' in line_sources %}
-                     <button type="submit" name="threecx_numbers" value="1" class="btn btn-outline-secondary">
-                        <i class="ti ti-phone-calling me-1"></i>{{ __('Preview the trunks and public numbers', 'telephonyinventory') }}
-                     </button>
-                  {% endif %}
-               </div>
-            {% endif %}
-         </div>
-      </form>
+      {% include '@telephonyinventory/_ipbx_read.html.twig' with {
+         prefix: 'freepbx', icon: 'ti ti-server-2', ready: freepbx_ready, lines: 'freepbx' in line_sources,
+         title: __('Read the phones from FreePBX', 'telephonyinventory'),
+         description: __('Reads the extensions of FreePBX through its API (GraphQL, read only). FreePBX gives neither MAC address nor IP address: phones are matched by extension, and a phone already imported from a CSV file with the same extension is completed, not duplicated.', 'telephonyinventory'),
+         missing: __('FreePBX is not set up yet: its address, client ID and secret are entered in the FreePBX tab of the plugin settings.', 'telephonyinventory'),
+      } %}
+      {% include '@telephonyinventory/_ipbx_read.html.twig' with {
+         prefix: 'asterisk', icon: 'ti ti-network', ready: asterisk_ready, lines: 'asterisk' in line_sources,
+         title: __('Read the registered phones from Asterisk', 'telephonyinventory'),
+         description: __('Reads the phones registered on Asterisk through the AMI (read only): IP address, SIP User-Agent (manufacturer, model and firmware of the usual brands) and registration. Phones are matched by endpoint, then by extension: a phone already imported from FreePBX or from a CSV file is completed, not duplicated.', 'telephonyinventory'),
+         missing: __('Asterisk is not set up yet: its host, AMI user and secret are entered in the Asterisk tab of the plugin settings.', 'telephonyinventory'),
+      } %}
+      {% include '@telephonyinventory/_ipbx_read.html.twig' with {
+         prefix: 'wazo', icon: 'ti ti-cloud', ready: wazo_ready, lines: 'wazo' in line_sources,
+         title: __('Read the phones from Wazo Platform', 'telephonyinventory'),
+         description: __('Reads the devices of Wazo Platform through its REST API (wazo-confd, read only): MAC address, IP address, serial number, manufacturer, model and firmware, with the extension and the user of their first line. Phones are matched by device, then by MAC address: a phone already imported from a CSV file is completed, not duplicated.', 'telephonyinventory'),
+         missing: __('Wazo is not set up yet: its address, user and password are entered in the Wazo tab of the plugin settings.', 'telephonyinventory'),
+      } %}
+      {% include '@telephonyinventory/_ipbx_read.html.twig' with {
+         prefix: 'threecx', icon: 'ti ti-phone-call', ready: threecx_ready, lines: '3cx' in line_sources,
+         title: __('Read the phones from 3CX', 'telephonyinventory'),
+         description: __('Reads the SIP phones of 3CX through its Configuration API (read only): MAC address, IP address, manufacturer, model, firmware and User-Agent, with their extension and the 3CX user of that extension. Phones are matched by device, then by MAC address: a phone already imported from a CSV file or another IP PBX is completed, not duplicated.', 'telephonyinventory'),
+         missing: __('3CX is not set up yet: its address, API client ID and API key are entered in the 3CX tab of the plugin settings.', 'telephonyinventory'),
+      } %}
+      {% include '@telephonyinventory/_ipbx_read.html.twig' with {
+         prefix: 'yeastar', icon: 'ti ti-building-broadcast-tower', ready: yeastar_ready, lines: 'yeastar' in line_sources,
+         title: __('Read the phones from Yeastar P-Series', 'telephonyinventory'),
+         description: __('Reads the phones of the Auto Provisioning list of Yeastar through its API (read only): MAC address, manufacturer, model, firmware and, when Yeastar gives it, IP address, with the name and email address of their extension. The other extensions registered on a SIP phone are added with their IP address. Phones are matched by extension, then by MAC address: a phone already imported from a CSV file or another IP PBX is completed, not duplicated.', 'telephonyinventory'),
+         missing: __('Yeastar is not set up yet: its edition, address, Client ID and Client Secret are entered in the Yeastar tab of the plugin settings.', 'telephonyinventory'),
+      } %}
    {% endif %}
 </div>

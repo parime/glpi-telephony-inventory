@@ -67,6 +67,11 @@ class Import extends CommonDBTM
         return self::cron(PhoneImporter::SOURCE_3CX, $task);
     }
 
+    public static function cronImportYeastar(CronTask $task): int
+    {
+        return self::cron(PhoneImporter::SOURCE_YEASTAR, $task);
+    }
+
     /** Journal de l'action automatique : des nombres et un code d'erreur, jamais de secret. */
     private static function cron(string $source, CronTask $task): int
     {

@@ -151,39 +151,12 @@ final class MenuPage
         );
     }
 
-    /** FreePBX réglé (adresse, client et secret) : le bouton de lecture est proposé. */
-    private static function freepbxReady(): bool
+    /** Source réglée (aucun de ces réglages n'est vide) : le bouton de lecture est proposé. */
+    private static function isReady(string ...$settings): bool
     {
         $values = Config::load();
 
-        return $values['freepbx_url'] !== '' && $values['freepbx_client_id'] !== ''
-            && $values['freepbx_client_secret'] !== '';
-    }
-
-    /** Asterisk réglé (hôte, compte et secret AMI) : le bouton de lecture est proposé. */
-    private static function asteriskReady(): bool
-    {
-        $values = Config::load();
-
-        return $values['asterisk_host'] !== '' && $values['asterisk_username'] !== ''
-            && $values['asterisk_secret'] !== '';
-    }
-
-    /** Wazo réglé (adresse, utilisateur et mot de passe) : le bouton de lecture est proposé. */
-    private static function wazoReady(): bool
-    {
-        $values = Config::load();
-
-        return $values['wazo_url'] !== '' && $values['wazo_username'] !== '' && $values['wazo_password'] !== '';
-    }
-
-    /** 3CX réglé (adresse, client et clé d'API) : le bouton de lecture est proposé. */
-    private static function threecxReady(): bool
-    {
-        $values = Config::load();
-
-        return $values['threecx_url'] !== '' && $values['threecx_client_id'] !== ''
-            && $values['threecx_client_secret'] !== '';
+        return !in_array('', array_map(static fn (string $setting): string => $values[$setting], $settings), true);
     }
 
     /**
@@ -244,10 +217,11 @@ final class MenuPage
             'actions'       => Labels::actions(),
             'action_badges' => Labels::actionBadges(),
             'expired'       => false,
-            'freepbx_ready' => self::freepbxReady(),
-            'asterisk_ready' => self::asteriskReady(),
-            'wazo_ready'    => self::wazoReady(),
-            'threecx_ready' => self::threecxReady(),
+            'freepbx_ready' => self::isReady('freepbx_url', 'freepbx_client_id', 'freepbx_client_secret'),
+            'asterisk_ready' => self::isReady('asterisk_host', 'asterisk_username', 'asterisk_secret'),
+            'wazo_ready'    => self::isReady('wazo_url', 'wazo_username', 'wazo_password'),
+            'threecx_ready' => self::isReady('threecx_url', 'threecx_client_id', 'threecx_client_secret'),
+            'yeastar_ready' => self::isReady('yeastar_url', 'yeastar_client_id', 'yeastar_client_secret'),
             'can_configure' => (bool) Session::haveRight('config', UPDATE),
             'line_sources'  => array_values(array_filter(LineSource::ALL, LineSource::isEnabled(...))),
         ];

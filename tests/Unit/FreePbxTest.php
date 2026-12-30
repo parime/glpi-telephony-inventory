@@ -30,6 +30,7 @@ require_once __DIR__ . '/../../src/Normalizer.php';
 require_once __DIR__ . '/../../src/PhoneRecord.php';
 require_once __DIR__ . '/../../src/CsvReader.php';
 require_once __DIR__ . '/../../src/Compat/Http.php';
+require_once __DIR__ . '/../../src/IpbxError.php';
 require_once __DIR__ . '/../../src/FreePbxError.php';
 require_once __DIR__ . '/../../src/FreePbxClient.php';
 require_once __DIR__ . '/../../src/FreePbxReader.php';

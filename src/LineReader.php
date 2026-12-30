@@ -64,6 +64,7 @@ final class LineReader
             PhoneImporter::SOURCE_FREEPBX => self::freepbx($read),
             PhoneImporter::SOURCE_WAZO    => self::wazo($read),
             PhoneImporter::SOURCE_3CX     => self::threecx($read),
+            PhoneImporter::SOURCE_YEASTAR => YeastarReader::lines($read),
             default                       => throw new \InvalidArgumentException('unknown source'),
         };
         if (count($result['records']) + count($result['rejected']) > CsvReader::MAX_ROWS) {
@@ -124,7 +125,21 @@ final class LineReader
                 $byCaller[] = $record;
             }
         }
-        // Plusieurs routes pour un numéro, selon l'appelant : la route générale l'emporte.
+        $dids = self::generalFirst($general, $byCaller);
+
+        return ['records' => $dids['records'], 'rejected' => array_merge($rejected, $dids['rejected'])];
+    }
+
+    /**
+     * Plusieurs routes pour un numéro, selon l'appelant : la route générale l'emporte.
+     *
+     * @param list<LineRecord> $general  routes de tous les appelants
+     * @param list<LineRecord> $byCaller routes de certains appelants seulement
+     * @return array{records: list<LineRecord>, rejected: list<Rejected>}
+     */
+    public static function generalFirst(array $general, array $byCaller): array
+    {
+        $rejected = [];
         $keys = array_flip(array_map(static fn (LineRecord $record): string => $record->key, $general));
         foreach ($byCaller as $record) {
             if (isset($keys[$record->key])) {

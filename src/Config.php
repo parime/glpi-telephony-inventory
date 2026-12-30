@@ -69,9 +69,17 @@ final class Config
         'threecx_client_id'     => '',
         'threecx_client_secret' => '',
         'threecx_allow_http'    => '0',
+        // Source Yeastar série P (API REST) : édition, adresse, Client ID, Client Secret chiffré, HTTP non
+        // chiffré refusé sauf choix explicite (toujours refusé en édition cloud).
+        'yeastar_edition'       => YeastarClient::EDITION_APPLIANCE,
+        'yeastar_url'           => '',
+        'yeastar_client_id'     => '',
+        'yeastar_client_secret' => '',
+        'yeastar_allow_http'    => '0',
         // Trunks et numéros publics (#55), par source : lecture désactivée par défaut. Puis les types de
         // ligne créés au premier import, qui peuvent être renommés dans GLPI.
         'freepbx_lines'         => '0', 'wazo_lines' => '0', 'threecx_lines' => '0',
+        'yeastar_lines'         => '0',
         'linetype_trunk'        => '0', 'linetype_did' => '0',
         // Import planifié (#50), par source : créer les postes inconnus, entité des nouveaux postes,
         // notification ; puis deux états tenus par la tâche (premier échec, liste à confirmer).
@@ -80,17 +88,21 @@ final class Config
         'asterisk_auto_create' => '0', 'asterisk_auto_entity' => '0', 'asterisk_auto_notify' => '0',
         'wazo_auto_create'     => '0', 'wazo_auto_entity'     => '0', 'wazo_auto_notify'     => '0',
         'threecx_auto_create'  => '0', 'threecx_auto_entity'  => '0', 'threecx_auto_notify'  => '0',
+        'yeastar_auto_create'  => '0', 'yeastar_auto_entity'  => '0', 'yeastar_auto_notify'  => '0',
         'freepbx_auto_failing_since'  => '', 'freepbx_auto_pending_hash'  => '',
         'asterisk_auto_failing_since' => '', 'asterisk_auto_pending_hash' => '',
         'wazo_auto_failing_since'     => '', 'wazo_auto_pending_hash'     => '',
         'threecx_auto_failing_since'  => '', 'threecx_auto_pending_hash'  => '',
+        'yeastar_auto_failing_since'  => '', 'yeastar_auto_pending_hash'  => '',
     ];
 
     /**
      * Réglages chiffrés par la clé de GLPI (GLPIKey), déclarés par le crochet secured_configs, avec
      * la case « oublier » de chacun.
      */
-    public const SECURED = ['freepbx_client_secret', 'asterisk_secret', 'wazo_password', 'threecx_client_secret'];
+    public const SECURED = [
+        'freepbx_client_secret', 'asterisk_secret', 'wazo_password', 'threecx_client_secret', 'yeastar_client_secret',
+    ];
 
     /** @var array<string, string> secret => case « oublier » et indicateur de présence */
     private const SECRET_FIELDS = [
@@ -98,6 +110,7 @@ final class Config
         'asterisk_secret'       => 'asterisk',
         'wazo_password'         => 'wazo',
         'threecx_client_secret' => 'threecx',
+        'yeastar_client_secret' => 'yeastar',
     ];
 
     /**
@@ -157,6 +170,14 @@ final class Config
             ),
             'threecx_client_id'  => self::singleLine($input['threecx_client_id'] ?? ''),
             'threecx_allow_http' => empty($input['threecx_allow_http']) ? '0' : '1',
+            'yeastar_edition'    => in_array($input['yeastar_edition'] ?? '', YeastarClient::EDITIONS, true)
+                ? $input['yeastar_edition'] : YeastarClient::EDITION_APPLIANCE,
+            // Adresse copiée avec le chemin de l'API (« .../openapi/v1.0 ») : ramenée à celle de l'IPBX.
+            'yeastar_url'        => self::url(
+                preg_replace('#/openapi(?:/v[0-9.]+)?/*$#i', '', trim((string) ($input['yeastar_url'] ?? '')))
+            ),
+            'yeastar_client_id'  => self::singleLine($input['yeastar_client_id'] ?? ''),
+            'yeastar_allow_http' => empty($input['yeastar_allow_http']) ? '0' : '1',
         ];
         // Champs absents du formulaire : valeur enregistrée conservée.
         if (isset($input['remote_ranges'])) {
@@ -313,6 +334,12 @@ final class Config
     public static function threecxSecret(): string
     {
         return self::secret('threecx_client_secret');
+    }
+
+    /** Client Secret de l'API de Yeastar en clair, pour la demande de jeton seulement ; vide s'il manque. */
+    public static function yeastarSecret(): string
+    {
+        return self::secret('yeastar_client_secret');
     }
 
     /**

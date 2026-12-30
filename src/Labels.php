@@ -111,6 +111,11 @@ final class Labels
             AmiReader::REJECT_ENDPOINT            => __('Contact without a valid endpoint name', 'telephonyinventory'),
             WazoReader::REJECT_DEVICE             => __('Device without a valid identifier', 'telephonyinventory'),
             ThreeCxReader::REJECT_DEVICE          => __('Device without a valid identifier', 'telephonyinventory'),
+            YeastarReader::REJECT_PHONE           => __('Phone without MAC address nor extension', 'telephonyinventory'),
+            YeastarReader::REJECT_NO_LIST         => __(
+                'This Yeastar PBX does not give its list of phones (older firmware): only the extensions were read',
+                'telephonyinventory'
+            ),
             PhoneImporter::LOG_CREATED            => __('Phone created', 'telephonyinventory'),
             PhoneImporter::LOG_UPDATED            => __('IPBX information updated', 'telephonyinventory'),
             PhoneImporter::LOG_PENDING            => __(
@@ -480,6 +485,54 @@ final class Labels
             ),
             ThreeCxClient::ERROR_RESPONSE        => __(
                 '3CX sent an unexpected answer. Check that the address is the one of the 3CX web client, without /xapi, and that the 3CX license includes the Configuration API (8SC or higher).',
+                'telephonyinventory'
+            ),
+            YeastarClient::ERROR_NOT_CONFIGURED => __(
+                'Yeastar is not set up: fill in its edition, address, Client ID and Client Secret in the plugin settings.',
+                'telephonyinventory'
+            ),
+            YeastarClient::ERROR_HTTP_REFUSED => __(
+                'Yeastar uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin settings (never possible with the Cloud Edition).',
+                'telephonyinventory'
+            ),
+            YeastarClient::ERROR_URL_NOT_ALLOWED => __(
+                'GLPI does not allow requests to this Yeastar address (server-side URL allowlist of GLPI).',
+                'telephonyinventory'
+            ),
+            YeastarClient::ERROR_PRIVATE_NETWORK => sprintf(
+                __(
+                    'GLPI refuses private network addresses: add %1$s to %2$s in config/local_define.php.',
+                    'telephonyinventory'
+                ),
+                Http::CONTEXT,
+                'GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS'
+            ),
+            YeastarClient::ERROR_UNREACHABLE  => __(
+                'Yeastar could not be reached. Check its address, its port (8088 by default, none for the Cloud Edition) and its HTTPS certificate.',
+                'telephonyinventory'
+            ),
+            YeastarClient::ERROR_AUTH         => __(
+                'Yeastar did not give an access token. Check the Client ID and Client Secret (Integrations, API). If they are right, 8 tokens may already be in use: try again in 30 minutes.',
+                'telephonyinventory'
+            ),
+            YeastarClient::ERROR_IP           => __(
+                'Yeastar refuses the address of the GLPI server: add it to the permitted IP addresses (Integrations, API, IP Restriction), or unblock it on the PBX.',
+                'telephonyinventory'
+            ),
+            YeastarClient::ERROR_DISABLED     => __(
+                'The API of Yeastar is turned off: turn it on in Integrations, API.',
+                'telephonyinventory'
+            ),
+            YeastarClient::ERROR_PERMISSION   => __(
+                'Yeastar refused to give this information: a feature is turned off, or the API may not read it.',
+                'telephonyinventory'
+            ),
+            YeastarClient::ERROR_INTERFACE    => __(
+                'This Yeastar PBX does not know one of the API requests of the plugin: update its firmware.',
+                'telephonyinventory'
+            ),
+            YeastarClient::ERROR_RESPONSE     => __(
+                'Yeastar sent an unexpected answer. Check that the address is the one of the web portal of the PBX, without /openapi.',
                 'telephonyinventory'
             ),
         ];

@@ -15,10 +15,9 @@
  * -------------------------------------------------------------------------
  */
 
-use GlpiPlugin\Telephonyinventory\AmiError;
-use GlpiPlugin\Telephonyinventory\FreePbxError;
 use GlpiPlugin\Telephonyinventory\ImportBusy;
 use GlpiPlugin\Telephonyinventory\ImportUpload;
+use GlpiPlugin\Telephonyinventory\IpbxError;
 use GlpiPlugin\Telephonyinventory\IpbxSource;
 use GlpiPlugin\Telephonyinventory\Labels;
 use GlpiPlugin\Telephonyinventory\LineImporter;
@@ -27,12 +26,11 @@ use GlpiPlugin\Telephonyinventory\Menu;
 use GlpiPlugin\Telephonyinventory\NetworkPhones;
 use GlpiPlugin\Telephonyinventory\PhoneImporter;
 use GlpiPlugin\Telephonyinventory\ScheduledImport;
-use GlpiPlugin\Telephonyinventory\ThreeCxError;
 use GlpiPlugin\Telephonyinventory\UnmanagedConverter;
-use GlpiPlugin\Telephonyinventory\WazoError;
 
-// Import en deux temps : dépôt d'un fichier CSV ou lecture de FreePBX, d'Asterisk, de Wazo ou de
-// 3CX, puis aperçu (rien n'est écrit), puis confirmation, qui importe exactement ce que l'aperçu a montré.
+// Import en deux temps : dépôt d'un fichier CSV ou lecture de FreePBX, d'Asterisk, de Wazo, de
+// 3CX ou de Yeastar, puis aperçu (rien n'est écrit), puis confirmation, qui importe exactement ce que
+// l'aperçu a montré.
 // POST seulement, CSRF contrôlé par GLPI (jeton sous GLPI 11, en-têtes Origin et Sec-Fetch-Site
 // sous GLPI 12) ; droit de modification du plugin ;
 // entité choisie vérifiée ; chaque téléphone est ensuite contrôlé par PhoneImporter (droits du cœur).
@@ -75,8 +73,9 @@ foreach (LineSource::ALL as $source) {
     }
 }
 
-if ($lineSource !== '' || isset($_POST['preview']) || isset($_POST['freepbx']) || isset($_POST['asterisk']) || isset($_POST['wazo'])
-    || isset($_POST['threecx'])) {
+$requested = array_intersect_key($_POST, array_flip(['preview', ...array_map(IpbxSource::prefix(...), IpbxSource::ALL)]));
+
+if ($lineSource !== '' || $requested !== []) {
     $entityId = (int) ($_POST['entities_id'] ?? -1);
     if (!Session::haveAccessToEntity($entityId)) {
         Session::addMessageAfterRedirect(
@@ -90,7 +89,7 @@ if ($lineSource !== '' || isset($_POST['preview']) || isset($_POST['freepbx']) |
         $read = null;
         try {
             $read = LineSource::read($lineSource);
-        } catch (FreePbxError | ThreeCxError | WazoError $e) {
+        } catch (IpbxError $e) {
             Session::addMessageAfterRedirect(htmlescape(Labels::lineSourceErrors()[$e->reason]), false, ERROR);
         }
         if ($read === null) {
@@ -107,7 +106,7 @@ if ($lineSource !== '' || isset($_POST['preview']) || isset($_POST['freepbx']) |
         $read = null;
         try {
             $read = IpbxSource::read($source);
-        } catch (AmiError | FreePbxError | ThreeCxError | WazoError $e) {
+        } catch (IpbxError $e) {
             Session::addMessageAfterRedirect(htmlescape(Labels::sourceErrors()[$e->reason]), false, ERROR);
         }
         if ($read === null) {

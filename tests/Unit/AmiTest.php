@@ -31,6 +31,7 @@ require_once __DIR__ . '/../../src/Normalizer.php';
 require_once __DIR__ . '/../../src/PhoneRecord.php';
 require_once __DIR__ . '/../../src/CsvReader.php';
 require_once __DIR__ . '/../../src/UserAgent.php';
+require_once __DIR__ . '/../../src/IpbxError.php';
 require_once __DIR__ . '/../../src/AmiError.php';
 require_once __DIR__ . '/../../src/AmiClient.php';
 require_once __DIR__ . '/../../src/AmiReader.php';

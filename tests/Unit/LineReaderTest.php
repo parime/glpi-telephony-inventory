@@ -33,7 +33,8 @@ use PHPUnit\Framework\TestCase;
 foreach (
     [
         'Normalizer', 'PhoneRecord', 'CsvReader', 'Compat/Http', 'PhoneImporter', 'LineRecord', 'LineReader',
-        'FreePbxError', 'FreePbxClient', 'WazoError', 'WazoClient', 'ThreeCxError', 'ThreeCxClient',
+        'IpbxError', 'RestClient', 'FreePbxError', 'FreePbxClient', 'WazoError', 'WazoClient', 'ThreeCxError',
+        'ThreeCxClient',
     ] as $file
 ) {
     require_once __DIR__ . '/../../src/' . $file . '.php';
