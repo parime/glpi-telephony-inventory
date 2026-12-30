@@ -15,7 +15,9 @@
 
 {# Source construite sur la documentation de l'éditeur, pas encore confirmée sur un IPBX réel. #}
 <div class="alert alert-warning">
-   {% include '@telephonyinventory/_badge.html.twig' with {kind: 'warning', label: __('Experimental', 'telephonyinventory')} %}
-   <span class="ms-1">{{ __('Built from the official documentation, not yet confirmed on a real system. Check the preview carefully and tell us the result:', 'telephonyinventory') }}
-      <a href="https://github.com/parime/glpi-telephony-inventory/issues" class="text-decoration-underline" target="_blank" rel="noopener noreferrer">{{ __('project issues', 'telephonyinventory') }}</a></span>
+   <div>
+      <div class="mb-1">{% include '@telephonyinventory/_badge.html.twig' with {kind: 'warning', label: __('Experimental', 'telephonyinventory')} %}</div>
+      {{ __('Built from the official documentation, not yet confirmed on a real system. Check the preview carefully and tell us the result:', 'telephonyinventory') }}
+      <a href="https://github.com/parime/glpi-telephony-inventory/issues" class="text-decoration-underline" target="_blank" rel="noopener noreferrer">{{ __('project issues', 'telephonyinventory') }}</a>
+   </div>
 </div>

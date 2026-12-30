@@ -216,7 +216,7 @@ final class CucmImportTest extends IntegrationTestCase
             'values' => $display, 'version' => PLUGIN_TELEPHONYINVENTORY_VERSION, 'plugin_version' => $version->status(false),
         ]);
         foreach (['cucm_url', 'cucm_username', 'cucm_password', 'cucm_version', 'cucm_forget_secret'] as $field) {
-            $this->assertStringContainsString('name="' . $field . '"', $html);
+            $this->assertMatchesRegularExpression('/name=["\']' . $field . '["\']/', $html);
         }
         $this->assertStringNotContainsString(FakeCucm::PASSWORD, $html);
         $this->assertLessThanOrEqual(7, substr_count($html, 'data-bs-toggle="tab"'));
