@@ -7,6 +7,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-30
+
 ### Added
 
 - **Cisco CUCM** (#52), **expérimental** : nouvelle source de l'onglet **Import**, en lecture seule, avec
