@@ -2,7 +2,7 @@
 
 [![Licence: GPLv3](https://img.shields.io/badge/licence-GPLv3-blue)](LICENSE) [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777bb4)](setup.php) [![GLPI 11 | 12](https://img.shields.io/badge/GLPI-11%20%7C%2012-green)](setup.php) [![CI](https://img.shields.io/github/actions/workflow/status/parime/glpi-telephony-inventory/ci.yml?branch=main&label=CI)](https://github.com/parime/glpi-telephony-inventory/actions/workflows/ci.yml) [![PHPStan : niveau 6](https://img.shields.io/badge/PHPStan-niveau%206-blue)](phpstan.neon) [![Barrière qualité](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Couverture](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=coverage)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Sécurité](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Fiabilité](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Maintenabilité](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parime/glpi-telephony-inventory/badge)](https://scorecard.dev/viewer/?uri=github.com/parime/glpi-telephony-inventory)
 
-<p align="center"><strong>Arrêtez de saisir vos téléphones IP à la main : GLPI les crée et les tient à jour depuis FreePBX, Asterisk, Wazo, 3CX ou l'export CSV de n'importe quel IPBX.</strong></p>
+<p align="center"><strong>Arrêtez de saisir vos téléphones IP à la main : GLPI les crée et les tient à jour depuis FreePBX, Asterisk, Wazo, 3CX, Yeastar ou l'export CSV de n'importe quel IPBX.</strong></p>
 
 Plugin GLPI (11 et 12) qui tient à jour les **téléphones IP** du parc depuis les IPBX : les postes
 (modèle, adresse MAC, adresse IP, firmware, extension, utilisateur, dernier enregistrement SIP)
@@ -96,6 +96,14 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   firmware et User-Agent, avec l'extension du poste et l'utilisateur 3CX de cette extension (par
   son adresse e-mail). Rapprochement par la clé `3cx:<poste>` puis par l'adresse MAC : un téléphone
   importé d'un CSV ou d'un autre IPBX est complété.
+- Onglet **Import**, encadré **Lire les téléphones de Yeastar série P** (éditions boîtier, logicielle et
+  cloud) : lit par l'API de Yeastar les téléphones de sa liste **Auto Provisioning** (`phone/search` :
+  adresse MAC, fabricant, modèle, firmware, extensions) et les extensions (`extension/list` : numéro, nom,
+  adresse e-mail, adresse IP du téléphone SIP enregistré). Une extension enregistrée sur un téléphone SIP
+  absent de cette liste est ajoutée sans adresse MAC ; une extension sans téléphone SIP en ligne (client
+  Linkus seul) est signalée, pas créée. Rapprochement par la clé `yeastar:<extension>` puis par l'adresse
+  MAC. L'API ne donne ni User-Agent ni numéro de série, et l'adresse IP privée d'un téléphone seulement
+  s'il a été trouvé par PnP (jamais avec l'édition cloud, où l'adresse vue est celle d'où il s'enregistre).
 - Onglet **Import**, encadré **Téléphones repérés dans l'inventaire réseau** : les **actifs non gérés** de
   GLPI (`Unmanaged`, remplis par la découverte réseau) dont l'adresse MAC commence par un préfixe d'un
   fabricant de téléphones IP, avec adresse IP, port du commutateur et dernière vue. Cocher ceux qui
@@ -109,8 +117,8 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   aussi des commutateurs, des bornes ou des passerelles. Droits exigés : modification du plugin,
   modification de l'actif non géré, et création d'un téléphone dans son entité (ou modification du
   téléphone déjà connu). Un actif que GLPI a déjà identifié comme un autre type n'est pas listé.
-- Onglet **Import**, bouton **Aperçu des trunks et numéros publics** (encadrés FreePBX, Wazo et 3CX,
-  si l'option **Lire les trunks et les numéros publics** est cochée dans l'onglet de la source ;
+- Onglet **Import**, bouton **Aperçu des trunks et numéros publics** (encadrés FreePBX, Wazo, 3CX et
+  Yeastar, si l'option **Lire les trunks et les numéros publics** est cochée dans l'onglet de la source ;
   désactivée par défaut) : après l'aperçu et la confirmation, chaque trunk SIP et chaque numéro public
   (SDA) devient une **ligne** de GLPI, avec un type de ligne créé au premier import (renommable). Une
   ligne est rapprochée par la clé de la source, puis par son numéro dans l'entité choisie. Sur une ligne
@@ -123,13 +131,14 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   | FreePBX | non (absents de son API) | routes entrantes | non |
   | Wazo | oui, avec leur état | oui | non |
   | 3CX | oui, avec leur état et le nombre d'appels simultanés | oui, destination pendant les heures d'ouverture | oui |
+  | Yeastar | oui, avec leur état | routes entrantes, destination pendant les heures d'ouverture (ou de la première plage horaire) | oui, si la route n'a qu'un trunk |
 
 - Onglet **Numéros** (affiché dès qu'une option est cochée ou qu'une ligne est connue) : trunks et
   numéros publics avec opérateur, destination, utilisateur, contrats liés à la ligne et état, ceux à
   vérifier en premier (sans destination, extension inconnue, disparu de la source, trunk non connecté),
   filtres et export CSV. L'IPBX ne donne pas l'opérateur : il est repris si le nom d'un **opérateur de
   ligne** de GLPI figure dans le nom ou l'hôte du trunk, sinon le choisir sur la fiche de la ligne du
-  trunk ; avec 3CX, ses numéros le reprennent à l'import suivant.
+  trunk ; avec 3CX et Yeastar, ses numéros le reprennent à l'import suivant.
 - Onglet **Journal des imports** : qui a importé quel fichier, quand, et le détail des lignes
   refusées ; chaque import est marqué « manuel » ou « automatique ».
 - **Import planifié** (bloc de l'onglet de chaque source dans la configuration du plugin, désactivé
@@ -179,6 +188,14 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   System Admin pour lire tout le système, un autre rôle limite la lecture à son département). 3CX
   n'affiche la clé qu'une fois. La licence doit inclure l'API de configuration (8SC ou plus, d'après
   la documentation de 3CX). Même règle que FreePBX pour les adresses de réseau privé sous GLPI 12.
+- Onglet **Yeastar** : édition (boîtier, logicielle ou cloud), adresse du portail web de l'IPBX avec son
+  port (8088 par défaut, aucun pour l'édition cloud), Client ID et Client Secret (chiffré par la clé de
+  GLPI, jamais réaffiché), HTTP non chiffré refusé sauf choix explicite, et toujours refusé avec l'édition
+  cloud. Dans le portail de l'IPBX, **Integrations > API** : activer l'API, copier les deux valeurs et, si
+  **IP Restriction** est activé, autoriser l'adresse du serveur GLPI. Yeastar n'accepte que **8 jetons
+  d'accès à la fois** : le plugin en demande un par lecture et le rend à la fin, même après un échec ; si
+  l'IPBX ne répond plus à ce moment, le jeton expire seul en 30 minutes. Même règle que FreePBX pour les
+  adresses de réseau privé sous GLPI 12.
 
 La lecture directe de Mitel attend une contribution (matériel de test absent), voir l'issue #26.
 

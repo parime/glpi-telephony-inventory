@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 11:22+0000\n"
+"POT-Creation-Date: 2026-12-30 08:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,1547 +17,914 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: templates/_page_help.html.twig
-msgid "What is this page for?"
+#: front/config.php:40
+msgid "Some remote work ranges are not valid and were not saved."
 msgstr ""
 
-#: templates/_page_help.html.twig
-msgid "What is expected:"
+#: front/config.php:47
+msgid "Some MAC prefixes are not valid and were not saved."
 msgstr ""
 
-#: templates/phone_tab.html.twig
-msgid "No IPBX information for this phone yet"
-msgstr ""
-
-#: templates/phone_tab.html.twig
-msgid "Import the list of phones exported from your IPBX to fill in this tab."
-msgstr ""
-
-#: templates/phone_tab.html.twig templates/menu.html.twig
-msgid "Import phones"
-msgstr ""
-
-#: templates/phone_tab.html.twig src/PhoneTab.php:39
-msgid "IPBX"
-msgstr ""
-
-#: templates/phone_tab.html.twig
-#, php-format
-msgid ""
-"A phone with no SIP registration for more than %d days is shown as absent "
-"(setting of the plugin)."
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-msgid "the check is turned off in the settings below"
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-msgid ""
-"GitHub cannot be reached from the GLPI server (no Internet access, proxy or "
-"firewall)"
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-msgid ""
-"the GitHub request limit is reached, a new attempt will be made within an "
-"hour"
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-msgid "GitHub did not answer within 3 seconds"
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-msgid "no release is published on GitHub yet"
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-msgid "the answer from GitHub could not be read"
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-msgid "Plugin version"
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-msgid "Installed version"
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-msgid "Latest release on GitHub"
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-msgid "Up to date"
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-#, php-format
-msgid "Update available: %s"
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-msgid "Latest version unknown"
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-msgid "Release notes"
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-msgid "Download the archive"
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-#, php-format
-msgid "Last check failed: %s."
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-#, php-format
-msgid "Result of the last successful check (%s) shown."
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-#, php-format
-msgid "Reason: %s."
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-#, php-format
-msgid "Last successful check: %s."
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-msgid "No successful check yet."
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-msgid "See the releases on GitHub"
-msgstr ""
-
-#: templates/_plugin_version.html.twig
-#, php-format
-msgid "Last checked: %s (checked again every 12 hours)."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "All the settings of the plugin, and only here."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Fill in each tab, then save."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "General"
-msgstr ""
-
-#: templates/config.html.twig
-msgid "About"
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Absent after (days)"
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"A phone with no SIP registration for longer than this is shown as absent. "
-"From 1 to 365 days."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Check for new versions on GitHub"
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"Reads the latest release published on GitHub at most every 12 hours, without "
-"sending any information about this GLPI. Turn it off on a server without "
-"Internet access."
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"The phones of FreePBX are read on request from the Import tab of Assets > "
-"Telephony inventory, through the API module of FreePBX (GraphQL, read only). "
-"In FreePBX: Connectivity > API > Applications, add a \"Machine-to-Machine\" "
-"application with the gql:core scope, then copy its client ID and secret here."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "FreePBX address"
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"Address of the FreePBX web interface, without /admin. The plugin calls /"
-"admin/api/api/token and /admin/api/api/gql."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Client ID"
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Client secret"
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"A secret is saved (encrypted with the GLPI key, never displayed). Leave "
-"empty to keep it."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "No secret saved yet."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Forget the saved secret"
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Allow unencrypted HTTP"
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"Off: only HTTPS addresses are read. Turn it on only for a test network: the "
-"secret and the token would travel in clear text."
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"The registered phones of Asterisk (alone or under FreePBX) are read on "
-"request from the Import tab, through the Asterisk Manager Interface (AMI): "
-"IP address, SIP User-Agent and registration. The plugin only sends Login, "
-"PJSIPShowContacts and Logoff. In manager.conf, create a dedicated user with "
-"write = system, read = system and a permit line for the GLPI server only."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Asterisk host"
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Host name or IP address of the Asterisk server."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "AMI port"
-msgstr ""
-
-#: templates/config.html.twig
-msgid "5038 by default, 5039 with TLS."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "AMI user"
-msgstr ""
-
-#: templates/config.html.twig
-msgid "AMI secret"
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Use TLS"
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"Recommended outside a protected network: without TLS, the AMI secret travels "
-"in clear text. The certificate of Asterisk is checked."
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"The devices of Wazo Platform are read on request from the Import tab, "
-"through its REST API: a wazo-auth token, then the devices, lines and users "
-"of wazo-confd, read only. In Wazo, create a dedicated wazo-auth user whose "
-"policy only grants confd.devices.read, confd.lines.read and confd.users.read."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Wazo address"
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"Address of the Wazo server, without /api. The plugin calls /api/auth/0.1/"
-"token and /api/confd/1.1."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Wazo user"
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"A password is saved (encrypted with the GLPI key, never displayed). Leave "
-"empty to keep it."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "No password saved yet."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Forget the saved password"
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Tenant"
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"Optional UUID of the tenant to read (Wazo-Tenant header). Empty: the tenant "
-"of the Wazo user."
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"Off: only HTTPS addresses are read. Turn it on only for a test network: the "
-"password and the token would travel in clear text."
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"The SIP phones of 3CX (version 20 or later) are read on request from the "
-"Import tab, through its Configuration API (XAPI), read only: a token for an "
-"API client, then the SIP devices and the users. In the 3CX Admin Console, "
-"Integrations, API: add a client, check 3CX Configuration API Access and "
-"choose its department and role. The 3CX license must include the "
-"Configuration API (8SC or higher)."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "3CX address"
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"Address of the 3CX web client, without /xapi. The plugin calls /connect/"
-"token and /xapi/v1."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "API client ID"
-msgstr ""
-
-#: templates/config.html.twig
-msgid "API key"
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"An API key is saved (encrypted with the GLPI key, never displayed). Leave "
-"empty to keep it."
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"No API key saved yet. 3CX shows it only once, when the API client is created."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Forget the saved API key"
-msgstr ""
-
-#: templates/config.html.twig
-msgid ""
-"Off: only HTTPS addresses are read. Turn it on only for a test network: the "
-"API key and the token would travel in clear text."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Version"
-msgstr ""
-
-#: templates/config.html.twig
-msgid "License"
-msgstr ""
-
-#: templates/menu.html.twig
-msgid ""
-"Creates or updates the phones of GLPI from the list of phones exported from "
-"your IPBX (CSV file). Phones are matched by MAC address, then by serial "
-"number: importing the same file again creates no duplicate."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid ""
-"Choose the entity and the file, check the preview, then confirm. Nothing is "
-"written before the confirmation."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid ""
-"Keeps the result of each import: who imported which file, when, and what was "
-"created, updated or refused."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid ""
-"Read the refused lines and fix them in the IPBX export before the next "
-"import."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid ""
-"Lists the phones known from your IPBX, with their extension and their last "
-"SIP registration. Phones that have not registered for a while come first."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid ""
-"Check the absent phones (in orange): unplugged, broken or to be removed from "
-"the inventory."
-msgstr ""
-
-#: templates/menu.html.twig src/MenuPage.php:61
-msgid "Phones"
-msgstr ""
-
-#: templates/menu.html.twig
-#, php-format
-msgid "Absent: no SIP registration for more than %d days."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "No phone imported yet"
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "Export the list of phones from your IPBX as a CSV file, then import it."
-msgstr ""
-
-#: templates/menu.html.twig src/MenuPage.php:63
-msgid "Import log"
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "No import yet"
-msgstr ""
-
-#: templates/menu.html.twig
-#, php-format
-msgid "%d created"
-msgstr ""
-
-#: templates/menu.html.twig
-#, php-format
-msgid "%d updated"
-msgstr ""
-
-#: templates/menu.html.twig
-#, php-format
-msgid "%d unchanged"
-msgstr ""
-
-#: templates/menu.html.twig
-#, php-format
-msgid "%d refused"
-msgstr ""
-
-#: templates/menu.html.twig
-#, php-format
-msgid "Line %d:"
-msgstr ""
-
-#: templates/menu.html.twig src/Labels.php:121
-msgid "This preview has expired. Choose the file again."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "Preview"
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "Line"
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "Action"
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "Changes"
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "Confirm the import"
-msgstr ""
-
-#: templates/menu.html.twig
-msgid ""
-"Import in progress, please wait. It can take a minute for several hundred "
-"phones."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "Import a CSV file"
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "New phones and lines are created in this entity."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "CSV file"
-msgstr ""
-
-#: templates/menu.html.twig
-msgid ""
-"First line: column names. Separator: semicolon, comma or tab. 2 MB and 5000 "
-"phones at most."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "Recognised columns"
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "(a MAC address or a serial number is required on each line)"
-msgstr ""
-
-#: templates/menu.html.twig
-msgid ""
-"Usual names in English or French are also recognised, such as \"MAC "
-"Address\", \"Directory Number\" or \"Adresse IP\"."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "Read the phones from FreePBX"
-msgstr ""
-
-#: templates/menu.html.twig
-msgid ""
-"Reads the extensions of FreePBX through its API (GraphQL, read only). "
-"FreePBX gives neither MAC address nor IP address: phones are matched by "
-"extension, and a phone already imported from a CSV file with the same "
-"extension is completed, not duplicated."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid ""
-"FreePBX is not set up yet: its address, client ID and secret are entered in "
-"the FreePBX tab of the plugin settings."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "Open the plugin settings"
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "Read the registered phones from Asterisk"
-msgstr ""
-
-#: templates/menu.html.twig
-msgid ""
-"Reads the phones registered on Asterisk through the AMI (read only): IP "
-"address, SIP User-Agent (manufacturer, model and firmware of the usual "
-"brands) and registration. Phones are matched by endpoint, then by extension: "
-"a phone already imported from FreePBX or from a CSV file is completed, not "
-"duplicated."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid ""
-"Asterisk is not set up yet: its host, AMI user and secret are entered in the "
-"Asterisk tab of the plugin settings."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "Read the phones from Wazo Platform"
-msgstr ""
-
-#: templates/menu.html.twig
-msgid ""
-"Reads the devices of Wazo Platform through its REST API (wazo-confd, read "
-"only): MAC address, IP address, serial number, manufacturer, model and "
-"firmware, with the extension and the user of their first line. Phones are "
-"matched by device, then by MAC address: a phone already imported from a CSV "
-"file is completed, not duplicated."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid ""
-"Wazo is not set up yet: its address, user and password are entered in the "
-"Wazo tab of the plugin settings."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid "Read the phones from 3CX"
-msgstr ""
-
-#: templates/menu.html.twig
-msgid ""
-"Reads the SIP phones of 3CX through its Configuration API (read only): MAC "
-"address, IP address, manufacturer, model, firmware and User-Agent, with "
-"their extension and the 3CX user of that extension. Phones are matched by "
-"device, then by MAC address: a phone already imported from a CSV file or "
-"another IP PBX is completed, not duplicated."
-msgstr ""
-
-#: templates/menu.html.twig
-msgid ""
-"3CX is not set up yet: its address, API client ID and API key are entered in "
-"the 3CX tab of the plugin settings."
-msgstr ""
-
-#: front/config.php:30
+#: front/config.php:56
 msgid "Settings saved."
 msgstr ""
 
-#: front/import.php:47
+#: front/import.php:53 front/import.php:161
+msgid "Another import is running. Confirm again in a moment."
+msgstr ""
+
+#: front/import.php:60
+#, php-format
+msgid ""
+"Conversion done: %1$d new phones, %2$d known phones completed, %3$d refused."
+msgstr ""
+
+#: front/import.php:82
 msgid "Choose an entity you have access to."
 msgstr ""
 
-#: front/import.php:170
+#: front/import.php:172
 #, php-format
 msgid "Import done: %1$d created, %2$d updated, %3$d unchanged, %4$d refused."
 msgstr ""
 
+#: front/import.php:180
+#, php-format
+msgid ""
+"No longer given by the source: %d. These lines are kept in GLPI and reported "
+"in the Numbers tab."
+msgstr ""
+
+#: src/FirmwareExport.php:70
+msgid "Reason"
+msgstr ""
+
+#: src/FirmwareExport.php:70 templates/_firmware.html.twig
+#: templates/config.html.twig templates/firmware_ticket.html.twig
+msgid "Reference version"
+msgstr ""
+
+#: src/FirmwareTicket.php:133
+#, php-format
+msgid "Firmware update to plan: %1$s (version %2$s)"
+msgstr ""
+
+#: src/Import.php:33
+msgid "IPBX import"
+msgstr ""
+
+#: src/Import.php:45
+#, php-format
+msgid "Scheduled import of the phones from %s"
+msgstr ""
+
+#: src/Install/Notifications.php:44
+msgid "Scheduled IPBX import"
+msgstr ""
+
+#: src/Install/Notifications.php:51 src/NotificationTargetImport.php:37
+msgid "Scheduled IPBX import failed"
+msgstr ""
+
+#: src/Install/Notifications.php:52 src/NotificationTargetImport.php:38
+msgid "Phones to confirm after a scheduled import"
+msgstr ""
+
+#: src/Install/Notifications.php:59 src/Install/Notifications.php:64
+#: src/NotificationTargetImport.php:39
+msgid "Phones registered from a public address"
+msgstr ""
+
 #: src/Labels.php:34
-msgid "To create"
+msgid "Public address"
 msgstr ""
 
 #: src/Labels.php:35
-msgid "To update"
+msgid "Local range not declared"
 msgstr ""
 
 #: src/Labels.php:36
-msgid "Unchanged"
+msgid "Unknown address"
 msgstr ""
 
 #: src/Labels.php:37
+msgid "Allowed remote work"
+msgstr ""
+
+#: src/Labels.php:38 src/NetworkView.php:185
+msgid "Declared network"
+msgstr ""
+
+#: src/Labels.php:46
+msgid "To create"
+msgstr ""
+
+#: src/Labels.php:47
+msgid "To update"
+msgstr ""
+
+#: src/Labels.php:48
+msgid "Unchanged"
+msgstr ""
+
+#: src/Labels.php:49 src/Labels.php:297
 msgid "Refused"
 msgstr ""
 
-#: src/Labels.php:62
+#: src/Labels.php:78
 msgid "MAC address"
 msgstr ""
 
-#: src/Labels.php:63
+#: src/Labels.php:79
 msgid "IP address"
 msgstr ""
 
-#: src/Labels.php:64
+#: src/Labels.php:80 src/MenuPage.php:72 templates/config.html.twig
 msgid "Firmware"
 msgstr ""
 
-#: src/Labels.php:65
+#: src/Labels.php:81
 msgid "SIP User-Agent"
 msgstr ""
 
-#: src/Labels.php:66
+#: src/Labels.php:82 src/Labels.php:220
 msgid "Extension"
 msgstr ""
 
-#: src/Labels.php:67
+#: src/Labels.php:83
 msgid "Last SIP registration"
 msgstr ""
 
-#: src/Labels.php:75
+#: src/Labels.php:91
 msgid "No MAC address nor serial number"
 msgstr ""
 
-#: src/Labels.php:76
+#: src/Labels.php:92
 msgid "Invalid MAC address"
 msgstr ""
 
-#: src/Labels.php:77
+#: src/Labels.php:93
 msgid "Invalid IP address"
 msgstr ""
 
-#: src/Labels.php:78
+#: src/Labels.php:94
 msgid "Invalid registration date"
 msgstr ""
 
-#: src/Labels.php:79
+#: src/Labels.php:95
 msgid "Same phone already on an earlier line"
 msgstr ""
 
-#: src/Labels.php:80
+#: src/Labels.php:96
 msgid "You cannot update this phone"
 msgstr ""
 
-#: src/Labels.php:82
+#: src/Labels.php:98
 msgid "You cannot create a phone in this entity"
 msgstr ""
 
-#: src/Labels.php:86
+#: src/Labels.php:102
 msgid "User not found in GLPI: imported without user"
 msgstr ""
 
-#: src/Labels.php:90
+#: src/Labels.php:106
 msgid "No right on lines: extension kept without a line"
 msgstr ""
 
-#: src/Labels.php:93
+#: src/Labels.php:109
 msgid "Missing or invalid extension number"
 msgstr ""
 
-#: src/Labels.php:94
+#: src/Labels.php:110
 msgid "Extension without a device (no phone)"
 msgstr ""
 
-#: src/Labels.php:95
+#: src/Labels.php:111
 msgid "Contact without a valid endpoint name"
 msgstr ""
 
-#: src/Labels.php:96 src/Labels.php:97
+#: src/Labels.php:112 src/Labels.php:113
 msgid "Device without a valid identifier"
 msgstr ""
 
-#: src/Labels.php:105
+#: src/Labels.php:114
+msgid "Phone without MAC address nor extension"
+msgstr ""
+
+#: src/Labels.php:116
+msgid ""
+"This Yeastar PBX does not give its list of phones (older firmware): only the "
+"extensions were read"
+msgstr ""
+
+#: src/Labels.php:119
+msgid "Phone created"
+msgstr ""
+
+#: src/Labels.php:120
+msgid "IPBX information updated"
+msgstr ""
+
+#: src/Labels.php:122
+msgid "New phone to confirm: preview and confirm it from the Import tab"
+msgstr ""
+
+#: src/Labels.php:126
+msgid "Phone of another entity than the one of the source"
+msgstr ""
+
+#: src/Labels.php:136
+msgid "Inbound route without a usable number"
+msgstr ""
+
+#: src/Labels.php:137
+msgid "Trunk without a valid identifier"
+msgstr ""
+
+#: src/Labels.php:138
+msgid "Same number already read"
+msgstr ""
+
+#: src/Labels.php:140
+msgid "Route for one caller only: the general route of this number is kept"
+msgstr ""
+
+#: src/Labels.php:143
+msgid "You cannot update this line"
+msgstr ""
+
+#: src/Labels.php:144
+msgid "You cannot create a line in this entity"
+msgstr ""
+
+#: src/Labels.php:146
+msgid "This line is in the trash bin: restore it or delete it first"
+msgstr ""
+
+#: src/Labels.php:150
+msgid "Several lines already have this number: keep only one first"
+msgstr ""
+
+#: src/Labels.php:154
+msgid "This line already comes from another source or another trunk"
+msgstr ""
+
+#: src/Labels.php:158
+msgid "No longer given by the source: line kept in GLPI"
+msgstr ""
+
+#: src/Labels.php:168
+msgid "SIP trunk"
+msgstr ""
+
+#: src/Labels.php:169
+msgid "Public number (DID)"
+msgstr ""
+
+#: src/Labels.php:177
+msgid "Number or trunk"
+msgstr ""
+
+#: src/Labels.php:180
+msgid "Trunk"
+msgstr ""
+
+#: src/Labels.php:181
+msgid "Destination"
+msgstr ""
+
+#: src/Labels.php:182
+msgid "Host"
+msgstr ""
+
+#: src/Labels.php:183
+msgid "Simultaneous calls"
+msgstr ""
+
+#: src/Labels.php:184
+msgid "Trunk status"
+msgstr ""
+
+#: src/Labels.php:185 src/LineView.php:302 src/NetworkView.php:186
+#: src/NotificationTargetImport.php:74 templates/_networks.html.twig
+msgid "Source"
+msgstr ""
+
+#: src/Labels.php:186
+msgid "Last read"
+msgstr ""
+
+#: src/Labels.php:194
+msgid "Connected"
+msgstr ""
+
+#: src/Labels.php:195
+msgid "Not connected"
+msgstr ""
+
+#: src/Labels.php:203
+msgid "Extension not found"
+msgstr ""
+
+#: src/Labels.php:204 src/Labels.php:219
+msgid "No destination"
+msgstr ""
+
+#: src/Labels.php:205 templates/_line_preview.html.twig
+msgid "No longer in the source"
+msgstr ""
+
+#: src/Labels.php:206
+msgid "Status not given"
+msgstr ""
+
+#: src/Labels.php:207
+msgid "Routed"
+msgstr ""
+
+#: src/Labels.php:221
+msgid "Voicemail"
+msgstr ""
+
+#: src/Labels.php:222
+msgid "Ring group"
+msgstr ""
+
+#: src/Labels.php:223
+msgid "Queue"
+msgstr ""
+
+#: src/Labels.php:224
+msgid "Voice menu (IVR)"
+msgstr ""
+
+#: src/Labels.php:225
+msgid "Conference"
+msgstr ""
+
+#: src/Labels.php:226
+msgid "Fax"
+msgstr ""
+
+#: src/Labels.php:227
+msgid "External number"
+msgstr ""
+
+#: src/Labels.php:228
+msgid "Hang up"
+msgstr ""
+
+#: src/Labels.php:229
+msgid "Other destination"
+msgstr ""
+
+#: src/Labels.php:247
+msgid ""
+"FreePBX sent an unexpected answer. Check that the API application has the "
+"gql:core scope, which includes the inbound routes."
+msgstr ""
+
+#: src/Labels.php:251
+msgid ""
+"The Wazo user may not read the trunks or numbers: its policy needs "
+"confd.trunks.read, confd.incalls.read, confd.extensions.read and "
+"confd.users.read (and calld.trunks.read for the status of the trunks)."
+msgstr ""
+
+#: src/Labels.php:255
+msgid ""
+"The 3CX API client may not read the trunks, numbers or users: give it a role "
+"that can read the whole system (System Owner or System Admin)."
+msgstr ""
+
+#: src/Labels.php:266
+msgid ""
+"This device is no longer in the list: already converted, or changed since"
+msgstr ""
+
+#: src/Labels.php:269
+msgid "You cannot update this unmanaged asset"
+msgstr ""
+
+#: src/Labels.php:271
+msgid "Several phones already have this MAC address: keep only one first"
+msgstr ""
+
+#: src/Labels.php:275
+msgid ""
+"The phone with this MAC address is in the trash bin: restore it or delete it "
+"first"
+msgstr ""
+
+#: src/Labels.php:279
+msgid "Something changed since the preview: preview it again"
+msgstr ""
+
+#: src/Labels.php:283
+msgid ""
+"GLPI refused the conversion: nothing was changed. See the PHP error log of "
+"GLPI."
+msgstr ""
+
+#: src/Labels.php:286
+msgid "Unmanaged asset converted to a phone"
+msgstr ""
+
+#: src/Labels.php:287
+msgid "Known phone completed"
+msgstr ""
+
+#: src/Labels.php:295
+msgid "New phone"
+msgstr ""
+
+#: src/Labels.php:296
+msgid "Known phone to complete"
+msgstr ""
+
+#: src/Labels.php:305
 msgid "The file is empty."
 msgstr ""
 
-#: src/Labels.php:106
+#: src/Labels.php:306
 msgid "The file is larger than 2 MB."
 msgstr ""
 
-#: src/Labels.php:107
+#: src/Labels.php:307
 msgid "The file has more than 5000 phones."
 msgstr ""
 
-#: src/Labels.php:109
+#: src/Labels.php:309
 msgid ""
 "No \"MAC address\" or \"Serial number\" column was found in the first line."
 msgstr ""
 
-#: src/Labels.php:113
+#: src/Labels.php:313
 msgid "The file could not be received. Choose it again."
 msgstr ""
 
-#: src/Labels.php:117
+#: src/Labels.php:317
 msgid "Only CSV files (.csv or .txt, plain text) are accepted."
 msgstr ""
 
-#: src/Labels.php:136
+#: src/Labels.php:321 templates/menu.html.twig
+msgid "This preview has expired. Choose the file again."
+msgstr ""
+
+#: src/Labels.php:336
+msgid "Unexpected error during the import: see the PHP error log of GLPI."
+msgstr ""
+
+#: src/Labels.php:351
 msgid ""
 "FreePBX is not set up: fill in its address, client ID and secret in the "
 "plugin settings."
 msgstr ""
 
-#: src/Labels.php:140
+#: src/Labels.php:355
 msgid ""
 "FreePBX uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin "
 "settings."
 msgstr ""
 
-#: src/Labels.php:144
+#: src/Labels.php:359
 msgid ""
 "GLPI does not allow requests to this FreePBX address (server-side URL "
 "allowlist of GLPI)."
 msgstr ""
 
-#: src/Labels.php:149 src/Labels.php:217 src/Labels.php:253
+#: src/Labels.php:364 src/Labels.php:432 src/Labels.php:468 src/Labels.php:504
 #, php-format
 msgid ""
 "GLPI refuses private network addresses: add %1$s to %2$s in config/"
 "local_define.php."
 msgstr ""
 
-#: src/Labels.php:156
+#: src/Labels.php:371
 msgid ""
 "FreePBX could not be reached. Check its address and that GLPI can reach it."
 msgstr ""
 
-#: src/Labels.php:160
+#: src/Labels.php:375
 msgid ""
 "FreePBX refused the client ID or secret. Check the API application (scope "
 "gql:core) in FreePBX."
 msgstr ""
 
-#: src/Labels.php:164
+#: src/Labels.php:379
 msgid ""
 "FreePBX sent an unexpected answer. Check that the API module is up to date."
 msgstr ""
 
-#: src/Labels.php:168
+#: src/Labels.php:383
 msgid ""
 "Asterisk is not set up: fill in its host, AMI user and secret in the plugin "
 "settings."
 msgstr ""
 
-#: src/Labels.php:172
+#: src/Labels.php:387
 msgid ""
 "Asterisk could not be reached. Check the host, the AMI port (5038) and the "
 "firewall."
 msgstr ""
 
-#: src/Labels.php:176
+#: src/Labels.php:391
 msgid ""
 "The TLS connection to Asterisk failed. Check the certificate of the AMI "
 "(port 5039 by default)."
 msgstr ""
 
-#: src/Labels.php:180
+#: src/Labels.php:395
 msgid "The server at this address and port is not the AMI of Asterisk."
 msgstr ""
 
-#: src/Labels.php:184
+#: src/Labels.php:399
 msgid ""
 "Asterisk refused the AMI user or secret (manager.conf, and permit lines for "
 "the GLPI server)."
 msgstr ""
 
-#: src/Labels.php:188
+#: src/Labels.php:403
 msgid ""
 "The AMI user may not list the contacts: give it write = system in "
 "manager.conf."
 msgstr ""
 
-#: src/Labels.php:192
+#: src/Labels.php:407
 msgid ""
 "Asterisk does not know PJSIPShowContacts: the PJSIP channel driver "
 "(res_pjsip) is required."
 msgstr ""
 
-#: src/Labels.php:196
+#: src/Labels.php:411
 msgid "Asterisk did not answer in time."
 msgstr ""
 
-#: src/Labels.php:200
+#: src/Labels.php:415
 msgid "Asterisk sent an unexpected answer."
 msgstr ""
 
-#: src/Labels.php:204
+#: src/Labels.php:419
 msgid ""
 "Wazo is not set up: fill in its address, user and password in the plugin "
 "settings."
 msgstr ""
 
-#: src/Labels.php:208
+#: src/Labels.php:423
 msgid ""
 "Wazo uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin settings."
 msgstr ""
 
-#: src/Labels.php:212
+#: src/Labels.php:427
 msgid ""
 "GLPI does not allow requests to this Wazo address (server-side URL allowlist "
 "of GLPI)."
 msgstr ""
 
-#: src/Labels.php:224
+#: src/Labels.php:439
 msgid ""
 "Wazo could not be reached. Check its address and that GLPI can reach it."
 msgstr ""
 
-#: src/Labels.php:228
+#: src/Labels.php:443
 msgid "Wazo refused the user or password (wazo-auth)."
 msgstr ""
 
-#: src/Labels.php:232
+#: src/Labels.php:447
 msgid ""
 "The Wazo user may not read the devices, lines or users: its policy needs "
 "confd.devices.read, confd.lines.read and confd.users.read, and the tenant "
 "must be its own or a sub-tenant."
 msgstr ""
 
-#: src/Labels.php:236
+#: src/Labels.php:451
 msgid ""
 "Wazo sent an unexpected answer. Check that the address is the one of the "
 "Wazo server, without /api."
 msgstr ""
 
-#: src/Labels.php:240
+#: src/Labels.php:455
 msgid ""
 "3CX is not set up: fill in its address, API client ID and API key in the "
 "plugin settings."
 msgstr ""
 
-#: src/Labels.php:244
+#: src/Labels.php:459
 msgid ""
 "3CX uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin settings."
 msgstr ""
 
-#: src/Labels.php:248
+#: src/Labels.php:463
 msgid ""
 "GLPI does not allow requests to this 3CX address (server-side URL allowlist "
 "of GLPI)."
 msgstr ""
 
-#: src/Labels.php:260
+#: src/Labels.php:475
 msgid "3CX could not be reached. Check its address and that GLPI can reach it."
 msgstr ""
 
-#: src/Labels.php:264
+#: src/Labels.php:479
 msgid ""
 "3CX refused the API client ID or API key (Admin Console, Integrations, API)."
 msgstr ""
 
-#: src/Labels.php:268
+#: src/Labels.php:483
 msgid ""
 "The 3CX API client may not read the phones or users: check the 3CX "
 "Configuration API Access box and give it a role that can read them (System "
 "Owner or System Admin for the whole system)."
 msgstr ""
 
-#: src/Labels.php:272
+#: src/Labels.php:487
 msgid ""
 "3CX sent an unexpected answer. Check that the address is the one of the 3CX "
 "web client, without /xapi, and that the 3CX license includes the "
 "Configuration API (8SC or higher)."
 msgstr ""
 
-#: src/Labels.php:282
+#: src/Labels.php:491
+msgid ""
+"Yeastar is not set up: fill in its edition, address, Client ID and Client "
+"Secret in the plugin settings."
+msgstr ""
+
+#: src/Labels.php:495
+msgid ""
+"Yeastar uses unencrypted HTTP: use HTTPS, or allow HTTP in the plugin "
+"settings (never possible with the Cloud Edition)."
+msgstr ""
+
+#: src/Labels.php:499
+msgid ""
+"GLPI does not allow requests to this Yeastar address (server-side URL "
+"allowlist of GLPI)."
+msgstr ""
+
+#: src/Labels.php:511
+msgid ""
+"Yeastar could not be reached. Check its address, its port (8088 by default, "
+"none for the Cloud Edition) and its HTTPS certificate."
+msgstr ""
+
+#: src/Labels.php:515
+msgid ""
+"Yeastar did not give an access token. Check the Client ID and Client Secret "
+"(Integrations, API). If they are right, 8 tokens may already be in use: try "
+"again in 30 minutes."
+msgstr ""
+
+#: src/Labels.php:519
+msgid ""
+"Yeastar refuses the address of the GLPI server: add it to the permitted IP "
+"addresses (Integrations, API, IP Restriction), or unblock it on the PBX."
+msgstr ""
+
+#: src/Labels.php:523
+msgid "The API of Yeastar is turned off: turn it on in Integrations, API."
+msgstr ""
+
+#: src/Labels.php:527
+msgid ""
+"Yeastar refused to give this information: a feature is turned off, or the "
+"API may not read it."
+msgstr ""
+
+#: src/Labels.php:531
+msgid ""
+"This Yeastar PBX does not know one of the API requests of the plugin: update "
+"its firmware."
+msgstr ""
+
+#: src/Labels.php:535
+msgid ""
+"Yeastar sent an unexpected answer. Check that the address is the one of the "
+"web portal of the PBX, without /openapi."
+msgstr ""
+
+#: src/Labels.php:545
 msgid "Registered"
 msgstr ""
 
-#: src/Labels.php:283
+#: src/Labels.php:546
 msgid "Absent"
 msgstr ""
 
-#: src/Labels.php:284
+#: src/Labels.php:547 src/Labels.php:557
 msgid "Unknown"
+msgstr ""
+
+#: src/Labels.php:555
+msgid "Late"
+msgstr ""
+
+#: src/Labels.php:556 templates/_plugin_version.html.twig
+msgid "Up to date"
+msgstr ""
+
+#: src/Labels.php:565
+msgid "Phone without model"
+msgstr ""
+
+#: src/Labels.php:566
+msgid "No reference version for this model"
+msgstr ""
+
+#: src/Labels.php:567
+msgid "Firmware not given by the source"
+msgstr ""
+
+#: src/Labels.php:568
+msgid "The two versions cannot be compared"
+msgstr ""
+
+#: src/Labels.php:576
+msgid "Update ticket created."
+msgstr ""
+
+#: src/Labels.php:577 templates/_firmware.html.twig
+msgid "A ticket is already open for this model."
+msgstr ""
+
+#: src/Labels.php:578
+msgid "No late phone of this model."
+msgstr ""
+
+#: src/Labels.php:579
+msgid "You may not create this ticket in the current entity."
+msgstr ""
+
+#: src/Labels.php:580
+msgid "A ticket is being created. Try again in a moment."
+msgstr ""
+
+#: src/Labels.php:581
+msgid "The ticket could not be created."
+msgstr ""
+
+#: src/Labels.php:589
+#, php-format
+msgid ""
+"%s: connection not changed, because the server address changed. Enter the "
+"secret again: a saved secret is only used with the server it was entered for."
+msgstr ""
+
+#: src/Labels.php:598
+msgid "Invalid release date: not saved."
+msgstr ""
+
+#: src/Labels.php:599
+msgid "Release notes link not saved: only https addresses are accepted."
+msgstr ""
+
+#: src/Labels.php:600
+msgid "A date or a link without a reference version is not saved."
 msgstr ""
 
 #: src/Menu.php:45
 msgid "Telephony inventory"
 msgstr ""
 
-#: src/MenuPage.php:62
+#: src/MenuPage.php:69 src/NotificationTargetImport.php:79
+#: templates/_networks.html.twig templates/menu.html.twig
+msgid "Phones"
+msgstr ""
+
+#: src/MenuPage.php:70
+msgid "Numbers"
+msgstr ""
+
+#: src/MenuPage.php:71 templates/_networks.html.twig
+msgid "Outside known networks"
+msgstr ""
+
+#: src/MenuPage.php:73
 msgid "Import"
 msgstr ""
 
-msgid "Another import is running. Confirm again in a moment."
+#: src/MenuPage.php:74 src/NotificationTargetImport.php:78
+#: templates/menu.html.twig
+msgid "Import log"
 msgstr ""
 
-msgid "IPBX import"
+#: src/NetworkView.php:185 templates/_networks.html.twig
+msgid "Network"
 msgstr ""
 
-#, php-format
-msgid "Scheduled import of the phones from %s"
-msgstr ""
-
-msgid "Scheduled IPBX import"
-msgstr ""
-
-msgid "Scheduled IPBX import failed"
-msgstr ""
-
-msgid "Phones to confirm after a scheduled import"
-msgstr ""
-
-msgid "Phone created"
-msgstr ""
-
-msgid "IPBX information updated"
-msgstr ""
-
-msgid "New phone to confirm: preview and confirm it from the Import tab"
-msgstr ""
-
-msgid "Phone of another entity than the one of the source"
-msgstr ""
-
-msgid "Unexpected error during the import: see the PHP error log of GLPI."
-msgstr ""
-
+#: src/NotificationTargetImport.php:73
 msgid "Event"
 msgstr ""
 
-msgid "Source"
-msgstr ""
-
+#: src/NotificationTargetImport.php:77
 msgid "Phones to confirm"
 msgstr ""
 
-msgid "Scheduled import"
+#: src/PhoneTab.php:39 templates/phone_tab.html.twig
+msgid "IPBX"
 msgstr ""
 
-msgid "Enabled"
+#: templates/_firmware.html.twig templates/_networks.html.twig
+#: templates/_numbers.html.twig
+msgid "All"
 msgstr ""
 
-msgid "Disabled"
+#: templates/_firmware.html.twig
+msgid "Create the update ticket"
 msgstr ""
 
-msgid "GLPI reads this IPBX by itself, without preview. It only updates the IP address, firmware, SIP User-Agent and last registration of the known phones: it never renames nor deletes a phone. The result is in the import log."
-msgstr ""
-
-msgid "Import automatically"
-msgstr ""
-
-msgid "Every (hours)"
-msgstr ""
-
-msgid "From 1 to 168 hours. The automatic actions of GLPI must be running."
-msgstr ""
-
-msgid "New phones and lines are created in this entity. Phones of other entities are not changed (sub-entities included in this one)."
-msgstr ""
-
-msgid "Create new phones"
-msgstr ""
-
-msgid "Off: new phones are only listed as \"to confirm\" in the import log, for you to import them from the Import tab."
-msgstr ""
-
-msgid "Send a notification"
-msgstr ""
-
-msgid "On a first failure or when the list of phones to confirm changes. Recipients: Setup > Notifications, type \"IPBX import\"."
-msgstr ""
-
-msgid "Last run:"
-msgstr ""
-
-msgid "Open the automatic action"
-msgstr ""
-
-#, php-format
-msgid "The scheduled import of %s is failing: the status of its phones is the one of the first failure. See the import log."
-msgstr ""
-
-msgid "Automatic import"
-msgstr ""
-
-msgid "Manual import"
-msgstr ""
-
-msgid "Failed"
-msgstr ""
-
-#, php-format
-msgid "%d to confirm"
-msgstr ""
-
-msgid "Reference version"
-msgstr ""
-
-msgid "Reason"
-msgstr ""
-
-#, php-format
-msgid "Firmware update to plan: %1$s (version %2$s)"
-msgstr ""
-
-msgid "Late"
-msgstr ""
-
-msgid "Phone without model"
-msgstr ""
-
-msgid "No reference version for this model"
-msgstr ""
-
-msgid "Firmware not given by the source"
-msgstr ""
-
-msgid "The two versions cannot be compared"
-msgstr ""
-
-msgid "Update ticket created."
-msgstr ""
-
-msgid "A ticket is already open for this model."
-msgstr ""
-
-msgid "No late phone of this model."
-msgstr ""
-
-msgid "You may not create this ticket in the current entity."
-msgstr ""
-
-msgid "A ticket is being created. Try again in a moment."
-msgstr ""
-
-msgid "The ticket could not be created."
-msgstr ""
-
-msgid "Invalid release date: not saved."
-msgstr ""
-
-msgid "Release notes link not saved: only https addresses are accepted."
-msgstr ""
-
-msgid "A date or a link without a reference version is not saved."
-msgstr ""
-
-msgid "Reference firmware of each phone model: the version your phones should run. It is compared with the versions read from your IPBX in the Firmware tab of Assets > Telephony inventory. Only the models carried by at least one phone are listed. Leave the version empty to remove the reference."
-msgstr ""
-
-msgid "No phone has a model yet: import phones first."
-msgstr ""
-
-msgid "Release date"
-msgstr ""
-
-msgid "Release notes link (https)"
-msgstr ""
-
-msgid "Unrecognised format: only phones with exactly this version are up to date, the others are unknown."
-msgstr ""
-
-msgid "These phones run a firmware older than the reference version of their model."
-msgstr ""
-
-msgid "Compares the firmware of each phone, as read from your IPBX, with the reference version entered for its model."
-msgstr ""
-
-msgid "Plan the update of the late phones, with a ticket per model if you wish. \"Unknown\" means that the two versions cannot be compared. Nothing is ever sent to the phones or to the IPBX."
-msgstr ""
-
-#, php-format
-msgid "The scheduled import of %s is failing: firmware versions may be out of date. See the import log."
-msgstr ""
-
-msgid "No phone to check yet"
-msgstr ""
-
-msgid "Import phones from your IPBX first, then enter the reference version of each model in the plugin settings."
-msgstr ""
-
+#: templates/_firmware.html.twig
 msgid "Enter the reference versions in the plugin settings"
 msgstr ""
 
-msgid "Updates to plan"
+#: templates/_firmware.html.twig templates/_networks.html.twig
+#: templates/_numbers.html.twig
+msgid "Export to CSV"
 msgstr ""
 
+#: templates/_firmware.html.twig templates/_networks.html.twig
+#: templates/_numbers.html.twig
+msgid "Filter"
+msgstr ""
+
+#: templates/_firmware.html.twig templates/_networks.html.twig
+#, php-format
+msgid ""
+"First %1$d of %2$d phones shown: filter, or export to CSV to get them all."
+msgstr ""
+
+#: templates/_firmware.html.twig
+msgid ""
+"Import phones from your IPBX first, then enter the reference version of each "
+"model in the plugin settings."
+msgstr ""
+
+#: templates/_firmware.html.twig
 #, php-format
 msgid "Late phones: %d"
 msgstr ""
 
+#: templates/_firmware.html.twig templates/_networks.html.twig
+msgid "No phone matches these filters."
+msgstr ""
+
+#: templates/_firmware.html.twig templates/_networks.html.twig
+msgid "No phone to check yet"
+msgstr ""
+
+#: templates/_firmware.html.twig
 #, php-format
 msgid "Open ticket no. %d"
 msgstr ""
 
-msgid "Create the update ticket"
+#: templates/_firmware.html.twig templates/_plugin_version.html.twig
+#: templates/firmware_ticket.html.twig
+msgid "Release notes"
 msgstr ""
 
+#: templates/_firmware.html.twig
 msgid "The right to create tickets is required to create the update ticket."
 msgstr ""
 
-msgid "All"
-msgstr ""
-
-msgid "Filter"
-msgstr ""
-
-msgid "Export to CSV"
-msgstr ""
-
+#: templates/_firmware.html.twig
 #, php-format
-msgid "First %1$d of %2$d phones shown: filter, or export to CSV to get them all."
+msgid ""
+"The scheduled import of %s is failing: firmware versions may be out of date. "
+"See the import log."
 msgstr ""
 
-msgid "No phone matches these filters."
+#: templates/_firmware.html.twig
+msgid "Updates to plan"
 msgstr ""
 
-#: front/config.php
-msgid "Some remote work ranges are not valid and were not saved."
+#: templates/_ipbx_read.html.twig templates/menu.html.twig
+msgid "New phones and lines are created in this entity."
 msgstr ""
 
-#: src/NotificationTargetImport.php
-msgid "Phones registered from a public address"
+#: templates/_ipbx_read.html.twig templates/_network_phones.html.twig
+msgid "Open the plugin settings"
 msgstr ""
 
-#: src/Labels.php
-msgid "Public address"
-msgstr ""
-
-#: src/Labels.php
-msgid "Local range not declared"
-msgstr ""
-
-#: src/Labels.php
-msgid "Unknown address"
-msgstr ""
-
-#: src/Labels.php
-msgid "Allowed remote work"
-msgstr ""
-
-#: src/Labels.php
-msgid "Declared network"
-msgstr ""
-
-#: src/MenuPage.php
-msgid "Outside known networks"
-msgstr ""
-
-#: src/NetworkView.php
-msgid "Network"
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Networks"
-msgstr ""
-
-#: templates/_networks.html.twig
-#, php-format
-msgid "The scheduled import of %s is failing: addresses may be out of date. See the import log."
-msgstr ""
-
-#: templates/_networks.html.twig
-msgid "Import phones from your IPBX first: their IP address is checked against the networks declared in GLPI."
-msgstr ""
-
-#: templates/_networks.html.twig
-msgid "No IP network is declared in GLPI: only public addresses are reported. Declare your networks in Setup > Dropdowns > IP networks to also report the other local ranges."
-msgstr ""
-
-#: templates/_networks.html.twig
-msgid "Set the allowed remote work ranges in the plugin settings"
-msgstr ""
-
-#: templates/_networks.html.twig
-msgid "No phone is outside the known networks."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "The IP address of each phone is compared with the IP networks declared in GLPI (Setup > Dropdowns > IP networks) and with the ranges below. See the \"Outside known networks\" tab of Assets > Telephony inventory."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Allowed remote work ranges"
-msgstr ""
-
-#: templates/config.html.twig
-msgid "One range per line, IPv4 or IPv6, such as 203.0.113.0/24 or 2001:db8:100::/56. Phones in these ranges are not reported."
-msgstr ""
-
-#: templates/config.html.twig
-msgid "Notify phones appearing from a public address"
-msgstr ""
-
-#: templates/config.html.twig
-msgid "After each import, manual or scheduled. Choose the recipients (for example the group in charge of telephony) in Setup > Notifications. Nothing is done on the IPBX."
-msgstr ""
-
+#: templates/_ipbx_read.html.twig templates/_network_phones.html.twig
 #: templates/menu.html.twig
-msgid "Shows the phones that registered from a public address, or from a local range that none of your declared networks covers: remote work without VPN, a phone taken away, or a SIP account used by someone else."
+msgid "Preview"
 msgstr ""
 
+#: templates/_ipbx_read.html.twig
+msgid "Preview the trunks and public numbers"
+msgstr ""
+
+#: templates/_line_preview.html.twig templates/_network_phones.html.twig
 #: templates/menu.html.twig
-msgid "Check each of these phones with its user. Declare your networks in GLPI and the allowed remote work ranges in the plugin settings to avoid false alerts. Nothing is ever sent to the phones or to the IPBX."
+msgid "Action"
 msgstr ""
 
-#: src/Labels.php
-#, php-format
-msgid "%s: connection not changed, because the server address changed. Enter the secret again: a saved secret is only used with the server it was entered for."
+#: templates/_line_preview.html.twig templates/_network_phones.html.twig
+#: templates/menu.html.twig
+msgid "Changes"
 msgstr ""
 
-#: src/Labels.php
-msgid "This device is no longer in the list: already converted, or changed since"
-msgstr ""
-
-#: src/Labels.php
-msgid "You cannot update this unmanaged asset"
-msgstr ""
-
-#: src/Labels.php
-msgid "Several phones already have this MAC address: keep only one first"
-msgstr ""
-
-#: src/Labels.php
-msgid "The phone with this MAC address is in the trash bin: restore it or delete it first"
-msgstr ""
-
-#: src/Labels.php
-msgid "Something changed since the preview: preview it again"
-msgstr ""
-
-#: src/Labels.php
-msgid "GLPI refused the conversion: nothing was changed. See the PHP error log of GLPI."
-msgstr ""
-
-#: src/Labels.php
-msgid "Unmanaged asset converted to a phone"
-msgstr ""
-
-#: src/Labels.php
-msgid "Known phone completed"
-msgstr ""
-
-#: src/Labels.php
-msgid "New phone"
-msgstr ""
-
-#: src/Labels.php
-msgid "Known phone to complete"
-msgstr ""
-
-#: templates/_network_phones.html.twig templates/_phone_makers.html.twig templates/menu.html.twig
-msgid "Phones found in the network inventory"
-msgstr ""
-
-#: templates/_network_phones.html.twig
-msgid "Unmanaged assets of GLPI whose MAC address starts with a prefix of an IP phone manufacturer. Choose the ones that are phones and preview: nothing is converted before you confirm."
-msgstr ""
-
-#: templates/_network_phones.html.twig
-msgid "A MAC prefix gives the manufacturer of the network card, not the type of device. Manufacturers marked \"To check\" also make switches, Wi-Fi access points or gateways: make sure that the device is a phone."
-msgstr ""
-
-#: templates/_network_phones.html.twig
-msgid "Your profile cannot see the unmanaged assets of GLPI."
-msgstr ""
-
-#: templates/_network_phones.html.twig
-msgid "Unmanaged asset"
-msgstr ""
-
-#: templates/_network_phones.html.twig templates/_phone_makers.html.twig
-msgid "To check"
-msgstr ""
-
-#: templates/_network_phones.html.twig
-msgid "The phone receives the network ports and the history of the device. Only its empty fields are filled in."
-msgstr ""
-
-#: templates/_network_phones.html.twig
-msgid "Network ports, connections and history are kept."
-msgstr ""
-
-#: templates/_network_phones.html.twig
-msgid "Confirm the conversion"
-msgstr ""
-
-#: templates/_network_phones.html.twig
-msgid "The unmanaged assets are replaced by the phones."
-msgstr ""
-
-#: templates/_network_phones.html.twig
-msgid "No phone to convert"
-msgstr ""
-
-#: templates/_network_phones.html.twig
-msgid "No unmanaged asset that you can see has a prefix of the list. The network discovery of GLPI fills in the unmanaged assets."
-msgstr ""
-
-#: templates/_network_phones.html.twig
-#, php-format
-msgid "Only the first %d devices are shown."
-msgstr ""
-
-#: templates/_network_phones.html.twig
-msgid "Select all"
-msgstr ""
-
-#: templates/_network_phones.html.twig
-msgid "Switch port"
-msgstr ""
-
-#: templates/_network_phones.html.twig
-msgid "Last seen"
-msgstr ""
-
-#: templates/_network_phones.html.twig
-msgid "Prefix added in the settings"
-msgstr ""
-
-#: templates/_network_phones.html.twig
-#, php-format
-msgid "%d devices at most at a time."
-msgstr ""
-
-#: templates/_phone_makers.html.twig
-#, php-format
-msgid "The Import tab of Assets > Telephony inventory lists the unmanaged assets of GLPI whose MAC address starts with a prefix of these manufacturers. Nothing is downloaded: the prefixes come with the plugin, from the public registry of the IEEE (standards-oui.ieee.org) of %s."
-msgstr ""
-
-#: templates/_phone_makers.html.twig
-#, php-format
-msgid "%d prefixes"
-msgstr ""
-
-#: templates/_phone_makers.html.twig
-msgid "\"To check\": the manufacturer also makes switches, Wi-Fi access points or gateways with the same prefixes. Untick it if it only fills the list with other devices."
-msgstr ""
-
-#: templates/_phone_makers.html.twig
-msgid "Other MAC prefixes"
-msgstr ""
-
-#: templates/_phone_makers.html.twig
-msgid "One per line: the prefix, then the name of the manufacturer, such as \"00:00:5E Example\". 6, 7 or 9 hexadecimal digits. To keep only some prefixes of a manufacturer, untick it and copy them here."
-msgstr ""
-
-#: templates/_phone_makers.html.twig
-msgid "Entities searched"
-msgstr ""
-
-#: templates/_phone_makers.html.twig
-msgid "With their sub-entities. Empty: all the entities. Each person only sees the devices of their own entities."
-msgstr ""
-
-#: front/config.php
-msgid "Some MAC prefixes are not valid and were not saved."
-msgstr ""
-
-#: front/import.php
-#, php-format
-msgid "Conversion done: %1$d new phones, %2$d known phones completed, %3$d refused."
-msgstr ""
-
-#: front/import.php
-#, php-format
-msgid "No longer given by the source: %d. These lines are kept in GLPI and reported in the Numbers tab."
-msgstr ""
-
-#: src/Labels.php
-msgid "Inbound route without a usable number"
-msgstr ""
-
-#: src/Labels.php
-msgid "Trunk without a valid identifier"
-msgstr ""
-
-#: src/Labels.php
-msgid "Same number already read"
-msgstr ""
-
-#: src/Labels.php
-msgid "Route for one caller only: the general route of this number is kept"
-msgstr ""
-
-#: src/Labels.php
-msgid "You cannot update this line"
-msgstr ""
-
-#: src/Labels.php
-msgid "You cannot create a line in this entity"
-msgstr ""
-
-#: src/Labels.php
-msgid "This line is in the trash bin: restore it or delete it first"
-msgstr ""
-
-#: src/Labels.php
-msgid "Several lines already have this number: keep only one first"
-msgstr ""
-
-#: src/Labels.php
-msgid "This line already comes from another source or another trunk"
-msgstr ""
-
-#: src/Labels.php
-msgid "No longer given by the source: line kept in GLPI"
-msgstr ""
-
-#: src/Labels.php
-msgid "SIP trunk"
-msgstr ""
-
-#: src/Labels.php
-msgid "Public number (DID)"
-msgstr ""
-
-#: src/Labels.php
-msgid "Number or trunk"
-msgstr ""
-
-#: src/Labels.php
-msgid "Trunk"
-msgstr ""
-
-#: src/Labels.php
-msgid "Destination"
-msgstr ""
-
-#: src/Labels.php
-msgid "Host"
-msgstr ""
-
-#: src/Labels.php
-msgid "Simultaneous calls"
-msgstr ""
-
-#: src/Labels.php
-msgid "Trunk status"
-msgstr ""
-
-#: src/Labels.php
-msgid "Last read"
-msgstr ""
-
-#: src/Labels.php
-msgid "Connected"
-msgstr ""
-
-#: src/Labels.php
-msgid "Not connected"
-msgstr ""
-
-#: src/Labels.php
-msgid "Extension not found"
-msgstr ""
-
-#: src/Labels.php
-msgid "No destination"
-msgstr ""
-
-#: src/Labels.php
-#: templates/_line_preview.html.twig
-msgid "No longer in the source"
-msgstr ""
-
-#: src/Labels.php
-msgid "Status not given"
-msgstr ""
-
-#: src/Labels.php
-msgid "Routed"
-msgstr ""
-
-#: src/Labels.php
-msgid "Voicemail"
-msgstr ""
-
-#: src/Labels.php
-msgid "Ring group"
-msgstr ""
-
-#: src/Labels.php
-msgid "Queue"
-msgstr ""
-
-#: src/Labels.php
-msgid "Voice menu (IVR)"
-msgstr ""
-
-#: src/Labels.php
-msgid "Conference"
-msgstr ""
-
-#: src/Labels.php
-msgid "Fax"
-msgstr ""
-
-#: src/Labels.php
-msgid "External number"
-msgstr ""
-
-#: src/Labels.php
-msgid "Hang up"
-msgstr ""
-
-#: src/Labels.php
-msgid "Other destination"
-msgstr ""
-
-#: src/Labels.php
-msgid "FreePBX sent an unexpected answer. Check that the API application has the gql:core scope, which includes the inbound routes."
-msgstr ""
-
-#: src/Labels.php
-msgid "The Wazo user may not read the trunks or numbers: its policy needs confd.trunks.read, confd.incalls.read, confd.extensions.read and confd.users.read (and calld.trunks.read for the status of the trunks)."
-msgstr ""
-
-#: src/Labels.php
-msgid "The 3CX API client may not read the trunks, numbers or users: give it a role that can read the whole system (System Owner or System Admin)."
-msgstr ""
-
-#: src/MenuPage.php
-msgid "Numbers"
+#: templates/_line_preview.html.twig templates/menu.html.twig
+msgid "Confirm the import"
 msgstr ""
 
 #: templates/_line_preview.html.twig
@@ -1573,22 +940,143 @@ msgid "The source gives no trunk and no public number."
 msgstr ""
 
 #: templates/_lines_option.html.twig
-msgid "Adds a button to the Import tab: after a preview, each trunk and each public number becomes a line of GLPI. Read on request only, never by the scheduled import. The passwords of the trunks are never requested."
+msgid ""
+"Adds a button to the Import tab: after a preview, each trunk and each public "
+"number becomes a line of GLPI. Read on request only, never by the scheduled "
+"import. The passwords of the trunks are never requested."
 msgstr ""
 
 #: templates/_lines_option.html.twig
 msgid "Read the trunks and public numbers"
 msgstr ""
 
-#: templates/_lines_option.html.twig
-#: templates/_numbers.html.twig
+#: templates/_lines_option.html.twig templates/_numbers.html.twig
 #: templates/menu.html.twig
 msgid "Trunks and public numbers"
 msgstr ""
 
+#: templates/_network_phones.html.twig
+#, php-format
+msgid "%d devices at most at a time."
+msgstr ""
+
+#: templates/_network_phones.html.twig
+msgid ""
+"A MAC prefix gives the manufacturer of the network card, not the type of "
+"device. Manufacturers marked \"To check\" also make switches, Wi-Fi access "
+"points or gateways: make sure that the device is a phone."
+msgstr ""
+
+#: templates/_network_phones.html.twig
+msgid "Confirm the conversion"
+msgstr ""
+
+#: templates/_network_phones.html.twig
+msgid "Last seen"
+msgstr ""
+
+#: templates/_network_phones.html.twig templates/menu.html.twig
+msgid "Line"
+msgstr ""
+
+#: templates/_network_phones.html.twig
+msgid "Network ports, connections and history are kept."
+msgstr ""
+
+#: templates/_network_phones.html.twig
+msgid "No phone to convert"
+msgstr ""
+
+#: templates/_network_phones.html.twig
+msgid ""
+"No unmanaged asset that you can see has a prefix of the list. The network "
+"discovery of GLPI fills in the unmanaged assets."
+msgstr ""
+
+#: templates/_network_phones.html.twig
+#, php-format
+msgid "Only the first %d devices are shown."
+msgstr ""
+
+#: templates/_network_phones.html.twig templates/_phone_makers.html.twig
+#: templates/menu.html.twig
+msgid "Phones found in the network inventory"
+msgstr ""
+
+#: templates/_network_phones.html.twig
+msgid "Prefix added in the settings"
+msgstr ""
+
+#: templates/_network_phones.html.twig
+msgid "Select all"
+msgstr ""
+
+#: templates/_network_phones.html.twig
+msgid "Switch port"
+msgstr ""
+
+#: templates/_network_phones.html.twig
+msgid ""
+"The phone receives the network ports and the history of the device. Only its "
+"empty fields are filled in."
+msgstr ""
+
+#: templates/_network_phones.html.twig
+msgid "The unmanaged assets are replaced by the phones."
+msgstr ""
+
+#: templates/_network_phones.html.twig templates/_numbers.html.twig
+#: templates/_phone_makers.html.twig
+msgid "To check"
+msgstr ""
+
+#: templates/_network_phones.html.twig
+msgid "Unmanaged asset"
+msgstr ""
+
+#: templates/_network_phones.html.twig
+msgid ""
+"Unmanaged assets of GLPI whose MAC address starts with a prefix of an IP "
+"phone manufacturer. Choose the ones that are phones and preview: nothing is "
+"converted before you confirm."
+msgstr ""
+
+#: templates/_network_phones.html.twig
+msgid "Your profile cannot see the unmanaged assets of GLPI."
+msgstr ""
+
+#: templates/_networks.html.twig
+msgid ""
+"Import phones from your IPBX first: their IP address is checked against the "
+"networks declared in GLPI."
+msgstr ""
+
+#: templates/_networks.html.twig
+msgid ""
+"No IP network is declared in GLPI: only public addresses are reported. "
+"Declare your networks in Setup > Dropdowns > IP networks to also report the "
+"other local ranges."
+msgstr ""
+
+#: templates/_networks.html.twig
+msgid "No phone is outside the known networks."
+msgstr ""
+
+#: templates/_networks.html.twig
+msgid "Set the allowed remote work ranges in the plugin settings"
+msgstr ""
+
+#: templates/_networks.html.twig
+#, php-format
+msgid ""
+"The scheduled import of %s is failing: addresses may be out of date. See the "
+"import log."
+msgstr ""
+
 #: templates/_numbers.html.twig
 #, php-format
-msgid "First %1$d of %2$d lines shown: filter, or export to CSV to get them all."
+msgid ""
+"First %1$d of %2$d lines shown: filter, or export to CSV to get them all."
 msgstr ""
 
 #: templates/_numbers.html.twig
@@ -1608,29 +1096,872 @@ msgid "Open the Import tab"
 msgstr ""
 
 #: templates/_numbers.html.twig
-msgid "Read them from your IPBX: the Import tab has a button for each source where this option is on."
+msgid ""
+"Read them from your IPBX: the Import tab has a button for each source where "
+"this option is on."
+msgstr ""
+
+#: templates/_page_help.html.twig
+msgid "What is expected:"
+msgstr ""
+
+#: templates/_page_help.html.twig
+msgid "What is this page for?"
+msgstr ""
+
+#: templates/_phone_makers.html.twig
+msgid ""
+"\"To check\": the manufacturer also makes switches, Wi-Fi access points or "
+"gateways with the same prefixes. Untick it if it only fills the list with "
+"other devices."
+msgstr ""
+
+#: templates/_phone_makers.html.twig
+#, php-format
+msgid "%d prefixes"
+msgstr ""
+
+#: templates/_phone_makers.html.twig
+msgid "Entities searched"
+msgstr ""
+
+#: templates/_phone_makers.html.twig
+msgid ""
+"One per line: the prefix, then the name of the manufacturer, such as "
+"\"00:00:5E Example\". 6, 7 or 9 hexadecimal digits. To keep only some "
+"prefixes of a manufacturer, untick it and copy them here."
+msgstr ""
+
+#: templates/_phone_makers.html.twig
+msgid "Other MAC prefixes"
+msgstr ""
+
+#: templates/_phone_makers.html.twig
+#, php-format
+msgid ""
+"The Import tab of Assets > Telephony inventory lists the unmanaged assets of "
+"GLPI whose MAC address starts with a prefix of these manufacturers. Nothing "
+"is downloaded: the prefixes come with the plugin, from the public registry "
+"of the IEEE (standards-oui.ieee.org) of %s."
+msgstr ""
+
+#: templates/_phone_makers.html.twig
+msgid ""
+"With their sub-entities. Empty: all the entities. Each person only sees the "
+"devices of their own entities."
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+msgid "Download the archive"
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+msgid ""
+"GitHub cannot be reached from the GLPI server (no Internet access, proxy or "
+"firewall)"
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+msgid "GitHub did not answer within 3 seconds"
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+msgid "Installed version"
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+#, php-format
+msgid "Last check failed: %s."
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+#, php-format
+msgid "Last checked: %s (checked again every 12 hours)."
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+#, php-format
+msgid "Last successful check: %s."
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+msgid "Latest release on GitHub"
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+msgid "Latest version unknown"
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+msgid "No successful check yet."
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+msgid "Plugin version"
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+#, php-format
+msgid "Reason: %s."
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+#, php-format
+msgid "Result of the last successful check (%s) shown."
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+msgid "See the releases on GitHub"
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+#, php-format
+msgid "Update available: %s"
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+msgid "no release is published on GitHub yet"
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+msgid ""
+"the GitHub request limit is reached, a new attempt will be made within an "
+"hour"
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+msgid "the answer from GitHub could not be read"
+msgstr ""
+
+#: templates/_plugin_version.html.twig
+msgid "the check is turned off in the settings below"
+msgstr ""
+
+#: templates/_scheduled_import.html.twig
+msgid "Create new phones"
+msgstr ""
+
+#: templates/_scheduled_import.html.twig
+msgid "Disabled"
+msgstr ""
+
+#: templates/_scheduled_import.html.twig
+msgid "Enabled"
+msgstr ""
+
+#: templates/_scheduled_import.html.twig
+msgid "Every (hours)"
+msgstr ""
+
+#: templates/_scheduled_import.html.twig
+msgid "From 1 to 168 hours. The automatic actions of GLPI must be running."
+msgstr ""
+
+#: templates/_scheduled_import.html.twig
+msgid ""
+"GLPI reads this IPBX by itself, without preview. It only updates the IP "
+"address, firmware, SIP User-Agent and last registration of the known phones: "
+"it never renames nor deletes a phone. The result is in the import log."
+msgstr ""
+
+#: templates/_scheduled_import.html.twig
+msgid "Import automatically"
+msgstr ""
+
+#: templates/_scheduled_import.html.twig
+msgid "Last run:"
+msgstr ""
+
+#: templates/_scheduled_import.html.twig
+msgid ""
+"New phones and lines are created in this entity. Phones of other entities "
+"are not changed (sub-entities included in this one)."
+msgstr ""
+
+#: templates/_scheduled_import.html.twig
+msgid ""
+"Off: new phones are only listed as \"to confirm\" in the import log, for you "
+"to import them from the Import tab."
+msgstr ""
+
+#: templates/_scheduled_import.html.twig
+msgid ""
+"On a first failure or when the list of phones to confirm changes. "
+"Recipients: Setup > Notifications, type \"IPBX import\"."
+msgstr ""
+
+#: templates/_scheduled_import.html.twig
+msgid "Open the automatic action"
+msgstr ""
+
+#: templates/_scheduled_import.html.twig
+msgid "Scheduled import"
+msgstr ""
+
+#: templates/_scheduled_import.html.twig
+msgid "Send a notification"
 msgstr ""
 
 #: templates/config.html.twig
-msgid "3CX gives the trunks, their status, their simultaneous calls and their numbers, with the destination during office hours."
+msgid "3CX address"
 msgstr ""
 
 #: templates/config.html.twig
-msgid "FreePBX only gives the inbound routes: its API exposes neither the trunks nor the link between a number and a trunk."
+msgid ""
+"3CX gives the trunks, their status, their simultaneous calls and their "
+"numbers, with the destination during office hours."
 msgstr ""
 
 #: templates/config.html.twig
-msgid "The Wazo user also needs confd.trunks.read, confd.incalls.read, confd.extensions.read and, for the status of the trunks, calld.trunks.read. Wazo does not link a number to a trunk."
+msgid "5038 by default, 5039 with TLS."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"A password is saved (encrypted with the GLPI key, never displayed). Leave "
+"empty to keep it."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"A phone with no SIP registration for longer than this is shown as absent. "
+"From 1 to 365 days."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"A secret is saved (encrypted with the GLPI key, never displayed). Leave "
+"empty to keep it."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "AMI port"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "AMI secret"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "AMI user"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "API client ID"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "API key"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Absent after (days)"
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Address of the 3CX web client, without /xapi. The plugin calls /connect/"
+"token and /xapi/v1."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Address of the FreePBX web interface, without /admin. The plugin calls /"
+"admin/api/api/token and /admin/api/api/gql."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Address of the Wazo server, without /api. The plugin calls /api/auth/0.1/"
+"token and /api/confd/1.1."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Address of the web portal of the PBX, with its port (8088 by default on the "
+"Appliance and Software editions, none on the Cloud Edition). The plugin "
+"calls /openapi/v1.0."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"After each import, manual or scheduled. Choose the recipients (for example "
+"the group in charge of telephony) in Setup > Notifications. Nothing is done "
+"on the IPBX."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "All the settings of the plugin, and only here."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Allow unencrypted HTTP"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Allowed remote work ranges"
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"An API key is saved (encrypted with the GLPI key, never displayed). Leave "
+"empty to keep it."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Appliance (PBX box)"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Asterisk host"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Check for new versions on GitHub"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Client ID"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Client secret"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Cloud Edition"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Edition"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Fill in each tab, then save."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Forget the saved API key"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Forget the saved password"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Forget the saved secret"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "FreePBX address"
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"FreePBX only gives the inbound routes: its API exposes neither the trunks "
+"nor the link between a number and a trunk."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "General"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Host name or IP address of the Asterisk server."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "License"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Networks"
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"No API key saved yet. 3CX shows it only once, when the API client is created."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "No password saved yet."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "No phone has a model yet: import phones first."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "No secret saved yet."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Notify phones appearing from a public address"
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Off: only HTTPS addresses are read. Turn it on only for a test network: the "
+"API key and the token would travel in clear text."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Off: only HTTPS addresses are read. Turn it on only for a test network: the "
+"password and the token would travel in clear text."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Off: only HTTPS addresses are read. Turn it on only for a test network: the "
+"secret and the token would travel in clear text."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"One range per line, IPv4 or IPv6, such as 203.0.113.0/24 or "
+"2001:db8:100::/56. Phones in these ranges are not reported."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Optional UUID of the tenant to read (Wazo-Tenant header). Empty: the tenant "
+"of the Wazo user."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Reads the latest release published on GitHub at most every 12 hours, without "
+"sending any information about this GLPI. Turn it off on a server without "
+"Internet access."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Recommended outside a protected network: without TLS, the AMI secret travels "
+"in clear text. The certificate of Asterisk is checked."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Reference firmware of each phone model: the version your phones should run. "
+"It is compared with the versions read from your IPBX in the Firmware tab of "
+"Assets > Telephony inventory. Only the models carried by at least one phone "
+"are listed. Leave the version empty to remove the reference."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Release date"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Release notes link (https)"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Software Edition"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Tenant"
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"The Cloud Edition only answers over HTTPS and never gives the private IP "
+"address of the phones."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"The IP address of each phone is compared with the IP networks declared in "
+"GLPI (Setup > Dropdowns > IP networks) and with the ranges below. See the "
+"\"Outside known networks\" tab of Assets > Telephony inventory."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"The SIP phones of 3CX (version 20 or later) are read on request from the "
+"Import tab, through its Configuration API (XAPI), read only: a token for an "
+"API client, then the SIP devices and the users. In the 3CX Admin Console, "
+"Integrations, API: add a client, check 3CX Configuration API Access and "
+"choose its department and role. The 3CX license must include the "
+"Configuration API (8SC or higher)."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"The Wazo user also needs confd.trunks.read, confd.incalls.read, "
+"confd.extensions.read and, for the status of the trunks, calld.trunks.read. "
+"Wazo does not link a number to a trunk."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"The devices of Wazo Platform are read on request from the Import tab, "
+"through its REST API: a wazo-auth token, then the devices, lines and users "
+"of wazo-confd, read only. In Wazo, create a dedicated wazo-auth user whose "
+"policy only grants confd.devices.read, confd.lines.read and confd.users.read."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"The phones and extensions of a Yeastar P-Series PBX are read on request from "
+"the Import tab, through its API, read only. In the web portal of the PBX, "
+"Integrations, API: turn on the API, copy the Client ID and Client Secret "
+"here and, if IP Restriction is on, permit the address of the GLPI server."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"The phones of FreePBX are read on request from the Import tab of Assets > "
+"Telephony inventory, through the API module of FreePBX (GraphQL, read only). "
+"In FreePBX: Connectivity > API > Applications, add a \"Machine-to-Machine\" "
+"application with the gql:core scope, then copy its client ID and secret here."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"The registered phones of Asterisk (alone or under FreePBX) are read on "
+"request from the Import tab, through the Asterisk Manager Interface (AMI): "
+"IP address, SIP User-Agent and registration. The plugin only sends Login, "
+"PJSIPShowContacts and Logoff. In manager.conf, create a dedicated user with "
+"write = system, read = system and a permit line for the GLPI server only."
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Unrecognised format: only phones with exactly this version are up to date, "
+"the others are unknown."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Use TLS"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Version"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Wazo address"
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Wazo user"
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Yeastar accepts 8 access tokens at a time. The plugin takes one for each "
+"reading and gives it back at the end."
+msgstr ""
+
+#: templates/config.html.twig
+msgid "Yeastar address"
+msgstr ""
+
+#: templates/config.html.twig
+msgid ""
+"Yeastar gives the trunks with their status, and the public numbers of the "
+"inbound routes with their trunk and their destination during business hours."
+msgstr ""
+
+#: templates/firmware_ticket.html.twig
+msgid ""
+"These phones run a firmware older than the reference version of their model."
 msgstr ""
 
 #: templates/menu.html.twig
-msgid "Check the numbers without destination, those sent to an extension that no longer exists and those that are no longer in the source. Set the operator on the line of the trunk: its numbers take it at the next import. Nothing is ever sent to the IPBX."
+#, php-format
+msgid "%d created"
 msgstr ""
 
 #: templates/menu.html.twig
-msgid "Lists the SIP trunks and the public numbers read from your IPBX, with their operator, their destination and their contracts: useful when changing operator, porting numbers or during an outage."
+#, php-format
+msgid "%d refused"
 msgstr ""
 
 #: templates/menu.html.twig
-msgid "Preview the trunks and public numbers"
+#, php-format
+msgid "%d to confirm"
+msgstr ""
+
+#: templates/menu.html.twig
+#, php-format
+msgid "%d unchanged"
+msgstr ""
+
+#: templates/menu.html.twig
+#, php-format
+msgid "%d updated"
+msgstr ""
+
+#: templates/menu.html.twig
+msgid "(a MAC address or a serial number is required on each line)"
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"3CX is not set up yet: its address, API client ID and API key are entered in "
+"the 3CX tab of the plugin settings."
+msgstr ""
+
+#: templates/menu.html.twig
+#, php-format
+msgid "Absent: no SIP registration for more than %d days."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Asterisk is not set up yet: its host, AMI user and secret are entered in the "
+"Asterisk tab of the plugin settings."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid "Automatic import"
+msgstr ""
+
+#: templates/menu.html.twig
+msgid "CSV file"
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Check each of these phones with its user. Declare your networks in GLPI and "
+"the allowed remote work ranges in the plugin settings to avoid false alerts. "
+"Nothing is ever sent to the phones or to the IPBX."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Check the absent phones (in orange): unplugged, broken or to be removed from "
+"the inventory."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Check the numbers without destination, those sent to an extension that no "
+"longer exists and those that are no longer in the source. Set the operator "
+"on the line of the trunk: its numbers take it at the next import. Nothing is "
+"ever sent to the IPBX."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Choose the entity and the file, check the preview, then confirm. Nothing is "
+"written before the confirmation."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Compares the firmware of each phone, as read from your IPBX, with the "
+"reference version entered for its model."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Creates or updates the phones of GLPI from the list of phones exported from "
+"your IPBX (CSV file). Phones are matched by MAC address, then by serial "
+"number: importing the same file again creates no duplicate."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid "Export the list of phones from your IPBX as a CSV file, then import it."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid "Failed"
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"First line: column names. Separator: semicolon, comma or tab. 2 MB and 5000 "
+"phones at most."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"FreePBX is not set up yet: its address, client ID and secret are entered in "
+"the FreePBX tab of the plugin settings."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid "Import a CSV file"
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Import in progress, please wait. It can take a minute for several hundred "
+"phones."
+msgstr ""
+
+#: templates/menu.html.twig templates/phone_tab.html.twig
+msgid "Import phones"
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Keeps the result of each import: who imported which file, when, and what was "
+"created, updated or refused."
+msgstr ""
+
+#: templates/menu.html.twig
+#, php-format
+msgid "Line %d:"
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Lists the SIP trunks and the public numbers read from your IPBX, with their "
+"operator, their destination and their contracts: useful when changing "
+"operator, porting numbers or during an outage."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Lists the phones known from your IPBX, with their extension and their last "
+"SIP registration. Phones that have not registered for a while come first."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid "Manual import"
+msgstr ""
+
+#: templates/menu.html.twig
+msgid "No import yet"
+msgstr ""
+
+#: templates/menu.html.twig
+msgid "No phone imported yet"
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Plan the update of the late phones, with a ticket per model if you wish. "
+"\"Unknown\" means that the two versions cannot be compared. Nothing is ever "
+"sent to the phones or to the IPBX."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid "Read the phones from 3CX"
+msgstr ""
+
+#: templates/menu.html.twig
+msgid "Read the phones from FreePBX"
+msgstr ""
+
+#: templates/menu.html.twig
+msgid "Read the phones from Wazo Platform"
+msgstr ""
+
+#: templates/menu.html.twig
+msgid "Read the phones from Yeastar P-Series"
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Read the refused lines and fix them in the IPBX export before the next "
+"import."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid "Read the registered phones from Asterisk"
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Reads the SIP phones of 3CX through its Configuration API (read only): MAC "
+"address, IP address, manufacturer, model, firmware and User-Agent, with "
+"their extension and the 3CX user of that extension. Phones are matched by "
+"device, then by MAC address: a phone already imported from a CSV file or "
+"another IP PBX is completed, not duplicated."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Reads the devices of Wazo Platform through its REST API (wazo-confd, read "
+"only): MAC address, IP address, serial number, manufacturer, model and "
+"firmware, with the extension and the user of their first line. Phones are "
+"matched by device, then by MAC address: a phone already imported from a CSV "
+"file is completed, not duplicated."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Reads the extensions of FreePBX through its API (GraphQL, read only). "
+"FreePBX gives neither MAC address nor IP address: phones are matched by "
+"extension, and a phone already imported from a CSV file with the same "
+"extension is completed, not duplicated."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Reads the phones of the Auto Provisioning list of Yeastar through its API "
+"(read only): MAC address, manufacturer, model, firmware and, when Yeastar "
+"gives it, IP address, with the name and email address of their extension. "
+"The other extensions registered on a SIP phone are added with their IP "
+"address. Phones are matched by extension, then by MAC address: a phone "
+"already imported from a CSV file or another IP PBX is completed, not "
+"duplicated."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Reads the phones registered on Asterisk through the AMI (read only): IP "
+"address, SIP User-Agent (manufacturer, model and firmware of the usual "
+"brands) and registration. Phones are matched by endpoint, then by extension: "
+"a phone already imported from FreePBX or from a CSV file is completed, not "
+"duplicated."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid "Recognised columns"
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Shows the phones that registered from a public address, or from a local "
+"range that none of your declared networks covers: remote work without VPN, a "
+"phone taken away, or a SIP account used by someone else."
+msgstr ""
+
+#: templates/menu.html.twig
+#, php-format
+msgid ""
+"The scheduled import of %s is failing: the status of its phones is the one "
+"of the first failure. See the import log."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Usual names in English or French are also recognised, such as \"MAC "
+"Address\", \"Directory Number\" or \"Adresse IP\"."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Wazo is not set up yet: its address, user and password are entered in the "
+"Wazo tab of the plugin settings."
+msgstr ""
+
+#: templates/menu.html.twig
+msgid ""
+"Yeastar is not set up yet: its edition, address, Client ID and Client Secret "
+"are entered in the Yeastar tab of the plugin settings."
+msgstr ""
+
+#: templates/phone_tab.html.twig
+#, php-format
+msgid ""
+"A phone with no SIP registration for more than %d days is shown as absent "
+"(setting of the plugin)."
+msgstr ""
+
+#: templates/phone_tab.html.twig
+msgid "Import the list of phones exported from your IPBX to fill in this tab."
+msgstr ""
+
+#: templates/phone_tab.html.twig
+msgid "No IPBX information for this phone yet"
 msgstr ""
