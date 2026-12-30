@@ -21,6 +21,7 @@ namespace GlpiPlugin\Telephonyinventory;
 
 use Dropdown;
 use Session;
+use Unmanaged;
 
 /**
  * Données de la page d'usage (Parc > Inventaire téléphonie) : onglets selon les droits, postes,
@@ -87,7 +88,7 @@ final class MenuPage
         ];
 
         return match ($tab) {
-            self::TAB_IMPORT  => $data + self::importData($previewToken),
+            self::TAB_IMPORT  => $data + self::importData($previewToken) + self::networkPhones($query),
             self::TAB_JOURNAL => $data + ['imports' => ImportJournal::latest(), 'errors' => Labels::importErrors()],
             self::TAB_FIRMWARE => $data + FirmwareView::data($query) + [
                 'failing'       => self::failingSources(),
@@ -167,6 +168,31 @@ final class MenuPage
 
         return $values['threecx_url'] !== '' && $values['threecx_client_id'] !== ''
             && $values['threecx_client_secret'] !== '';
+    }
+
+    /**
+     * Encadré « Téléphones repérés dans l'inventaire réseau » (#49) : la liste, ou l'aperçu de la
+     * conversion des équipements choisis (« devices » dans l'adresse).
+     *
+     * @param array<string, mixed> $query
+     * @return array<string, mixed>
+     */
+    private static function networkPhones(array $query): array
+    {
+        $visible = (bool) Unmanaged::canView();
+        $phones = NetworkPhones::fromConfig();
+        $selected = is_array($query['devices'] ?? null) ? $query['devices'] : [];
+
+        return [
+            'menu_url'       => Menu::getSearchURL(),
+            'network'        => [
+                'visible'      => $visible,
+                'max_selected' => NetworkPhones::MAX_SELECTED,
+                'limit'        => NetworkPhones::LIMIT,
+                'actions'      => Labels::conversionActions(),
+                'plans'        => $visible && $selected !== [] ? $phones->plan($selected) : [],
+            ] + ($visible && $selected === [] ? $phones->candidates() : ['rows' => [], 'more' => false]),
+        ];
     }
 
     /** @return array<string, mixed> */

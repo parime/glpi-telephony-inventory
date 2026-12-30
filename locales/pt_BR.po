@@ -1076,3 +1076,156 @@ msgstr "Verifique cada um desses telefones com o respectivo usuário. Para evita
 #, php-format
 msgid "%s: connection not changed, because the server address changed. Enter the secret again: a saved secret is only used with the server it was entered for."
 msgstr "%s: conexão não alterada, porque o endereço do servidor mudou. Informe novamente o segredo: um segredo salvo só é usado com o servidor para o qual foi informado."
+
+#: src/Labels.php
+msgid "This device is no longer in the list: already converted, or changed since"
+msgstr "Este dispositivo não está mais na lista: já convertido ou alterado desde então"
+
+#: src/Labels.php
+msgid "You cannot update this unmanaged asset"
+msgstr "Você não pode alterar este dispositivo não gerenciado"
+
+#: src/Labels.php
+msgid "Several phones already have this MAC address: keep only one first"
+msgstr "Vários telefones já têm este endereço MAC: mantenha primeiro apenas um"
+
+#: src/Labels.php
+msgid "The phone with this MAC address is in the trash bin: restore it or delete it first"
+msgstr "O telefone com este endereço MAC está na lixeira: restaure-o ou exclua-o primeiro"
+
+#: src/Labels.php
+msgid "Something changed since the preview: preview it again"
+msgstr "Algo mudou desde a pré-visualização: faça-a novamente"
+
+#: src/Labels.php
+msgid "GLPI refused the conversion: nothing was changed. See the PHP error log of GLPI."
+msgstr "O GLPI recusou a conversão: nada foi alterado. Consulte o registro de erros PHP do GLPI."
+
+#: src/Labels.php
+msgid "Unmanaged asset converted to a phone"
+msgstr "Dispositivo não gerenciado convertido em telefone"
+
+#: src/Labels.php
+msgid "Known phone completed"
+msgstr "Telefone conhecido completado"
+
+#: src/Labels.php
+msgid "New phone"
+msgstr "Novo telefone"
+
+#: src/Labels.php
+msgid "Known phone to complete"
+msgstr "Telefone conhecido a completar"
+
+#: templates/_network_phones.html.twig templates/_phone_makers.html.twig templates/menu.html.twig
+msgid "Phones found in the network inventory"
+msgstr "Telefones encontrados no inventário de rede"
+
+#: templates/_network_phones.html.twig
+msgid "Unmanaged assets of GLPI whose MAC address starts with a prefix of an IP phone manufacturer. Choose the ones that are phones and preview: nothing is converted before you confirm."
+msgstr "Dispositivos não gerenciados do GLPI cujo endereço MAC começa com um prefixo de um fabricante de telefones IP. Escolha os que são telefones e abra a pré-visualização: nada é convertido antes da sua confirmação."
+
+#: templates/_network_phones.html.twig
+msgid "A MAC prefix gives the manufacturer of the network card, not the type of device. Manufacturers marked \"To check\" also make switches, Wi-Fi access points or gateways: make sure that the device is a phone."
+msgstr "Um prefixo MAC indica o fabricante da placa de rede, não o tipo de dispositivo. Os fabricantes marcados \"A verificar\" também fazem switches, pontos de acesso Wi-Fi ou gateways: verifique se o dispositivo é um telefone."
+
+#: templates/_network_phones.html.twig
+msgid "Your profile cannot see the unmanaged assets of GLPI."
+msgstr "Seu perfil não pode ver os dispositivos não gerenciados do GLPI."
+
+#: templates/_network_phones.html.twig
+msgid "Unmanaged asset"
+msgstr "Dispositivo não gerenciado"
+
+#: templates/_network_phones.html.twig templates/_phone_makers.html.twig
+msgid "To check"
+msgstr "A verificar"
+
+#: templates/_network_phones.html.twig
+msgid "The phone receives the network ports and the history of the device. Only its empty fields are filled in."
+msgstr "O telefone recebe as portas de rede e o histórico do dispositivo. Apenas seus campos vazios são preenchidos."
+
+#: templates/_network_phones.html.twig
+msgid "Network ports, connections and history are kept."
+msgstr "As portas de rede, as conexões e o histórico são mantidos."
+
+#: templates/_network_phones.html.twig
+msgid "Confirm the conversion"
+msgstr "Confirmar a conversão"
+
+#: templates/_network_phones.html.twig
+msgid "The unmanaged assets are replaced by the phones."
+msgstr "Os dispositivos não gerenciados são substituídos pelos telefones."
+
+#: templates/_network_phones.html.twig
+msgid "No phone to convert"
+msgstr "Nenhum telefone a converter"
+
+#: templates/_network_phones.html.twig
+msgid "No unmanaged asset that you can see has a prefix of the list. The network discovery of GLPI fills in the unmanaged assets."
+msgstr "Nenhum dispositivo não gerenciado visível para você tem um prefixo da lista. É a descoberta de rede do GLPI que preenche os dispositivos não gerenciados."
+
+#: templates/_network_phones.html.twig
+#, php-format
+msgid "Only the first %d devices are shown."
+msgstr "Apenas os primeiros %d dispositivos são exibidos."
+
+#: templates/_network_phones.html.twig
+msgid "Select all"
+msgstr "Selecionar tudo"
+
+#: templates/_network_phones.html.twig
+msgid "Switch port"
+msgstr "Porta do switch"
+
+#: templates/_network_phones.html.twig
+msgid "Last seen"
+msgstr "Visto pela última vez"
+
+#: templates/_network_phones.html.twig
+msgid "Prefix added in the settings"
+msgstr "Prefixo adicionado nas configurações"
+
+#: templates/_network_phones.html.twig
+#, php-format
+msgid "%d devices at most at a time."
+msgstr "No máximo %d dispositivos por vez."
+
+#: templates/_phone_makers.html.twig
+#, php-format
+msgid "The Import tab of Assets > Telephony inventory lists the unmanaged assets of GLPI whose MAC address starts with a prefix of these manufacturers. Nothing is downloaded: the prefixes come with the plugin, from the public registry of the IEEE (standards-oui.ieee.org) of %s."
+msgstr "A aba Importação de Ativos > Inventário de telefonia lista os dispositivos não gerenciados do GLPI cujo endereço MAC começa com um prefixo destes fabricantes. Nada é baixado: os prefixos vêm com o plugin, do registro público do IEEE (standards-oui.ieee.org) de %s."
+
+#: templates/_phone_makers.html.twig
+#, php-format
+msgid "%d prefixes"
+msgstr "%d prefixo(s)"
+
+#: templates/_phone_makers.html.twig
+msgid "\"To check\": the manufacturer also makes switches, Wi-Fi access points or gateways with the same prefixes. Untick it if it only fills the list with other devices."
+msgstr "\"A verificar\": o fabricante também faz switches, pontos de acesso Wi-Fi ou gateways com os mesmos prefixos. Desmarque-o se ele só encher a lista com outros dispositivos."
+
+#: templates/_phone_makers.html.twig
+msgid "Other MAC prefixes"
+msgstr "Outros prefixos MAC"
+
+#: templates/_phone_makers.html.twig
+msgid "One per line: the prefix, then the name of the manufacturer, such as \"00:00:5E Example\". 6, 7 or 9 hexadecimal digits. To keep only some prefixes of a manufacturer, untick it and copy them here."
+msgstr "Um por linha: o prefixo e depois o nome do fabricante, por exemplo \"00:00:5E Exemplo\". 6, 7 ou 9 dígitos hexadecimais. Para manter apenas alguns prefixos de um fabricante, desmarque-o e copie-os aqui."
+
+#: templates/_phone_makers.html.twig
+msgid "Entities searched"
+msgstr "Entidades incluídas"
+
+#: templates/_phone_makers.html.twig
+msgid "With their sub-entities. Empty: all the entities. Each person only sees the devices of their own entities."
+msgstr "Com suas subentidades. Vazio: todas as entidades. Cada pessoa vê apenas os dispositivos das suas próprias entidades."
+
+#: front/config.php
+msgid "Some MAC prefixes are not valid and were not saved."
+msgstr "Alguns prefixos MAC não são válidos e não foram salvos."
+
+#: front/import.php
+#, php-format
+msgid "Conversion done: %1$d new phones, %2$d known phones completed, %3$d refused."
+msgstr "Conversão concluída: %1$d telefones novos, %2$d telefones conhecidos completados, %3$d recusados."

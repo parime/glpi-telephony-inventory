@@ -70,6 +70,7 @@ final class Labels
         return [
             'name'              => __('Name'),
             'serial'            => __('Serial number'),
+            'otherserial'       => __('Inventory number'),
             'manufacturer'      => __('Manufacturer'),
             'model'             => __('Model'),
             'location'          => __('Location'),
@@ -120,6 +121,46 @@ final class Labels
                 'Phone of another entity than the one of the source',
                 'telephonyinventory'
             ),
+        ] + self::conversionReasons();
+    }
+
+    /** @return array<string, string> refus et résultats de la conversion des actifs non gérés (#49) */
+    public static function conversionReasons(): array
+    {
+        return [
+            NetworkPhones::REFUSE_NOT_LISTED     => __(
+                'This device is no longer in the list: already converted, or changed since',
+                'telephonyinventory'
+            ),
+            NetworkPhones::REFUSE_DEVICE_RIGHT   => __('You cannot update this unmanaged asset', 'telephonyinventory'),
+            NetworkPhones::REFUSE_SEVERAL_PHONES => __(
+                'Several phones already have this MAC address: keep only one first',
+                'telephonyinventory'
+            ),
+            NetworkPhones::REFUSE_PHONE_IN_BIN   => __(
+                'The phone with this MAC address is in the trash bin: restore it or delete it first',
+                'telephonyinventory'
+            ),
+            NetworkPhones::REFUSE_CHANGED        => __(
+                'Something changed since the preview: preview it again',
+                'telephonyinventory'
+            ),
+            NetworkPhones::REFUSE_FAILED         => __(
+                'GLPI refused the conversion: nothing was changed. See the PHP error log of GLPI.',
+                'telephonyinventory'
+            ),
+            'converted'                          => __('Unmanaged asset converted to a phone', 'telephonyinventory'),
+            'completed'                          => __('Known phone completed', 'telephonyinventory'),
+        ];
+    }
+
+    /** @return array<string, string> */
+    public static function conversionActions(): array
+    {
+        return [
+            NetworkPhones::ACTION_CONVERT  => __('New phone', 'telephonyinventory'),
+            NetworkPhones::ACTION_COMPLETE => __('Known phone to complete', 'telephonyinventory'),
+            NetworkPhones::ACTION_REFUSED  => __('Refused', 'telephonyinventory'),
         ];
     }
 

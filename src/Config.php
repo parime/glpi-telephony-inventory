@@ -39,6 +39,11 @@ final class Config
         // notification des postes apparus depuis une adresse publique.
         'remote_ranges'   => '',
         'public_notify'   => '0',
+        // Téléphones repérés dans l'inventaire réseau (#49) : fabricants livrés décochés, préfixes MAC
+        // ajoutés (un par ligne, avec le nom du fabricant), entités recherchées (vide : toutes).
+        'phone_makers_off'   => '',
+        'phone_prefixes'     => '',
+        'unmanaged_entities' => '',
         // Source FreePBX (API GraphQL du module API) : adresse, client OAuth2, secret chiffré.
         'freepbx_url'           => '',
         'freepbx_client_id'     => '',
@@ -156,6 +161,7 @@ final class Config
         if (isset($input['public_notify'])) {
             $values['public_notify'] = empty($input['public_notify']) ? '0' : '1';
         }
+        $values += self::networkPhones($input);
         foreach (self::SECRET_FIELDS as $prefix) {
             $values[$prefix . '_auto_create'] = empty($input[$prefix . '_auto_create']) ? '0' : '1';
             $values[$prefix . '_auto_notify'] = empty($input[$prefix . '_auto_notify']) ? '0' : '1';
@@ -193,6 +199,47 @@ final class Config
         \Config::setConfigurationValues(self::CONTEXT, $secrets + $values);
 
         return $refused;
+    }
+
+    /**
+     * Réglages des téléphones repérés dans l'inventaire réseau, pour les champs présents seulement.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, string>
+     */
+    private static function networkPhones(array $input): array
+    {
+        $values = [];
+        if (is_array($input['phone_makers'] ?? null)) {
+            $keys = array_column(PhoneMakers::registry()['makers'], 'key');
+            $values['phone_makers_off'] = implode(',', array_diff($keys, $input['phone_makers']));
+        }
+        if (is_string($input['phone_prefixes'] ?? null)) {
+            $values['phone_prefixes'] = PhoneMakers::customText(PhoneMakers::custom($input['phone_prefixes'])['prefixes']);
+        }
+        if (isset($input['unmanaged_entities'])) {
+            // Liste vidée : GLPI envoie une chaîne vide à la place de la liste. Une entité enregistrée
+            // que la personne ne voit pas est conservée.
+            $kept = array_filter(
+                self::items(self::load()['unmanaged_entities']),
+                static fn (string $id): bool => !\Session::haveAccessToEntity((int) $id)
+            );
+            $chosen = array_filter(
+                is_array($input['unmanaged_entities']) ? $input['unmanaged_entities'] : [],
+                static fn (mixed $id): bool => is_numeric($id) && (int) $id >= 0 && \Session::haveAccessToEntity((int) $id)
+            );
+            $entities = array_unique(array_map('intval', array_merge($kept, $chosen)));
+            sort($entities);
+            $values['unmanaged_entities'] = implode(',', $entities);
+        }
+
+        return $values;
+    }
+
+    /** @return list<string> éléments d'un réglage séparés par des virgules */
+    public static function items(string $value): array
+    {
+        return array_values(array_filter(explode(',', $value), static fn (string $item): bool => $item !== ''));
     }
 
     /**

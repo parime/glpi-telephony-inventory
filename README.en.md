@@ -90,6 +90,19 @@ An update never changes rights already set.
   and User-Agent, with the extension of the phone and the 3CX user of that extension (by email
   address). Matched by the key `3cx:<device>` then by MAC address: a phone imported from a CSV file
   or another IPBX is completed.
+- **Import** tab, **Phones found in the network inventory** box: the **unmanaged assets** of GLPI
+  (`Unmanaged`, filled in by the network discovery) whose MAC address starts with a prefix of an IP
+  phone manufacturer, with IP address, switch port and last seen date. Tick the ones that are phones
+  (100 at most at a time), check the preview, confirm: nothing is converted without confirmation, and a
+  line that changed since the preview is refused. The conversion is the one of GLPI: the phone keeps the
+  network ports, connections, IP addresses and history. If a phone already has this MAC address, it is
+  completed (empty fields only), receives the ports and the history, and no second phone is created; if
+  it is already connected to another switch port, its connection is kept. A prefix gives the
+  **manufacturer of the network card, not the type of device**: the manufacturers marked "To check"
+  (Cisco, Avaya, Grandstream, Alcatel-Lucent Enterprise) also make switches, access points or gateways.
+  Rights needed: update on the plugin, update on the unmanaged asset, and creation of a phone in its
+  entity (or update of the known phone). An asset that GLPI already identified as another type is not
+  listed.
 - **Import log** tab: who imported which file, when, and the refused lines; each import is marked
   "manual" or "automatic".
 - **Scheduled import** (block of each source tab in the plugin configuration, disabled by default): a
@@ -110,6 +123,12 @@ An update never changes rights already set.
   `GlpiPlugin\Telephonyinventory\Menu` to `GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS` in
   `config/local_define.php`.
 
+- **General** tab, **Phones found in the network inventory** section: manufacturers searched (untick
+  them if needed), other MAC prefixes (one per line, followed by the name of the manufacturer; 6, 7 or 9
+  hexadecimal digits) and entities searched, with their sub-entities. The shipped prefixes
+  (`data/phone-makers.json`) come from the [public registry of the IEEE](https://standards-oui.ieee.org/),
+  organization by organization; the plugin downloads nothing, an update of the registry comes with a new
+  version.
 - **Asterisk** tab of the same page: host, AMI port (5038, or 5039 with TLS), AMI user and secret
   (encrypted with the GLPI key, never displayed again), TLS with certificate check. In
   `manager.conf`, a dedicated user with `write = system` (required by PJSIPShowContacts),

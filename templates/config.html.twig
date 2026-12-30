@@ -85,6 +85,7 @@
                {{ fields.sliderField('public_notify', values.public_notify, __('Notify phones appearing from a public address', 'telephonyinventory'), {
                   'add_field_html': '<div class="form-hint">' ~ __('After each import, manual or scheduled. Choose the recipients (for example the group in charge of telephony) in Setup > Notifications. Nothing is done on the IPBX.', 'telephonyinventory')|e ~ '</div>',
                }) }}
+               {% include '@telephonyinventory/_phone_makers.html.twig' %}
             </div>
             <div class="tab-pane fade" id="telephonyinventory-config-freepbx" role="tabpanel">
                <p class="text-muted">{{ __('The phones of FreePBX are read on request from the Import tab of Assets > Telephony inventory, through the API module of FreePBX (GraphQL, read only). In FreePBX: Connectivity > API > Applications, add a "Machine-to-Machine" application with the gql:core scope, then copy its client ID and secret here.', 'telephonyinventory') }}</p>

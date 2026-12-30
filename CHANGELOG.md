@@ -7,6 +7,18 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Added
+
+- **Téléphones repérés dans l'inventaire réseau** (#49) : l'onglet **Import** liste les actifs non gérés
+  de GLPI dont l'adresse MAC commence par un préfixe (OUI) d'un fabricant de téléphones IP, avec
+  l'adresse IP, le port du commutateur et la date de dernière vue. Conversion **proposée** en
+  téléphone, un par un ou par lot, toujours après un aperçu, par la conversion de GLPI : ports réseau,
+  liaisons et historique conservés. Un téléphone déjà connu avec la même adresse MAC est complété, pas
+  dupliqué. Préfixes extraits du registre public de l'IEEE et livrés avec le plugin (aucun
+  téléchargement) ; fabricants, préfixes ajoutés et entités concernées dans l'onglet **Général** de la
+  configuration. Un fabricant qui vend aussi d'autres équipements (Cisco, Avaya, Grandstream,
+  Alcatel-Lucent Enterprise) est marqué « À vérifier ».
+
 ## [1.3.1] - 2026-12-30
 
 ### Changed

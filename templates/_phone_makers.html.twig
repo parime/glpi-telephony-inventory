@@ -1,0 +1,45 @@
+{#
+ # -------------------------------------------------------------------------
+ # Telephony inventory for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-telephony-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Réglages des téléphones repérés dans l'inventaire réseau (#49), section de l'onglet Général : la
+   barre d'onglets de la configuration en compte déjà sept. #}
+{% import 'components/form/fields_macros.html.twig' as fields %}
+<h3 class="mt-4"><i class="ti ti-radar-2 me-1"></i>{{ __('Phones found in the network inventory', 'telephonyinventory') }}</h3>
+<p class="text-muted">{{ __('The Import tab of Assets > Telephony inventory lists the unmanaged assets of GLPI whose MAC address starts with a prefix of these manufacturers. Nothing is downloaded: the prefixes come with the plugin, from the public registry of the IEEE (standards-oui.ieee.org) of %s.', 'telephonyinventory')|format(phone_makers.date) }}</p>
+<input type="hidden" name="phone_makers[]" value="" />
+<div class="row mb-3">
+   {% for maker in phone_makers.makers %}
+      <div class="col-12 col-md-6 col-lg-4 mb-2">
+         <label class="form-check mb-0">
+            <input type="checkbox" class="form-check-input" name="phone_makers[]" value="{{ maker.key }}"{{ maker.key in phone_makers_off ? '' : ' checked' }} />
+            <span class="form-check-label">{{ maker.name }}
+               {% if maker.generalist %}{% include '@telephonyinventory/_badge.html.twig' with {kind: 'warning', label: __('To check', 'telephonyinventory')} %}{% endif %}
+            </span>
+         </label>
+         <details class="small text-muted ms-4">
+            <summary>{{ __('%d prefixes', 'telephonyinventory')|format(maker.prefixes|length) }}</summary>
+            <div class="text-break" style="max-height: 120px; overflow: auto;">{{ maker.prefixes|join(' ') }}</div>
+         </details>
+      </div>
+   {% endfor %}
+</div>
+<p class="form-hint">{{ __('"To check": the manufacturer also makes switches, Wi-Fi access points or gateways with the same prefixes. Untick it if it only fills the list with other devices.', 'telephonyinventory') }}</p>
+{{ fields.textareaField('phone_prefixes', values.phone_prefixes, __('Other MAC prefixes', 'telephonyinventory'), {
+   'add_field_html': '<div class="form-hint">' ~ __('One per line: the prefix, then the name of the manufacturer, such as "00:00:5E Example". 6, 7 or 9 hexadecimal digits. To keep only some prefixes of a manufacturer, untick it and copy them here.', 'telephonyinventory')|e ~ '</div>',
+}) }}
+{{ fields.dropdownField('Entity', 'unmanaged_entities', unmanaged_entities, __('Entities searched', 'telephonyinventory'), {
+   'multiple': true,
+   'add_field_html': '<div class="form-hint">' ~ __('With their sub-entities. Empty: all the entities. Each person only sees the devices of their own entities.', 'telephonyinventory')|e ~ '</div>',
+}) }}
