@@ -33,6 +33,7 @@ final class IpbxSource
         PhoneImporter::SOURCE_ASTERISK,
         PhoneImporter::SOURCE_WAZO,
         PhoneImporter::SOURCE_3CX,
+        PhoneImporter::SOURCE_YEASTAR,
     ];
 
     /** Préfixe des réglages et des champs du formulaire de la source. */
@@ -49,18 +50,20 @@ final class IpbxSource
             PhoneImporter::SOURCE_ASTERISK => 'Asterisk',
             PhoneImporter::SOURCE_WAZO     => 'Wazo',
             PhoneImporter::SOURCE_3CX      => '3CX',
+            PhoneImporter::SOURCE_YEASTAR  => 'Yeastar',
             default                        => $source,
         };
     }
 
     /** Client de la source d'après les réglages du plugin. */
-    public static function client(string $source): AmiClient|FreePbxClient|ThreeCxClient|WazoClient
+    public static function client(string $source): AmiClient|FreePbxClient|RestClient
     {
         return match ($source) {
             PhoneImporter::SOURCE_FREEPBX  => FreePbxClient::fromConfig(),
             PhoneImporter::SOURCE_ASTERISK => AmiClient::fromConfig(),
             PhoneImporter::SOURCE_WAZO     => WazoClient::fromConfig(),
             PhoneImporter::SOURCE_3CX      => ThreeCxClient::fromConfig(),
+            PhoneImporter::SOURCE_YEASTAR  => YeastarClient::fromConfig(),
             default                        => throw new \InvalidArgumentException('unknown source'),
         };
     }
@@ -69,11 +72,11 @@ final class IpbxSource
      * Lit la source.
      *
      * @return array{content: string, filename: string, source: string}
-     * @throws AmiError|FreePbxError|ThreeCxError|WazoError
+     * @throws IpbxError
      */
     public static function read(
         string $source,
-        AmiClient|FreePbxClient|ThreeCxClient|WazoClient|null $client = null
+        AmiClient|FreePbxClient|RestClient|null $client = null
     ): array {
         $client ??= self::client($source);
         $content = match (true) {
@@ -81,7 +84,8 @@ final class IpbxSource
             $client instanceof AmiClient     => [
                 'contacts' => $client->contacts(), 'read_at' => Session::getCurrentTime(),
             ],
-            default                          => $client->inventory(),
+            // La date de la lecture est le dernier enregistrement des postes que Yeastar dit enregistrés.
+            default                          => $client->inventory() + ['read_at' => Session::getCurrentTime()],
         };
 
         return [

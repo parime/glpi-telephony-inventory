@@ -63,6 +63,7 @@ final class ConfigTest extends IntegrationTestCase
             'freepbx'  => ['freepbx_client_secret', ...$url('freepbx_url')],
             'wazo'     => ['wazo_password', ...$url('wazo_url')],
             '3cx'      => ['threecx_client_secret', ...$url('threecx_url')],
+            'yeastar'  => ['yeastar_client_secret', ...$url('yeastar_url')],
             'asterisk' => ['asterisk_secret', $asterisk, [
                 ['asterisk_host' => '192.0.2.10'] + $asterisk,
                 ['asterisk_port' => '5038'] + $asterisk,

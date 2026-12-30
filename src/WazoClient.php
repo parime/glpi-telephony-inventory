@@ -20,8 +20,6 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Telephonyinventory;
 
-use GlpiPlugin\Telephonyinventory\Compat\Http;
-
 /**
  * Lecture des appareils, lignes et utilisateurs de Wazo Platform par son API REST, en lecture seule :
  * - jeton wazo-auth : POST /api/auth/0.1/token, utilisateur et mot de passe en authentification
@@ -50,7 +48,7 @@ use GlpiPlugin\Telephonyinventory\Compat\Http;
  * écriture). Appels par Compat\Http (client de GLPI, sans redirection) ; un transport de
  * remplacement sert aux tests unitaires.
  */
-final class WazoClient
+final class WazoClient extends RestClient
 {
     public const TOKEN_PATH = '/api/auth/0.1/token';
     public const CONFD_PATH = '/api/confd/1.1';
@@ -59,12 +57,6 @@ final class WazoClient
     public const TOKEN_EXPIRATION = 300;
     /** Éléments demandés par page. */
     public const PAGE_SIZE = 500;
-    /** Éléments lus au plus par liste : au-delà, la lecture s'arrête (l'import en refuse plus de 5000). */
-    public const MAX_ITEMS = 10000;
-    /** Réponse lue au plus, par page. */
-    public const MAX_BYTES = 8 * 1024 * 1024;
-    /** Délai d'attente de chaque requête, en secondes. */
-    public const TIMEOUT = 20;
 
     public const ERROR_NOT_CONFIGURED = 'wazo_not_configured';
     public const ERROR_HTTP_REFUSED = 'wazo_http_refused';
@@ -75,25 +67,24 @@ final class WazoClient
     public const ERROR_PERMISSION = 'wazo_permission';
     public const ERROR_RESPONSE = 'wazo_response';
 
-    /** Transport HTTP : (méthode, adresse, corps, en-têtes) vers {status, body}. */
-    private \Closure $transport;
-
     /**
      * @param \Closure|null $transport (méthode, adresse, corps, en-têtes) vers {status, body} ;
      *                                 null : Compat\Http
      */
     public function __construct(
-        private readonly string $url,
+        string $url,
         private readonly string $username,
         private readonly string $password,
         private readonly string $tenant,
-        private readonly bool $allowHttp,
+        bool $allowHttp,
         ?\Closure $transport = null,
     ) {
-        $this->transport = $transport
-            ?? static fn (string $method, string $target, ?string $body, array $headers): array => $method === 'POST'
-                ? Http::post($target, (string) $body, $headers, self::TIMEOUT)
-                : Http::get($target, $headers, self::TIMEOUT);
+        parent::__construct($url, $allowHttp, $transport);
+    }
+
+    protected function error(string $code, string $message = '', ?\Throwable $previous = null): IpbxError
+    {
+        return new WazoError('wazo_' . $code, $message, $previous);
     }
 
     /** Client construit sur les réglages du plugin (mot de passe déchiffré pour l'appel seulement). */
@@ -108,12 +99,6 @@ final class WazoClient
             $values['wazo_tenant'],
             $values['wazo_allow_http'] === '1'
         );
-    }
-
-    /** Nom d'hôte de Wazo, pour le journal des imports. */
-    public function host(): string
-    {
-        return (string) parse_url($this->url, PHP_URL_HOST);
     }
 
     /**
@@ -198,12 +183,7 @@ final class WazoClient
      */
     private function open(): string
     {
-        if ($this->url === '' || $this->username === '' || $this->password === '') {
-            throw new WazoError(self::ERROR_NOT_CONFIGURED);
-        }
-        if (strtolower((string) parse_url($this->url, PHP_URL_SCHEME)) !== 'https' && !$this->allowHttp) {
-            throw new WazoError(self::ERROR_HTTP_REFUSED);
-        }
+        $this->checkSettings($this->username, $this->password);
 
         return $this->token();
     }
@@ -266,51 +246,5 @@ final class WazoClient
         } while ($page !== [] && count($page) >= self::PAGE_SIZE && $offset < $total && $offset < self::MAX_ITEMS);
 
         return array_slice($items, 0, self::MAX_ITEMS);
-    }
-
-    /**
-     * @param array<string, string> $headers
-     * @return array{status: int, body: string}
-     * @throws WazoError
-     */
-    private function send(string $method, string $target, ?string $body, array $headers): array
-    {
-        try {
-            $response = ($this->transport)($method, $target, $body, $headers);
-        } catch (\RuntimeException $e) {
-            if ($e->getCode() === Http::ERROR_URL_NOT_ALLOWED) {
-                throw new WazoError(self::ERROR_URL_NOT_ALLOWED, '', $e);
-            }
-            if ($e->getCode() === Http::ERROR_PRIVATE_NETWORK) {
-                throw new WazoError(self::ERROR_PRIVATE_NETWORK, '', $e);
-            }
-            throw new WazoError(self::ERROR_UNREACHABLE, '', $e);
-        } catch (\Throwable $e) {
-            throw new WazoError(self::ERROR_UNREACHABLE, '', $e);
-        }
-
-        return ['status' => (int) $response['status'], 'body' => (string) $response['body']];
-    }
-
-    /**
-     * @param array{status: int, body: string} $response
-     * @return array<string, mixed>
-     * @throws WazoError
-     */
-    private function decode(array $response, string $what): array
-    {
-        if ($response['status'] < 200 || $response['status'] >= 300) {
-            throw new WazoError(self::ERROR_RESPONSE, $what . ' HTTP ' . $response['status']);
-        }
-        if (strlen($response['body']) > self::MAX_BYTES) {
-            throw new WazoError(self::ERROR_RESPONSE, $what . ' too large');
-        }
-        try {
-            $json = json_decode($response['body'], true, 32, JSON_THROW_ON_ERROR);
-        } catch (\JsonException $e) {
-            throw new WazoError(self::ERROR_RESPONSE, $what . ' JSON', $e);
-        }
-
-        return is_array($json) ? $json : throw new WazoError(self::ERROR_RESPONSE, $what . ' JSON');
     }
 }

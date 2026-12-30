@@ -263,6 +263,7 @@ final class ScheduledImportTest extends IntegrationTestCase
             PhoneImporter::SOURCE_ASTERISK => 'asterisk_not_configured',
             PhoneImporter::SOURCE_WAZO     => 'wazo_not_configured',
             PhoneImporter::SOURCE_3CX      => '3cx_not_configured',
+            PhoneImporter::SOURCE_YEASTAR  => 'yeastar_not_configured',
         ];
         foreach ($actions as $source => $error) {
             Config::setState($source, ['failing_since' => '']);
@@ -382,7 +383,7 @@ final class ScheduledImportTest extends IntegrationTestCase
             'version'        => PLUGIN_TELEPHONYINVENTORY_VERSION,
             'plugin_version' => (new PluginVersion('telephonyinventory', 'parime/glpi-telephony-inventory', PLUGIN_TELEPHONYINVENTORY_VERSION))->status(false),
         ]);
-        foreach (['freepbx', 'asterisk', 'wazo', 'threecx'] as $prefix) {
+        foreach (['freepbx', 'asterisk', 'wazo', 'threecx', 'yeastar'] as $prefix) {
             foreach (['_auto', '_auto_hours', '_auto_entity', '_auto_create', '_auto_notify'] as $field) {
                 $this->assertStringContainsString('name="' . $prefix . $field . '"', $html);
             }

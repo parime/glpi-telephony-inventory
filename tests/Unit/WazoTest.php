@@ -31,6 +31,8 @@ require_once __DIR__ . '/../../src/Normalizer.php';
 require_once __DIR__ . '/../../src/PhoneRecord.php';
 require_once __DIR__ . '/../../src/CsvReader.php';
 require_once __DIR__ . '/../../src/Compat/Http.php';
+require_once __DIR__ . '/../../src/IpbxError.php';
+require_once __DIR__ . '/../../src/RestClient.php';
 require_once __DIR__ . '/../../src/WazoError.php';
 require_once __DIR__ . '/../../src/WazoClient.php';
 require_once __DIR__ . '/../../src/WazoReader.php';

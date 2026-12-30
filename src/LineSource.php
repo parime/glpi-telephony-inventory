@@ -26,7 +26,12 @@ namespace GlpiPlugin\Telephonyinventory;
 final class LineSource
 {
     /** Sources qui documentent la lecture des routes entrantes. */
-    public const ALL = [PhoneImporter::SOURCE_FREEPBX, PhoneImporter::SOURCE_WAZO, PhoneImporter::SOURCE_3CX];
+    public const ALL = [
+        PhoneImporter::SOURCE_FREEPBX,
+        PhoneImporter::SOURCE_WAZO,
+        PhoneImporter::SOURCE_3CX,
+        PhoneImporter::SOURCE_YEASTAR,
+    ];
 
     /** Préfixe de la source dans l'aperçu gardé en session et dans le journal des imports. */
     public const PREFIX = 'lines:';
@@ -49,14 +54,15 @@ final class LineSource
 
     /**
      * @return array{content: string, filename: string, source: string}
-     * @throws FreePbxError|ThreeCxError|WazoError
+     * @throws IpbxError
      */
-    public static function read(string $source, FreePbxClient|ThreeCxClient|WazoClient|null $client = null): array
+    public static function read(string $source, FreePbxClient|RestClient|null $client = null): array
     {
         $client ??= match ($source) {
             PhoneImporter::SOURCE_FREEPBX => FreePbxClient::fromConfig(),
             PhoneImporter::SOURCE_WAZO    => WazoClient::fromConfig(),
             PhoneImporter::SOURCE_3CX     => ThreeCxClient::fromConfig(),
+            PhoneImporter::SOURCE_YEASTAR => YeastarClient::fromConfig(),
             default                       => throw new \InvalidArgumentException('unknown source'),
         };
 

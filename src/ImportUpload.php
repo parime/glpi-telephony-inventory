@@ -106,30 +106,21 @@ final class ImportUpload
      */
     public static function records(array $stored): array
     {
-        if ($stored['source'] === PhoneImporter::SOURCE_ASTERISK) {
-            // Contacts lus et date de la lecture (dernier enregistrement des postes joignables).
+        if (in_array($stored['source'], IpbxSource::ALL, true)) {
             $read = json_decode($stored['content'], true);
             $read = is_array($read) ? $read : [];
 
-            return AmiReader::read(
-                is_array($read['contacts'] ?? null) ? $read['contacts'] : [],
-                is_string($read['read_at'] ?? null) ? $read['read_at'] : (string) \Session::getCurrentTime()
-            );
-        }
-        if ($stored['source'] === PhoneImporter::SOURCE_3CX) {
-            $inventory = json_decode($stored['content'], true);
-
-            return ThreeCxReader::read(is_array($inventory) ? $inventory : []);
-        }
-        if ($stored['source'] === PhoneImporter::SOURCE_WAZO) {
-            $inventory = json_decode($stored['content'], true);
-
-            return WazoReader::read(is_array($inventory) ? $inventory : []);
-        }
-        if ($stored['source'] === PhoneImporter::SOURCE_FREEPBX) {
-            $extensions = json_decode($stored['content'], true);
-
-            return FreePbxReader::read(is_array($extensions) ? $extensions : []);
+            return match ($stored['source']) {
+                // Contacts lus et date de la lecture (dernier enregistrement des postes joignables).
+                PhoneImporter::SOURCE_ASTERISK => AmiReader::read(
+                    is_array($read['contacts'] ?? null) ? $read['contacts'] : [],
+                    is_string($read['read_at'] ?? null) ? $read['read_at'] : (string) \Session::getCurrentTime()
+                ),
+                PhoneImporter::SOURCE_3CX      => ThreeCxReader::read($read),
+                PhoneImporter::SOURCE_WAZO     => WazoReader::read($read),
+                PhoneImporter::SOURCE_YEASTAR  => YeastarReader::read($read),
+                default                        => FreePbxReader::read($read),
+            };
         }
         $read = CsvReader::read($stored['content']);
 

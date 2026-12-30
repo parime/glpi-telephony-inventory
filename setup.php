@@ -17,7 +17,7 @@
 
 /**
  * Inventaire téléphonie : objets Téléphone natifs de GLPI tenus à jour depuis les IPBX (import CSV,
- * puis Mitel, FreePBX, Asterisk, Wazo), en lecture seule vers les IPBX. Charte commune :
+ * FreePBX, Asterisk, Wazo, 3CX, Yeastar), en lecture seule vers les IPBX. Charte commune :
  * https://github.com/parime/glpi-plugin-template/blob/main/CHARTE.md
  */
 

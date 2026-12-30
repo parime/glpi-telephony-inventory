@@ -55,13 +55,13 @@
                   </button>
                </li>
                <li class="nav-item" role="presentation">
-                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-firmware" type="button" role="tab">
-                     <i class="ti ti-cpu me-1"></i>{{ __('Firmware', 'telephonyinventory') }}
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-yeastar" type="button" role="tab">
+                     <i class="ti ti-building-broadcast-tower me-1"></i>Yeastar
                   </button>
                </li>
                <li class="nav-item" role="presentation">
-                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-about" type="button" role="tab">
-                     <i class="ti ti-info-circle me-1"></i>{{ __('About', 'telephonyinventory') }}
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-firmware" type="button" role="tab">
+                     <i class="ti ti-cpu me-1"></i>{{ __('Firmware', 'telephonyinventory') }}
                   </button>
                </li>
             </ul>
@@ -86,6 +86,11 @@
                   'add_field_html': '<div class="form-hint">' ~ __('After each import, manual or scheduled. Choose the recipients (for example the group in charge of telephony) in Setup > Notifications. Nothing is done on the IPBX.', 'telephonyinventory')|e ~ '</div>',
                }) }}
                {% include '@telephonyinventory/_phone_makers.html.twig' %}
+               <hr />
+               <p class="text-muted mb-0">
+                  <strong>{{ __('Version', 'telephonyinventory') }}</strong> {{ version }}
+                  <strong class="ms-3">{{ __('License', 'telephonyinventory') }}</strong> GPL-3.0-or-later
+               </p>
             </div>
             <div class="tab-pane fade" id="telephonyinventory-config-freepbx" role="tabpanel">
                <p class="text-muted">{{ __('The phones of FreePBX are read on request from the Import tab of Assets > Telephony inventory, through the API module of FreePBX (GraphQL, read only). In FreePBX: Connectivity > API > Applications, add a "Machine-to-Machine" application with the gql:core scope, then copy its client ID and secret here.', 'telephonyinventory') }}</p>
@@ -202,6 +207,42 @@
                   {% include '@telephonyinventory/_scheduled_import.html.twig' with {prefix: 'threecx', state: scheduled.threecx, values: values} %}
                {% endif %}
             </div>
+            <div class="tab-pane fade" id="telephonyinventory-config-yeastar" role="tabpanel">
+               <p class="text-muted">{{ __('The phones and extensions of a Yeastar P-Series PBX are read on request from the Import tab, through its API, read only. In the web portal of the PBX, Integrations, API: turn on the API, copy the Client ID and Client Secret here and, if IP Restriction is on, permit the address of the GLPI server.', 'telephonyinventory') }}</p>
+               {{ fields.dropdownArrayField('yeastar_edition', values.yeastar_edition, {
+                  'appliance': __('Appliance (PBX box)', 'telephonyinventory'),
+                  'software': __('Software Edition', 'telephonyinventory'),
+                  'cloud': __('Cloud Edition', 'telephonyinventory'),
+               }, __('Edition', 'telephonyinventory'), {
+                  'add_field_html': '<div class="form-hint">' ~ __('The Cloud Edition only answers over HTTPS and never gives the private IP address of the phones.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+               {{ fields.textField('yeastar_url', values.yeastar_url, __('Yeastar address', 'telephonyinventory'), {
+                  'placeholder': 'https://pbx.example.org:8088',
+                  'add_field_html': '<div class="form-hint">' ~ __('Address of the web portal of the PBX, with its port (8088 by default on the Appliance and Software editions, none on the Cloud Edition). The plugin calls /openapi/v1.0.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+               {# Noms affichés par Yeastar, non traduits : ce sont ceux à recopier. #}
+               {{ fields.textField('yeastar_client_id', values.yeastar_client_id, 'Client ID', {
+                  'additional_attributes': {'autocomplete': 'off'},
+               }) }}
+               {{ fields.passwordField('yeastar_client_secret', '', 'Client Secret', {
+                  'clearable': false,
+                  'additional_attributes': {'autocomplete': 'new-password'},
+                  'add_field_html': '<div class="form-hint">' ~ (values.yeastar_has_secret == '1'
+                     ? __('A secret is saved (encrypted with the GLPI key, never displayed). Leave empty to keep it.', 'telephonyinventory')
+                     : __('No secret saved yet.', 'telephonyinventory'))|e ~ '</div>',
+               }) }}
+               {% if values.yeastar_has_secret == '1' %}
+                  {{ fields.sliderField('yeastar_forget_secret', 0, __('Forget the saved secret', 'telephonyinventory')) }}
+               {% endif %}
+               {{ fields.sliderField('yeastar_allow_http', values.yeastar_allow_http, __('Allow unencrypted HTTP', 'telephonyinventory'), {
+                  'add_field_html': '<div class="form-hint">' ~ __('Off: only HTTPS addresses are read. Turn it on only for a test network: the secret and the token would travel in clear text.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+               <p class="text-muted small"><i class="ti ti-info-circle me-1"></i>{{ __('Yeastar accepts 8 access tokens at a time. The plugin takes one for each reading and gives it back at the end.', 'telephonyinventory') }}</p>
+               {% include '@telephonyinventory/_lines_option.html.twig' with {prefix: 'yeastar', values: values, note: __('Yeastar gives the trunks with their status, and the public numbers of the inbound routes with their trunk and their destination during business hours.', 'telephonyinventory')} %}
+               {% if scheduled is defined %}
+                  {% include '@telephonyinventory/_scheduled_import.html.twig' with {prefix: 'yeastar', state: scheduled.yeastar, values: values} %}
+               {% endif %}
+            </div>
             <div class="tab-pane fade" id="telephonyinventory-config-firmware" role="tabpanel">
                <p class="text-muted">{{ __('Reference firmware of each phone model: the version your phones should run. It is compared with the versions read from your IPBX in the Firmware tab of Assets > Telephony inventory. Only the models carried by at least one phone are listed. Leave the version empty to remove the reference.', 'telephonyinventory') }}</p>
                {% if firmware_models is empty %}
@@ -235,10 +276,6 @@
                      </table>
                   </div>
                {% endif %}
-            </div>
-            <div class="tab-pane fade" id="telephonyinventory-config-about" role="tabpanel">
-               <p><strong>{{ __('Version', 'telephonyinventory') }}</strong> {{ version }}</p>
-               <p><strong>{{ __('License', 'telephonyinventory') }}</strong> GPL-3.0-or-later</p>
             </div>
          </div>
          <div class="card-footer">

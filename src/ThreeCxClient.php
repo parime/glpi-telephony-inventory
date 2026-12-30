@@ -21,8 +21,6 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Telephonyinventory;
 
-use GlpiPlugin\Telephonyinventory\Compat\Http;
-
 /**
  * Lecture des postes SIP et des utilisateurs de 3CX (version 20 et suivantes) par son API de
  * configuration (XAPI), en lecture seule. Tout vient de la documentation officielle de 3CX :
@@ -58,7 +56,7 @@ use GlpiPlugin\Telephonyinventory\Compat\Http;
  * pas conservé. Appels par Compat\Http (client de GLPI, sans redirection) ; un transport de
  * remplacement sert aux tests unitaires.
  */
-final class ThreeCxClient
+final class ThreeCxClient extends RestClient
 {
     public const TOKEN_PATH = '/connect/token';
     public const XAPI_PATH = '/xapi/v1';
@@ -71,12 +69,6 @@ final class ThreeCxClient
     public const DID_QUERY = '$select=Number,TrunkId&$expand=RoutingRule&$orderby=Number';
     /** Éléments demandés par page : 100, la valeur de $top de l'exemple de la documentation. */
     public const PAGE_SIZE = 100;
-    /** Éléments lus au plus par liste : au-delà, la lecture s'arrête (l'import en refuse plus de 5000). */
-    public const MAX_ITEMS = 10000;
-    /** Réponse lue au plus, par page. */
-    public const MAX_BYTES = 8 * 1024 * 1024;
-    /** Délai d'attente de chaque requête, en secondes. */
-    public const TIMEOUT = 20;
 
     public const ERROR_NOT_CONFIGURED = '3cx_not_configured';
     public const ERROR_HTTP_REFUSED = '3cx_http_refused';
@@ -87,24 +79,23 @@ final class ThreeCxClient
     public const ERROR_PERMISSION = '3cx_permission';
     public const ERROR_RESPONSE = '3cx_response';
 
-    /** Transport HTTP : (méthode, adresse, corps, en-têtes) vers {status, body}. */
-    private \Closure $transport;
-
     /**
      * @param \Closure|null $transport (méthode, adresse, corps, en-têtes) vers {status, body} ;
      *                                 null : Compat\Http
      */
     public function __construct(
-        private readonly string $url,
+        string $url,
         private readonly string $clientId,
         private readonly string $clientSecret,
-        private readonly bool $allowHttp,
+        bool $allowHttp,
         ?\Closure $transport = null,
     ) {
-        $this->transport = $transport
-            ?? static fn (string $method, string $target, ?string $body, array $headers): array => $method === 'POST'
-                ? Http::post($target, (string) $body, $headers, self::TIMEOUT)
-                : Http::get($target, $headers, self::TIMEOUT);
+        parent::__construct($url, $allowHttp, $transport);
+    }
+
+    protected function error(string $code, string $message = '', ?\Throwable $previous = null): IpbxError
+    {
+        return new ThreeCxError('3cx_' . $code, $message, $previous);
     }
 
     /** Client construit sur les réglages du plugin (secret déchiffré pour l'appel seulement). */
@@ -118,12 +109,6 @@ final class ThreeCxClient
             Config::threecxSecret(),
             $values['threecx_allow_http'] === '1'
         );
-    }
-
-    /** Nom d'hôte de 3CX, pour le journal des imports. */
-    public function host(): string
-    {
-        return (string) parse_url($this->url, PHP_URL_HOST);
     }
 
     /**
@@ -172,12 +157,7 @@ final class ThreeCxClient
      */
     private function open(): string
     {
-        if ($this->url === '' || $this->clientId === '' || $this->clientSecret === '') {
-            throw new ThreeCxError(self::ERROR_NOT_CONFIGURED);
-        }
-        if (strtolower((string) parse_url($this->url, PHP_URL_SCHEME)) !== 'https' && !$this->allowHttp) {
-            throw new ThreeCxError(self::ERROR_HTTP_REFUSED);
-        }
+        $this->checkSettings($this->clientId, $this->clientSecret);
 
         return $this->token();
     }
@@ -244,51 +224,5 @@ final class ThreeCxClient
         } while ($page !== [] && $more && $skip < self::MAX_ITEMS);
 
         return array_slice($items, 0, self::MAX_ITEMS);
-    }
-
-    /**
-     * @param array<string, string> $headers
-     * @return array{status: int, body: string}
-     * @throws ThreeCxError
-     */
-    private function send(string $method, string $target, ?string $body, array $headers): array
-    {
-        try {
-            $response = ($this->transport)($method, $target, $body, $headers);
-        } catch (\RuntimeException $e) {
-            if ($e->getCode() === Http::ERROR_URL_NOT_ALLOWED) {
-                throw new ThreeCxError(self::ERROR_URL_NOT_ALLOWED, '', $e);
-            }
-            if ($e->getCode() === Http::ERROR_PRIVATE_NETWORK) {
-                throw new ThreeCxError(self::ERROR_PRIVATE_NETWORK, '', $e);
-            }
-            throw new ThreeCxError(self::ERROR_UNREACHABLE, '', $e);
-        } catch (\Throwable $e) {
-            throw new ThreeCxError(self::ERROR_UNREACHABLE, '', $e);
-        }
-
-        return ['status' => (int) $response['status'], 'body' => (string) $response['body']];
-    }
-
-    /**
-     * @param array{status: int, body: string} $response
-     * @return array<string, mixed>
-     * @throws ThreeCxError
-     */
-    private function decode(array $response, string $what): array
-    {
-        if ($response['status'] < 200 || $response['status'] >= 300) {
-            throw new ThreeCxError(self::ERROR_RESPONSE, $what . ' HTTP ' . $response['status']);
-        }
-        if (strlen($response['body']) > self::MAX_BYTES) {
-            throw new ThreeCxError(self::ERROR_RESPONSE, $what . ' too large');
-        }
-        try {
-            $json = json_decode($response['body'], true, 32, JSON_THROW_ON_ERROR);
-        } catch (\JsonException $e) {
-            throw new ThreeCxError(self::ERROR_RESPONSE, $what . ' JSON', $e);
-        }
-
-        return is_array($json) ? $json : throw new ThreeCxError(self::ERROR_RESPONSE, $what . ' JSON');
     }
 }

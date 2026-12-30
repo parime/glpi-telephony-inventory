@@ -24,10 +24,6 @@ namespace GlpiPlugin\Telephonyinventory;
  * Échec de la lecture de Wazo Platform. $reason est un code stable (WazoClient::ERROR_*), traduit
  * pour l'écran par Labels::sourceErrors() ; aucun mot de passe, jeton ni réponse brute dans le message.
  */
-final class WazoError extends \RuntimeException
+final class WazoError extends IpbxError
 {
-    public function __construct(public readonly string $reason, string $message = '', ?\Throwable $previous = null)
-    {
-        parent::__construct($message !== '' ? $message : $reason, 0, $previous);
-    }
 }

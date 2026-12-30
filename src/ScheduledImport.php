@@ -41,6 +41,7 @@ final class ScheduledImport
         PhoneImporter::SOURCE_ASTERISK => 'importAsterisk',
         PhoneImporter::SOURCE_WAZO     => 'importWazo',
         PhoneImporter::SOURCE_3CX      => 'importThreecx',
+        PhoneImporter::SOURCE_YEASTAR  => 'importYeastar',
     ];
 
     public const DEFAULT_HOURS = 24;
@@ -146,7 +147,7 @@ final class ScheduledImport
      */
     public static function run(
         string $source,
-        AmiClient|FreePbxClient|ThreeCxClient|WazoClient|null $client = null
+        AmiClient|FreePbxClient|RestClient|null $client = null
     ): array {
         $values = Config::load();
         $prefix = IpbxSource::prefix($source);
@@ -163,7 +164,7 @@ final class ScheduledImport
             }
             $result = (new PhoneImporter($entityId, true, $values[$prefix . '_auto_create'] === '1'))
                 ->apply($read['records'], $source, $filename, $read['rejected']);
-        } catch (AmiError | FreePbxError | ThreeCxError | WazoError $e) {
+        } catch (IpbxError $e) {
             return self::fail($source, $entityId, $filename, $e->reason) + $none;
         } catch (ImportBusy) {
             return ['status' => self::STATUS_BUSY] + $none;
