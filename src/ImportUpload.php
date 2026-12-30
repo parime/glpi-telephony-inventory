@@ -119,6 +119,7 @@ final class ImportUpload
                 PhoneImporter::SOURCE_3CX      => ThreeCxReader::read($read),
                 PhoneImporter::SOURCE_WAZO     => WazoReader::read($read),
                 PhoneImporter::SOURCE_YEASTAR  => YeastarReader::read($read),
+                PhoneImporter::SOURCE_CUCM     => CucmReader::read($read),
                 default                        => FreePbxReader::read($read),
             };
         }

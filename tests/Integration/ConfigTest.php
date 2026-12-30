@@ -64,6 +64,10 @@ final class ConfigTest extends IntegrationTestCase
             'wazo'     => ['wazo_password', ...$url('wazo_url')],
             '3cx'      => ['threecx_client_secret', ...$url('threecx_url')],
             'yeastar'  => ['yeastar_client_secret', ...$url('yeastar_url')],
+            // Port 8443 ajouté à une adresse saisie sans port : c'est le même serveur.
+            'cucm'     => ['cucm_password', ['cucm_url' => 'https://pbx.example.org:8443'], [
+                ['cucm_url' => 'https://other.example.org:8443'], ['cucm_url' => 'https://pbx.example.org:9443'],
+            ]],
             'asterisk' => ['asterisk_secret', $asterisk, [
                 ['asterisk_host' => '192.0.2.10'] + $asterisk,
                 ['asterisk_port' => '5038'] + $asterisk,

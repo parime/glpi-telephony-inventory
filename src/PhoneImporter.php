@@ -46,6 +46,7 @@ final class PhoneImporter
     public const SOURCE_WAZO = 'wazo';
     public const SOURCE_3CX = '3cx';
     public const SOURCE_YEASTAR = 'yeastar';
+    public const SOURCE_CUCM = 'cucm';
     /** Actifs non gérés convertis (#49), écrits par UnmanagedConverter. */
     public const SOURCE_NETWORK = 'network';
 
@@ -150,7 +151,9 @@ final class PhoneImporter
      */
     private function write(array $records, string $source, string $filename, array $rejected): array
     {
-        $counts = ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'rejected' => count($rejected)];
+        $counts = ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'rejected' => 0];
+        // La ligne 0 porte une remarque sur la lecture (information non donnée), pas un poste refusé.
+        $counts['rejected'] = count(array_filter($rejected, static fn (array $row): bool => $row['line'] > 0));
         $details = $rejected;
         $done = [];
         $plans = $this->plan($records);
@@ -390,8 +393,24 @@ final class PhoneImporter
                 return $known;
             }
         }
+        if ($record->mac !== null && $record->matchExtension) {
+            // Une autre adresse MAC déjà connue désigne un autre téléphone.
+            $known = PhoneInventory::phoneForExtension($record->extension);
+            if ($known > 0 && !$this->hasMac($known) && (new Phone())->getFromDB($known)) {
+                return $known;
+            }
+        }
 
         return 0;
+    }
+
+    /** Adresse MAC déjà connue du téléphone, par un import ou par un port réseau. */
+    private function hasMac(int $phonesId): bool
+    {
+        return (string) (PhoneInventory::forPhone($phonesId)['mac'] ?? '') !== ''
+            || countElementsInTable(NetworkPort::getTable(), [
+                'itemtype' => Phone::class, 'items_id' => $phonesId, 'is_deleted' => 0, 'mac' => ['<>', ''],
+            ]) > 0;
     }
 
     /** Utilisateur de GLPI désigné par son adresse e-mail ou son identifiant, 0 sinon. */

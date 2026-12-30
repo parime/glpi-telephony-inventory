@@ -116,6 +116,23 @@ final class Labels
                 'This Yeastar PBX does not give its list of phones (older firmware): only the extensions were read',
                 'telephonyinventory'
             ),
+            CucmReader::REJECT_DEVICE             => __('Device without a valid identifier', 'telephonyinventory'),
+            CucmReader::NOTICE_STATUS_ACCESS      => __(
+                'RisPort70 refused the user: registration, IP address and firmware not read. Give it the roles Standard CCM Admin Users and Standard SERVICEABILITY Read Only.',
+                'telephonyinventory'
+            ),
+            CucmReader::NOTICE_STATUS_FAILED      => __(
+                'RisPort70 did not answer correctly (it may be receiving too many requests): registration, IP address and firmware are incomplete. Read again in a minute.',
+                'telephonyinventory'
+            ),
+            CucmReader::NOTICE_NODES              => __(
+                'Some CUCM nodes did not answer: the registration of their phones is unknown',
+                'telephonyinventory'
+            ),
+            CucmReader::NOTICE_EXTENSIONS         => __(
+                'Phones whose extension was not read (limit per reading)',
+                'telephonyinventory'
+            ),
             PhoneImporter::LOG_CREATED            => __('Phone created', 'telephonyinventory'),
             PhoneImporter::LOG_UPDATED            => __('IPBX information updated', 'telephonyinventory'),
             PhoneImporter::LOG_PENDING            => __(
@@ -548,6 +565,53 @@ final class Labels
             ),
             YeastarClient::ERROR_RESPONSE     => __(
                 'Yeastar sent an unexpected answer. Check that the address is the one of the web portal of the PBX, without /openapi.',
+                'telephonyinventory'
+            ),
+        ] + self::cucmErrors();
+    }
+
+    /** @return array<string, string> */
+    private static function cucmErrors(): array
+    {
+        return [
+            CucmClient::ERROR_NOT_CONFIGURED  => __(
+                'Cisco CUCM is not set up: fill in its address, user and password in the plugin settings.',
+                'telephonyinventory'
+            ),
+            CucmClient::ERROR_HTTP_REFUSED    => __(
+                'Cisco CUCM is only read over HTTPS: correct its address in the plugin settings.',
+                'telephonyinventory'
+            ),
+            CucmClient::ERROR_URL_NOT_ALLOWED => __(
+                'GLPI does not allow requests to this CUCM address (server-side URL allowlist of GLPI).',
+                'telephonyinventory'
+            ),
+            CucmClient::ERROR_PRIVATE_NETWORK => sprintf(
+                __(
+                    'GLPI refuses private network addresses: add %1$s to %2$s in config/local_define.php.',
+                    'telephonyinventory'
+                ),
+                Http::CONTEXT,
+                'GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS'
+            ),
+            CucmClient::ERROR_UNREACHABLE     => __(
+                'Cisco CUCM could not be reached. Check its address, its port (8443 by default) and that the GLPI server trusts its HTTPS certificate.',
+                'telephonyinventory'
+            ),
+            CucmClient::ERROR_AUTH            => __(
+                'Cisco CUCM refused the user or password, or its roles: it needs Standard AXL API Users and Standard AXL Read Only API Access.',
+                'telephonyinventory'
+            ),
+            CucmClient::ERROR_BUSY            => __(
+                'Cisco CUCM is overloaded and refused the request. Try again in a few minutes.',
+                'telephonyinventory'
+            ),
+            CucmClient::ERROR_TIMEOUT         => __(
+                'Reading Cisco CUCM took too long and was stopped. Try again at a quieter time.',
+                'telephonyinventory'
+            ),
+            CucmClient::ERROR_RESPONSE        => __(
+                'Cisco CUCM sent an unexpected answer. Check its address, that the Cisco AXL Web Service is activated and that the AXL version is the one of your CUCM.',
                 'telephonyinventory'
             ),
         ];

@@ -42,6 +42,7 @@ final class ScheduledImport
         PhoneImporter::SOURCE_WAZO     => 'importWazo',
         PhoneImporter::SOURCE_3CX      => 'importThreecx',
         PhoneImporter::SOURCE_YEASTAR  => 'importYeastar',
+        PhoneImporter::SOURCE_CUCM     => 'importCucm',
     ];
 
     public const DEFAULT_HOURS = 24;

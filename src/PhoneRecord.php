@@ -41,6 +41,8 @@ final class PhoneRecord
         public readonly ?string $lastRegistration,
         public readonly string $sourceKey = '',
         public readonly string $userAgent = '',
+        /** Rapprochement par extension permis avec un téléphone de GLPI sans adresse MAC connue. */
+        public readonly bool $matchExtension = false,
     ) {
     }
 

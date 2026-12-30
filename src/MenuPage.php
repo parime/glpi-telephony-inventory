@@ -223,7 +223,9 @@ final class MenuPage
             'wazo_ready'    => self::isReady('wazo_url', 'wazo_username', 'wazo_password'),
             'threecx_ready' => self::isReady('threecx_url', 'threecx_client_id', 'threecx_client_secret'),
             'yeastar_ready' => self::isReady('yeastar_url', 'yeastar_client_id', 'yeastar_client_secret'),
+            'cucm_ready'    => self::isReady('cucm_url', 'cucm_username', 'cucm_password'),
             'can_configure' => (bool) Session::haveRight('config', UPDATE),
+            'experimental'  => IpbxSource::EXPERIMENTAL,
             'line_sources'  => array_values(array_filter(LineSource::ALL, LineSource::isEnabled(...))),
         ];
         if ($token === '') {

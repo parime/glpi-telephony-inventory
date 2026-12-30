@@ -60,8 +60,8 @@
                   </button>
                </li>
                <li class="nav-item" role="presentation">
-                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-firmware" type="button" role="tab">
-                     <i class="ti ti-cpu me-1"></i>{{ __('Firmware', 'telephonyinventory') }}
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-cucm" type="button" role="tab">
+                     <i class="ti ti-building-skyscraper me-1"></i>Cisco CUCM
                   </button>
                </li>
             </ul>
@@ -86,6 +86,40 @@
                   'add_field_html': '<div class="form-hint">' ~ __('After each import, manual or scheduled. Choose the recipients (for example the group in charge of telephony) in Setup > Notifications. Nothing is done on the IPBX.', 'telephonyinventory')|e ~ '</div>',
                }) }}
                {% include '@telephonyinventory/_phone_makers.html.twig' %}
+               {# Firmware de référence : section de cet onglet, pour garder sept onglets. #}
+               <h3 class="mt-4"><i class="ti ti-cpu me-1"></i>{{ __('Firmware', 'telephonyinventory') }}</h3>
+               <p class="text-muted">{{ __('Reference firmware of each phone model: the version your phones should run. It is compared with the versions read from your IPBX in the Firmware tab of Assets > Telephony inventory. Only the models carried by at least one phone are listed. Leave the version empty to remove the reference.', 'telephonyinventory') }}</p>
+               {% if firmware_models is empty %}
+                  <div class="alert alert-info mb-0"><i class="ti ti-info-circle me-1"></i>{{ __('No phone has a model yet: import phones first.', 'telephonyinventory') }}</div>
+               {% else %}
+                  <div class="table-responsive">
+                     <table class="table table-vcenter">
+                        <thead>
+                           <tr>
+                              <th>{{ __('Model') }}</th>
+                              <th>{{ __('Reference version', 'telephonyinventory') }}</th>
+                              <th>{{ __('Release date', 'telephonyinventory') }}</th>
+                              <th>{{ __('Release notes link (https)', 'telephonyinventory') }}</th>
+                           </tr>
+                        </thead>
+                        <tbody>
+                           {% for model in firmware_models %}
+                              <tr>
+                                 <td>{{ model.name }}</td>
+                                 <td>
+                                    <input type="text" class="form-control" maxlength="64" name="firmware[{{ model.id }}][version]" value="{{ model.version }}" aria-label="{{ __('Reference version', 'telephonyinventory') }} : {{ model.name }}" />
+                                    {% if not model.known_format %}
+                                       <div class="small text-warning-emphasis">{{ __('Unrecognised format: only phones with exactly this version are up to date, the others are unknown.', 'telephonyinventory') }}</div>
+                                    {% endif %}
+                                 </td>
+                                 <td><input type="date" class="form-control" name="firmware[{{ model.id }}][release_date]" value="{{ model.release_date }}" aria-label="{{ __('Release date', 'telephonyinventory') }} : {{ model.name }}" /></td>
+                                 <td><input type="url" class="form-control" maxlength="255" placeholder="https://" name="firmware[{{ model.id }}][url]" value="{{ model.url }}" aria-label="{{ __('Release notes link (https)', 'telephonyinventory') }} : {{ model.name }}" /></td>
+                              </tr>
+                           {% endfor %}
+                        </tbody>
+                     </table>
+                  </div>
+               {% endif %}
                <hr />
                <p class="text-muted mb-0">
                   <strong>{{ __('Version', 'telephonyinventory') }}</strong> {{ version }}
@@ -243,38 +277,34 @@
                   {% include '@telephonyinventory/_scheduled_import.html.twig' with {prefix: 'yeastar', state: scheduled.yeastar, values: values} %}
                {% endif %}
             </div>
-            <div class="tab-pane fade" id="telephonyinventory-config-firmware" role="tabpanel">
-               <p class="text-muted">{{ __('Reference firmware of each phone model: the version your phones should run. It is compared with the versions read from your IPBX in the Firmware tab of Assets > Telephony inventory. Only the models carried by at least one phone are listed. Leave the version empty to remove the reference.', 'telephonyinventory') }}</p>
-               {% if firmware_models is empty %}
-                  <div class="alert alert-info mb-0"><i class="ti ti-info-circle me-1"></i>{{ __('No phone has a model yet: import phones first.', 'telephonyinventory') }}</div>
-               {% else %}
-                  <div class="table-responsive">
-                     <table class="table table-vcenter">
-                        <thead>
-                           <tr>
-                              <th>{{ __('Model') }}</th>
-                              <th>{{ __('Reference version', 'telephonyinventory') }}</th>
-                              <th>{{ __('Release date', 'telephonyinventory') }}</th>
-                              <th>{{ __('Release notes link (https)', 'telephonyinventory') }}</th>
-                           </tr>
-                        </thead>
-                        <tbody>
-                           {% for model in firmware_models %}
-                              <tr>
-                                 <td>{{ model.name }}</td>
-                                 <td>
-                                    <input type="text" class="form-control" maxlength="64" name="firmware[{{ model.id }}][version]" value="{{ model.version }}" aria-label="{{ __('Reference version', 'telephonyinventory') }} : {{ model.name }}" />
-                                    {% if not model.known_format %}
-                                       <div class="small text-warning-emphasis">{{ __('Unrecognised format: only phones with exactly this version are up to date, the others are unknown.', 'telephonyinventory') }}</div>
-                                    {% endif %}
-                                 </td>
-                                 <td><input type="date" class="form-control" name="firmware[{{ model.id }}][release_date]" value="{{ model.release_date }}" aria-label="{{ __('Release date', 'telephonyinventory') }} : {{ model.name }}" /></td>
-                                 <td><input type="url" class="form-control" maxlength="255" placeholder="https://" name="firmware[{{ model.id }}][url]" value="{{ model.url }}" aria-label="{{ __('Release notes link (https)', 'telephonyinventory') }} : {{ model.name }}" /></td>
-                              </tr>
-                           {% endfor %}
-                        </tbody>
-                     </table>
-                  </div>
+            <div class="tab-pane fade" id="telephonyinventory-config-cucm" role="tabpanel">
+               {% include '@telephonyinventory/_experimental.html.twig' %}
+               <p class="text-muted">{{ __('The phones of Cisco Unified Communications Manager are read on request from the Import tab, read only: the devices through AXL, then their registration, IP address and firmware through RisPort70.', 'telephonyinventory') }}</p>
+               <p class="text-muted">{{ __('In CUCM, activate the Cisco AXL Web Service, then create a dedicated application user in its own access control group, with only these roles: Standard AXL API Users, Standard AXL Read Only API Access, Standard CCM Admin Users and Standard SERVICEABILITY Read Only.', 'telephonyinventory') }}</p>
+               {{ fields.textField('cucm_url', values.cucm_url, __('CUCM address', 'telephonyinventory'), {
+                  'placeholder': 'https://cucm.example.org:8443',
+                  'add_field_html': '<div class="form-hint">' ~ __('Address of the CUCM publisher, HTTPS only, port 8443 if none is given. The GLPI server must trust its Tomcat certificate.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+               {{ fields.dropdownArrayField('cucm_version', values.cucm_version, {
+                  '15.0': '15', '14.0': '14', '12.5': '12.5', '12.0': '12.0', '11.5': '11.5',
+               }, __('CUCM version', 'telephonyinventory'), {
+                  'add_field_html': '<div class="form-hint">' ~ __('Version of the AXL schema to use: the one of your CUCM.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
+               {{ fields.textField('cucm_username', values.cucm_username, __('CUCM user', 'telephonyinventory'), {
+                  'additional_attributes': {'autocomplete': 'off'},
+               }) }}
+               {{ fields.passwordField('cucm_password', '', __('Password'), {
+                  'clearable': false,
+                  'additional_attributes': {'autocomplete': 'new-password'},
+                  'add_field_html': '<div class="form-hint">' ~ (values.cucm_has_secret == '1'
+                     ? __('A password is saved (encrypted with the GLPI key, never displayed). Leave empty to keep it.', 'telephonyinventory')
+                     : __('No password saved yet.', 'telephonyinventory'))|e ~ '</div>',
+               }) }}
+               {% if values.cucm_has_secret == '1' %}
+                  {{ fields.sliderField('cucm_forget_secret', 0, __('Forget the saved password', 'telephonyinventory')) }}
+               {% endif %}
+               {% if scheduled is defined %}
+                  {% include '@telephonyinventory/_scheduled_import.html.twig' with {prefix: 'cucm', state: scheduled.cucm, values: values} %}
                {% endif %}
             </div>
          </div>

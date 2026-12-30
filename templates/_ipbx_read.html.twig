@@ -15,7 +15,7 @@
 
 {# Encadré « Lire les postes de… » de l'onglet Import, commun à toutes les sources. Paramètres : prefix
    (champs du formulaire), icon, title, description, ready (source réglée), missing (que régler),
-   lines (bouton des trunks et numéros publics), et ceux de la page (entity, import_url, config_url…). #}
+   lines (bouton des trunks et numéros publics), unconfirmed (source expérimentale), et ceux de la page (entity, import_url, config_url…). #}
 {% import 'components/form/fields_macros.html.twig' as fields_macros %}
 
 <form method="post" action="{{ import_url }}" class="mt-3">
@@ -25,6 +25,7 @@
          <h3 class="card-title"><i class="{{ icon }} me-2"></i>{{ title }}</h3>
       </div>
       <div class="card-body">
+         {% if unconfirmed ?? false %}{% include '@telephonyinventory/_experimental.html.twig' %}{% endif %}
          <p class="text-muted">{{ description }}</p>
          {% if ready %}
             {{ fields_macros.dropdownField('Entity', 'entities_id', entity, __('Entity'), {

@@ -7,6 +7,21 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Added
+
+- **Cisco CUCM** (#52), **expérimental** : nouvelle source de l'onglet **Import**, en lecture seule, avec
+  aperçu et import planifié. Téléphones (modèle, description, propriétaire, extension) par AXL, puis
+  enregistrement, adresse IP et firmware par RisPort70, dont la limite de requêtes est respectée. Si
+  RisPort70 échoue, les téléphones sont lus quand même et l'aperçu le dit. Mot de passe chiffré, HTTPS
+  exigé. Construite sur la documentation de Cisco, sans CUCM réel : vos retours sont attendus.
+
+### Changed
+
+- Configuration : les versions de firmware de référence passent dans l'onglet **Général**, section
+  **Firmware**, pour garder 7 onglets.
+- Aperçu et journal : une information que la source n'a pas donnée est dite à part et n'est plus comptée
+  parmi les postes refusés.
+
 ## [1.6.1] - 2026-12-30
 
 ### Changed

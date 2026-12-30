@@ -2,7 +2,7 @@
 
 [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE) [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777bb4)](setup.php) [![GLPI 11 | 12](https://img.shields.io/badge/GLPI-11%20%7C%2012-green)](setup.php) [![CI](https://img.shields.io/github/actions/workflow/status/parime/glpi-telephony-inventory/ci.yml?branch=main&label=CI)](https://github.com/parime/glpi-telephony-inventory/actions/workflows/ci.yml) [![PHPStan: level 6](https://img.shields.io/badge/PHPStan-level%206-blue)](phpstan.neon) [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=coverage)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Security](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Reliability](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Maintainability](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parime/glpi-telephony-inventory/badge)](https://scorecard.dev/viewer/?uri=github.com/parime/glpi-telephony-inventory)
 
-<p align="center"><strong>Stop typing your IP phones by hand: GLPI creates and updates them from FreePBX, Asterisk, Wazo, 3CX, Yeastar or the CSV export of any IPBX.</strong></p>
+<p align="center"><strong>Stop typing your IP phones by hand: GLPI creates and updates them from FreePBX, Asterisk, Wazo, 3CX, Yeastar, Cisco CUCM (experimental) or the CSV export of any IPBX.</strong></p>
 
 GLPI (11 and 12) plugin that keeps the **IP phones** of the inventory up to date from the IPBX: the
 phones (model, MAC address, IP address, firmware, extension, user, last SIP registration) become
@@ -42,7 +42,7 @@ An update never changes rights already set.
 - **Assets > Telephony inventory**, **Phones** tab: the known phones, absent ones first (orange
   badge), with their extension, user and last SIP registration.
 - **Firmware** tab: compares the firmware of each phone with the **reference version of its model**
-  (entered in the plugin settings, **Firmware** tab: version, date, https link to the release notes).
+  (entered in the plugin settings, **General** tab, **Firmware** section: version, date, https link to the release notes).
   Each phone is **up to date**, **late** or **unknown** (with the reason: no model, no reference,
   firmware not given, formats not comparable), with filters by model, location, entity and status,
   and a CSV export. Compared formats: dot separated numbers (Yealink, Poly, Grandstream, Snom...) and
@@ -98,6 +98,16 @@ An update never changes rights already set.
   only) is reported, not created. Matched by the key `yeastar:<extension>` then by MAC address. The API
   gives neither the User-Agent nor the serial number, and the private IP address of a phone only when it was
   found by PnP (never with the Cloud Edition, where the address seen is the one it registers from).
+- **Import** tab, **Read the phones from Cisco CUCM** box (**experimental**: built from the documentation of
+  Cisco, not yet confirmed on a real CUCM; feedback is welcome in the issues): reads through AXL
+  (`listPhone`) the `SEP<MAC address>` devices (model, description, owner), then through RisPort70
+  (`selectCmDeviceExt`) their registration, IP address and firmware, in batches of 1000 and at most 15
+  requests per minute. The extension comes from RisPort70, otherwise from `getPhone` (first line, 500
+  phones at most per reading; the preview says how many are left without extension). Matched by the key
+  `cucm:<device>`, then by MAC address, then by extension when a single phone has it and the phone of GLPI
+  has no MAC address. An unregistered phone keeps its last IP address and last registration, then becomes
+  absent. If RisPort70 fails, the phones are still read and the preview says so. Softphones (Jabber) and
+  gateways are not read.
 - **Import** tab, **Phones found in the network inventory** box: the **unmanaged assets** of GLPI
   (`Unmanaged`, filled in by the network discovery) whose MAC address starts with a prefix of an IP
   phone manufacturer, with IP address, switch port and last seen date. Tick the ones that are phones
@@ -189,6 +199,18 @@ An update never changes rights already set.
   tokens at a time**: the plugin asks for one per reading and gives it back at the end, even after a
   failure; if the PBX no longer answers at that moment, the token expires by itself after 30 minutes. Same
   rule as FreePBX for private network addresses under GLPI 12.
+- **Cisco CUCM** tab: address of the publisher, HTTPS only (port 8443 by default), version, user and
+  password (encrypted with the GLPI key, never displayed, tied to this server). In CUCM: activate **Cisco
+  AXL Web Service** (Cisco Unified Serviceability), create a dedicated access control group with only these
+  roles, then put a dedicated application user in it:
+  - **Standard AXL API Users** and **Standard AXL Read Only API Access**: reading through AXL, no writing
+    (since CUCM 11.5, [Cisco documentation](https://developer.cisco.com/docs/axl/authentication/));
+  - **Standard CCM Admin Users** and **Standard SERVICEABILITY Read Only**: reading through RisPort70
+    ([Cisco documentation](https://developer.cisco.com/site/sxml/help/faq/)).
+
+  Do not give **Standard AXL API Access**, which allows writing. The GLPI server must trust the authority of
+  the Tomcat certificate of CUCM: the check is never turned off. The limit of RisPort70 is shared by all
+  applications (monitoring included). Same rule as FreePBX for private network addresses under GLPI 12.
 
 Reading Mitel directly awaits a contribution (no test hardware), see issue #26.
 

@@ -2,7 +2,7 @@
 
 [![Licence: GPLv3](https://img.shields.io/badge/licence-GPLv3-blue)](LICENSE) [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777bb4)](setup.php) [![GLPI 11 | 12](https://img.shields.io/badge/GLPI-11%20%7C%2012-green)](setup.php) [![CI](https://img.shields.io/github/actions/workflow/status/parime/glpi-telephony-inventory/ci.yml?branch=main&label=CI)](https://github.com/parime/glpi-telephony-inventory/actions/workflows/ci.yml) [![PHPStan : niveau 6](https://img.shields.io/badge/PHPStan-niveau%206-blue)](phpstan.neon) [![Barrière qualité](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Couverture](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=coverage)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Sécurité](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Fiabilité](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![Maintenabilité](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-telephony-inventory&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-telephony-inventory) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parime/glpi-telephony-inventory/badge)](https://scorecard.dev/viewer/?uri=github.com/parime/glpi-telephony-inventory)
 
-<p align="center"><strong>Arrêtez de saisir vos téléphones IP à la main : GLPI les crée et les tient à jour depuis FreePBX, Asterisk, Wazo, 3CX, Yeastar ou l'export CSV de n'importe quel IPBX.</strong></p>
+<p align="center"><strong>Arrêtez de saisir vos téléphones IP à la main : GLPI les crée et les tient à jour depuis FreePBX, Asterisk, Wazo, 3CX, Yeastar, Cisco CUCM (expérimental) ou l'export CSV de n'importe quel IPBX.</strong></p>
 
 Plugin GLPI (11 et 12) qui tient à jour les **téléphones IP** du parc depuis les IPBX : les postes
 (modèle, adresse MAC, adresse IP, firmware, extension, utilisateur, dernier enregistrement SIP)
@@ -44,7 +44,7 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
 - **Parc > Inventaire téléphonie**, onglet **Postes** : les postes connus, les absents en premier
   (badge orange), avec leur extension, leur utilisateur et leur dernier enregistrement SIP.
 - Onglet **Firmware** : compare le firmware de chaque poste à la **version de référence de son
-  modèle** (saisie dans la configuration du plugin, onglet **Firmware** : version, date, lien https
+  modèle** (saisie dans la configuration du plugin, onglet **Général**, section **Firmware** : version, date, lien https
   vers la note de version). Chaque poste est **à jour**, **en retard** ou **inconnu** (avec la
   raison : pas de modèle, pas de référence, firmware non fourni, écritures non comparables), avec
   filtres par modèle, lieu, entité et état, et export CSV. Écritures comparées : nombres séparés par
@@ -104,6 +104,16 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   Linkus seul) est signalée, pas créée. Rapprochement par la clé `yeastar:<extension>` puis par l'adresse
   MAC. L'API ne donne ni User-Agent ni numéro de série, et l'adresse IP privée d'un téléphone seulement
   s'il a été trouvé par PnP (jamais avec l'édition cloud, où l'adresse vue est celle d'où il s'enregistre).
+- Onglet **Import**, encadré **Lire les téléphones de Cisco CUCM** (**expérimental** : construit sur la
+  documentation de Cisco, pas encore confirmé sur un CUCM réel ; vos retours sont bienvenus dans les
+  issues) : lit par AXL (`listPhone`) les appareils `SEP<adresse MAC>` (modèle, description, propriétaire),
+  puis par RisPort70 (`selectCmDeviceExt`) leur enregistrement, leur adresse IP et leur firmware, par lots
+  de 1000 à raison de 15 requêtes par minute au plus. L'extension vient de RisPort70, sinon de `getPhone`
+  (première ligne, 500 téléphones au plus par lecture ; l'aperçu dit combien restent sans extension).
+  Rapprochement par la clé `cucm:<appareil>`, puis par l'adresse MAC, puis par l'extension si un seul
+  téléphone la porte et si celui de GLPI n'a pas d'adresse MAC. Un téléphone non enregistré garde sa
+  dernière adresse IP et son dernier enregistrement, puis devient absent. Si RisPort70 échoue, les
+  téléphones sont lus quand même et l'aperçu le dit. Les softphones (Jabber) et passerelles ne sont pas lus.
 - Onglet **Import**, encadré **Téléphones repérés dans l'inventaire réseau** : les **actifs non gérés** de
   GLPI (`Unmanaged`, remplis par la découverte réseau) dont l'adresse MAC commence par un préfixe d'un
   fabricant de téléphones IP, avec adresse IP, port du commutateur et dernière vue. Cocher ceux qui
@@ -197,6 +207,19 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   d'accès à la fois** : le plugin en demande un par lecture et le rend à la fin, même après un échec ; si
   l'IPBX ne répond plus à ce moment, le jeton expire seul en 30 minutes. Même règle que FreePBX pour les
   adresses de réseau privé sous GLPI 12.
+- Onglet **Cisco CUCM** : adresse du serveur principal (Publisher), en HTTPS seulement (port 8443 par
+  défaut), version, utilisateur et mot de passe (chiffré par la clé de GLPI, jamais réaffiché, lié à ce
+  serveur). Dans CUCM : activer **Cisco AXL Web Service** (Cisco Unified Serviceability), créer un groupe
+  de contrôle d'accès dédié avec ces seuls rôles, puis y mettre un utilisateur d'application dédié :
+  - **Standard AXL API Users** et **Standard AXL Read Only API Access** : lecture par AXL, sans écriture
+    (depuis CUCM 11.5, [documentation de Cisco](https://developer.cisco.com/docs/axl/authentication/)) ;
+  - **Standard CCM Admin Users** et **Standard SERVICEABILITY Read Only** : lecture par RisPort70
+    ([documentation de Cisco](https://developer.cisco.com/site/sxml/help/faq/)).
+
+  Ne pas donner **Standard AXL API Access**, qui permet d'écrire. Le serveur GLPI doit reconnaître
+  l'autorité du certificat Tomcat de CUCM : la vérification n'est jamais désactivée. La limite de RisPort70
+  est commune à toutes les applications (supervision comprise). Même règle que FreePBX pour les adresses
+  de réseau privé sous GLPI 12.
 
 La lecture directe de Mitel attend une contribution (matériel de test absent), voir l'issue #26.
 

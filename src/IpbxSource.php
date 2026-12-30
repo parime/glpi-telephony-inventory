@@ -34,7 +34,11 @@ final class IpbxSource
         PhoneImporter::SOURCE_WAZO,
         PhoneImporter::SOURCE_3CX,
         PhoneImporter::SOURCE_YEASTAR,
+        PhoneImporter::SOURCE_CUCM,
     ];
+
+    /** Sources qu'aucun utilisateur n'a encore confirmées sur un IPBX réel. */
+    public const EXPERIMENTAL = [PhoneImporter::SOURCE_CUCM];
 
     /** Préfixe des réglages et des champs du formulaire de la source. */
     public static function prefix(string $source): string
@@ -51,6 +55,7 @@ final class IpbxSource
             PhoneImporter::SOURCE_WAZO     => 'Wazo',
             PhoneImporter::SOURCE_3CX      => '3CX',
             PhoneImporter::SOURCE_YEASTAR  => 'Yeastar',
+            PhoneImporter::SOURCE_CUCM     => 'Cisco CUCM',
             default                        => $source,
         };
     }
@@ -64,6 +69,7 @@ final class IpbxSource
             PhoneImporter::SOURCE_WAZO     => WazoClient::fromConfig(),
             PhoneImporter::SOURCE_3CX      => ThreeCxClient::fromConfig(),
             PhoneImporter::SOURCE_YEASTAR  => YeastarClient::fromConfig(),
+            PhoneImporter::SOURCE_CUCM     => CucmClient::fromConfig(),
             default                        => throw new \InvalidArgumentException('unknown source'),
         };
     }
@@ -84,7 +90,7 @@ final class IpbxSource
             $client instanceof AmiClient     => [
                 'contacts' => $client->contacts(), 'read_at' => Session::getCurrentTime(),
             ],
-            // La date de la lecture est le dernier enregistrement des postes que Yeastar dit enregistrés.
+            // Date de la lecture : dernier enregistrement des postes que Yeastar ou CUCM dit enregistrés.
             default                          => $client->inventory() + ['read_at' => Session::getCurrentTime()],
         };
 
