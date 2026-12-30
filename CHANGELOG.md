@@ -7,6 +7,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-30
+
 ### Added
 
 - **Trunks SIP et numéros publics (SDA)** (#55) : lus dans FreePBX, Wazo et 3CX, ils deviennent des
