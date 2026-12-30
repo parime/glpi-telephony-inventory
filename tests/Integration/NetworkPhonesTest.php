@@ -22,7 +22,6 @@ namespace GlpiPlugin\Telephonyinventory\Tests\Integration;
 use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Telephonyinventory\Config;
 use GlpiPlugin\Telephonyinventory\ImportBusy;
-use GlpiPlugin\Telephonyinventory\ImportJournal;
 use GlpiPlugin\Telephonyinventory\Install\Installer;
 use GlpiPlugin\Telephonyinventory\MenuPage;
 use GlpiPlugin\Telephonyinventory\NetworkPhones;
@@ -133,6 +132,16 @@ final class NetworkPhonesTest extends IntegrationTestCase
         return countElementsInTable('glpi_logs', $where);
     }
 
+    /** @return array<string, mixed> dernière ligne écrite du journal, détail décodé */
+    private function journal(): array
+    {
+        global $DB;
+
+        $row = $DB->request(['FROM' => Installer::IMPORTS, 'ORDER' => ['id DESC'], 'LIMIT' => 1])->current();
+
+        return ['details' => json_decode((string) $row['details'], true)] + $row;
+    }
+
     private function entity(): int
     {
         $entityId = (int) (new \Entity())->add(['name' => 'PHPUnit tel ' . mt_rand(), 'entities_id' => 0]);
@@ -227,7 +236,7 @@ final class NetworkPhonesTest extends IntegrationTestCase
 
         // Aucun champ verrouillé : l'inventaire suivant peut encore renseigner le téléphone.
         $this->assertSame(0, countElementsInTable('glpi_lockedfields', $mine + ['field' => 'manufacturers_id']));
-        $journal = ImportJournal::latest(1)[0];
+        $journal = $this->journal();
         $this->assertSame([PhoneImporter::SOURCE_NETWORK, 1], [$journal['source'], (int) $journal['created']]);
 
         // Relance : plus rien à convertir, aucun doublon.
@@ -339,7 +348,7 @@ final class NetworkPhonesTest extends IntegrationTestCase
         $result = (new UnmanagedConverter($this->phones()))->apply([$id => $announced]);
 
         $this->assertSame(['converted' => 0, 'completed' => 0, 'rejected' => 1], $result);
-        $this->assertSame(NetworkPhones::REFUSE_CHANGED, ImportJournal::latest(1)[0]['detail_lines'][0]['reason']);
+        $this->assertSame(NetworkPhones::REFUSE_CHANGED, $this->journal()['details'][0]['reason']);
         $this->assertSame(1, countElementsInTable('glpi_unmanageds', ['id' => $id]));
     }
 
@@ -363,7 +372,7 @@ final class NetworkPhonesTest extends IntegrationTestCase
         }
 
         $this->assertSame(['converted' => 0, 'completed' => 0, 'rejected' => 1], $result);
-        $this->assertSame(NetworkPhones::REFUSE_FAILED, ImportJournal::latest(1)[0]['detail_lines'][0]['reason']);
+        $this->assertSame(NetworkPhones::REFUSE_FAILED, $this->journal()['details'][0]['reason']);
         $this->assertSame(1, countElementsInTable('glpi_unmanageds', ['id' => $id]));
         $this->assertSame(1, countElementsInTable('glpi_networkports', ['id' => $port, 'itemtype' => Unmanaged::class]));
         $this->assertSame($logs, $this->logs(['itemtype' => Unmanaged::class, 'items_id' => $id]));

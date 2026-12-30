@@ -218,9 +218,12 @@ final class UnmanagedConverter
         foreach ($addresses as $index => $address) {
             $values[-1 - $index] = $address;
         }
+        $port = new NetworkPort();
+        $this->check($port->getFromDB($portId));
         $this->check((new NetworkName())->add([
             'itemtype'     => NetworkPort::class,
             'items_id'     => $portId,
+            'entities_id'  => (int) $port->fields['entities_id'],
             'name'         => '',
             'fqdns_id'     => 0,
             '_ipaddresses' => $values,
