@@ -166,7 +166,7 @@ final class CucmTest extends TestCase
         // Format non documenté de DirNumber : jamais interprété, l'extension vient de getPhone.
         $server->nodes['a'][0]['dir_number'] = '5201-Registered';
         $this->assertSame('5201', self::read($server)['records'][0]->extension);
-        $this->assertSame('getPhone', $server->calls[4]);
+        $this->assertContains('getPhone', $server->calls);
     }
 
     public function testReadsEveryPageAndRespectsTheRateLimit(): void

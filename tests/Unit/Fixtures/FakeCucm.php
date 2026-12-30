@@ -50,7 +50,7 @@ final class FakeCucm
     /** Secondes que prend chaque requête. */
     public int $latency = 0;
 
-    /** Heures des requêtes RisPort70. @var list<int> */
+    /** @var list<int> heures des requêtes RisPort70 */
     public array $risTimes = [];
 
     public string $version = '14.0';
