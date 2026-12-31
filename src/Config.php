@@ -28,6 +28,8 @@ final class Config
 {
     private const CONTEXT = 'plugin:telephonyinventory';
 
+    public const TAB_GENERAL = 'general';
+
     /** @var array<string, string> */
     public const DEFAULTS = [
         // Un poste sans enregistrement SIP depuis ce nombre de jours est signalé absent.
@@ -155,7 +157,8 @@ final class Config
     /**
      * Enregistre les réglages. Secrets : un champ vide garde le secret enregistré ; la case
      * « oublier » l'efface. Un secret reste lié à son serveur : autre adresse sans nouvelle saisie,
-     * la connexion de cette source n'est pas modifiée ; adresse vidée, le secret est effacé.
+     * la connexion de cette source n'est pas modifiée ; adresse vidée, le secret est effacé. Adresse
+     * illisible (unreadable()) : la connexion enregistrée est gardée, secret compris.
      *
      * @param array<string, mixed> $input
      * @return list<string> sources (IpbxSource::ALL) dont le secret doit être saisi de nouveau
@@ -222,9 +225,14 @@ final class Config
         $secrets = [];
         $refused = [];
         $current = self::load();
+        $unreadable = self::unreadable($input);
         foreach (IpbxSource::ALL as $source) {
             $prefix = IpbxSource::prefix($source);
             $field = self::secretField($source);
+            if (in_array($source, $unreadable, true)) {
+                $values = self::withoutConnection($values, $prefix);
+                continue;
+            }
             $secret = self::singleLine($input[$field] ?? '', 1024);
             $address = self::address($prefix, $values);
             if (!empty($input[$prefix . '_forget_secret']) || ($secret === '' && $address === '')) {
@@ -235,18 +243,29 @@ final class Config
                 $current[$field] !== '' && !SecretBinding::sameServer(self::address($prefix, $current), $address)
             ) {
                 $refused[] = $source;
-                $values = array_filter(
-                    $values,
-                    static fn (string $key): bool => !str_starts_with($key, $prefix . '_')
-                        || str_starts_with($key, $prefix . '_auto_'),
-                    ARRAY_FILTER_USE_KEY
-                );
+                $values = self::withoutConnection($values, $prefix);
             }
         }
         // Secrets écrits avant les adresses.
         \Config::setConfigurationValues(self::CONTEXT, $secrets + $values);
 
         return $refused;
+    }
+
+    /**
+     * Réglages sans ceux de la connexion d'une source : ceux enregistrés restent en place.
+     *
+     * @param array<string, string> $values
+     * @return array<string, string>
+     */
+    private static function withoutConnection(array $values, string $prefix): array
+    {
+        return array_filter(
+            $values,
+            static fn (string $key): bool => !str_starts_with($key, $prefix . '_')
+                || str_starts_with($key, $prefix . '_auto_'),
+            ARRAY_FILTER_USE_KEY
+        );
     }
 
     /** Champ du secret d'une source (IpbxSource::ALL). */
@@ -288,6 +307,38 @@ final class Config
         }
 
         return $values;
+    }
+
+    /**
+     * Champs de connexion remplis mais illisibles (« pbx.example.org » sans https://, par exemple) :
+     * save() garde alors la connexion enregistrée de la source, et la page dit quoi corriger.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, string> champ => source (IpbxSource::ALL)
+     */
+    public static function unreadable(array $input): array
+    {
+        $fields = [];
+        foreach (IpbxSource::ALL as $source) {
+            $prefix = IpbxSource::prefix($source);
+            $field = $prefix . ($source === PhoneImporter::SOURCE_ASTERISK ? '_host' : '_url');
+            $value = trim((string) ($input[$field] ?? ''));
+            if ($value !== '' && ($source === PhoneImporter::SOURCE_ASTERISK ? self::host($value) : self::url($value)) === '') {
+                $fields[$field] = $source;
+            }
+        }
+        $tenant = trim((string) ($input['wazo_tenant'] ?? ''));
+        if ($tenant !== '' && self::tenant($tenant) === '') {
+            $fields['wazo_tenant'] = PhoneImporter::SOURCE_WAZO;
+        }
+
+        return $fields;
+    }
+
+    /** Onglet de la page de configuration : « general », ou le préfixe d'une source. */
+    public static function tab(mixed $requested): string
+    {
+        return in_array($requested, self::SECRET_FIELDS, true) ? (string) $requested : self::TAB_GENERAL;
     }
 
     /** @return list<string> éléments d'un réglage séparés par des virgules */

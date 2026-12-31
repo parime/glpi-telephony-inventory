@@ -32,6 +32,11 @@ Session::checkRight('config', UPDATE);
 if (isset($_POST['update'])) {
     // CSRF contrôlé par GLPI avant cette page : jeton _glpi_csrf_token sous GLPI 11, en-têtes
     // Origin et Sec-Fetch-Site sous GLPI 12. Valeurs validées par Config::save().
+    foreach (Config::unreadable($_POST) as $field => $source) {
+        $message = Labels::unreadableConnection($field, $source);
+        FormErrors::add($field, $message);
+        Session::addMessageAfterRedirect(htmlescape($message), false, ERROR);
+    }
     foreach (Config::save($_POST) as $source) {
         FormErrors::add(Config::secretField($source), Labels::secretRequired($source));
         Session::addMessageAfterRedirect(htmlescape(Labels::secretRequired($source)), false, ERROR);
@@ -51,8 +56,11 @@ if (isset($_POST['update'])) {
     foreach (array_filter($refused) as $reason => $count) {
         Session::addMessageAfterRedirect(htmlescape(Labels::firmwareRefusals()[$reason]), false, WARNING);
     }
-    Session::addMessageAfterRedirect(__('Settings saved.', 'telephonyinventory'));
-    Html::back();
+    // Retour sur l'onglet où l'on travaillait. Un refus est déjà annoncé : le reste est enregistré.
+    Session::addMessageAfterRedirect(htmlescape(FormErrors::any() || array_filter($refused) !== []
+        ? __('The other settings are saved.', 'telephonyinventory')
+        : __('Settings saved.', 'telephonyinventory')));
+    Html::redirect(Menu::configUrl(Config::tab($_POST['tab'] ?? '')));
 }
 
 // Le secret FreePBX n'est jamais renvoyé au navigateur : seule sa présence est indiquée.
@@ -66,6 +74,7 @@ Html::header($title, '', 'config', 'plugin');
 TemplateRenderer::getInstance()->display('@telephonyinventory/config.html.twig', [
     'page_title'     => $title,
     'form_errors'    => FormErrors::take(),
+    'active_tab'     => Config::tab($_GET['tab'] ?? ''),
     'values'         => $values,
     'scheduled'      => ScheduledImport::forDisplay(),
     'phone_makers'   => PhoneMakers::registry(),

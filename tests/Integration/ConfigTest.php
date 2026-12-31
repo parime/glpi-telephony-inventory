@@ -21,6 +21,7 @@ namespace GlpiPlugin\Telephonyinventory\Tests\Integration;
 
 use GlpiPlugin\Telephonyinventory\Config;
 use GlpiPlugin\Telephonyinventory\Labels;
+use GlpiPlugin\Telephonyinventory\Menu;
 
 /**
  * Plugin settings stored in the GLPI configuration (context plugin:telephonyinventory): defaults, input
@@ -99,6 +100,50 @@ final class ConfigTest extends IntegrationTestCase
         }
         $this->assertStringContainsString('3CX', Labels::secretRequired('3cx'));
         $this->assertSame('threecx_client_secret', Config::secretField('3cx'));
+    }
+
+    /**
+     * An address typed without https:// must not wipe the saved connection, secret included.
+     */
+    public function testAnUnreadableAddressKeepsTheSavedConnection(): void
+    {
+        $cases = [
+            'freepbx_url' => 'pbx.example.org', 'asterisk_host' => 'https://pbx.example.org', 'wazo_url' => 'ftp://pbx.example.org',
+            'threecx_url' => 'pbx', 'yeastar_url' => 'https://', 'cucm_url' => 'cucm.example.org', 'wazo_tenant' => 'tenant',
+        ];
+        foreach ($cases as $field => $typed) {
+            $source = Config::unreadable([$field => $typed])[$field] ?? '';
+            $this->assertNotSame('', $source, $field);
+            $prefix = explode('_', $field)[0];
+            $address = $prefix . ($prefix === 'asterisk' ? '_host' : '_url');
+            $saved = [$address => $prefix === 'asterisk' ? 'pbx.example.org' : 'https://pbx.example.org:8443'];
+            $this->assertSame([], Config::unreadable($saved), $field);
+            Config::save($saved + [Config::secretField($source) => 'fictive-one']);
+            $before = Config::load();
+            $this->assertNotSame('', $before[Config::secretField($source)], $field);
+
+            Config::save([$field => $typed, 'absent_days' => '45', $prefix . '_auto_create' => '1'] + $saved);
+
+            $after = Config::load();
+            $this->assertSame($before[$address], $after[$address], $field);
+            $this->assertSame($before[Config::secretField($source)], $after[Config::secretField($source)], $field);
+            $this->assertSame(['45', '1'], [$after['absent_days'], $after[$prefix . '_auto_create']], $field . ': the rest is saved');
+            $this->assertStringContainsString('example.org', Labels::unreadableConnection($address, $source));
+        }
+        $this->assertStringContainsString('0000', Labels::unreadableConnection('wazo_tenant', 'wazo'));
+        $this->assertSame([], Config::unreadable([]));
+        // Address emptied on purpose: the connection is removed, as before.
+        Config::save(['freepbx_url' => '']);
+        $this->assertSame('', Config::load()['freepbx_client_secret']);
+    }
+
+    public function testThePageComesBackToAKnownTab(): void
+    {
+        $this->assertSame('threecx', Config::tab('threecx'));
+        foreach (['', 'unknown', null, ['wazo'], '"><b>'] as $requested) {
+            $this->assertSame(Config::TAB_GENERAL, Config::tab($requested));
+        }
+        $this->assertStringEndsWith('/front/config.php?tab=wazo', Menu::configUrl('wazo'));
     }
 
     public function testUninstallRemovesTheSavedValues(): void

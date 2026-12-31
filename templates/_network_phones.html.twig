@@ -15,18 +15,20 @@
 
 {# Encadré « Téléphones repérés dans l'inventaire réseau » de l'onglet Import (#49) : équipements non
    gérés à convertir, puis aperçu (lecture seule, en GET), puis confirmation (POST, front/import.php). #}
-<div class="card mb-3" id="telephonyinventory-network-phones">
+<div class="card mt-3 mb-3" id="telephonyinventory-network-phones">
    <div class="card-header">
       <h2 class="card-title"><i class="ti ti-radar-2 me-2" aria-hidden="true"></i>{{ __('Phones found in the network inventory', 'telephonyinventory') }}</h2>
    </div>
    <div class="card-body">
-      <p class="text-muted mb-2">{{ __('Unmanaged assets of GLPI whose MAC address starts with a prefix of an IP phone manufacturer. Choose the ones that are phones and preview: nothing is converted before you confirm.', 'telephonyinventory') }}</p>
+      <p class="text-muted{{ network.visible and (network.plans is not empty or network.rows is not empty) ? ' mb-2' : ' mb-0' }}">{{ __('Unmanaged assets of GLPI whose MAC address starts with a prefix of an IP phone manufacturer. Choose the ones that are phones and preview: nothing is converted before you confirm.', 'telephonyinventory') }}</p>
+      {% if network.visible and (network.plans is not empty or network.rows is not empty) %}
       <div class="alert alert-info mb-0">
          <i class="ti ti-info-circle me-1" aria-hidden="true"></i>{{ __('A MAC prefix gives the manufacturer of the network card, not the type of device. Manufacturers marked "To check" also make switches, Wi-Fi access points or gateways: make sure that the device is a phone.', 'telephonyinventory') }}
          {% if can_configure %}
             <a href="{{ config_url }}" class="ms-1 text-decoration-underline">{{ __('Open the plugin settings', 'telephonyinventory') }}</a>
          {% endif %}
       </div>
+      {% endif %}
    </div>
    {% if not network.visible %}
       <div class="card-body border-top text-muted">{{ __('Your profile cannot see the unmanaged assets of GLPI.', 'telephonyinventory') }}</div>
@@ -82,7 +84,7 @@
          <div class="card-footer d-flex flex-wrap align-items-center gap-2">
             {% if accepted is not empty %}
                <button type="submit" name="network_convert" value="1" class="btn btn-primary"><i class="ti ti-check me-1" aria-hidden="true"></i>{{ __('Confirm the conversion', 'telephonyinventory') }}</button>
-               <span class="text-muted small">{{ __('The unmanaged assets are replaced by the phones.', 'telephonyinventory') }}</span>
+               <span class="text-muted small">{{ __('The unmanaged assets are replaced by the phones: this cannot be undone.', 'telephonyinventory') }}</span>
             {% endif %}
             <a href="{{ menu_url }}?tab=import" class="btn btn-outline-secondary"><i class="ti ti-x me-1" aria-hidden="true"></i>{{ __('Cancel') }}</a>
          </div>
@@ -90,11 +92,8 @@
 
    {% elseif network.rows is empty %}
       <div class="card-body border-top">
-         <div class="empty">
-            <div class="empty-icon"><i class="ti ti-radar-off" aria-hidden="true"></i></div>
-            <p class="empty-title">{{ __('No phone to convert', 'telephonyinventory') }}</p>
-            <p class="empty-subtitle text-muted">{{ __('No unmanaged asset that you can see has a prefix of the list. The network discovery of GLPI fills in the unmanaged assets.', 'telephonyinventory') }}</p>
-         </div>
+         <p class="mb-1"><strong>{{ __('No phone to convert', 'telephonyinventory') }}</strong></p>
+         <p class="text-muted mb-0">{{ __('No unmanaged asset that you can see has a prefix of the list. The network discovery of GLPI fills in the unmanaged assets.', 'telephonyinventory') }}</p>
       </div>
 
    {% else %}

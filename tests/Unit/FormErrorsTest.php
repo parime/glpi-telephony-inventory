@@ -44,10 +44,12 @@ final class FormErrorsTest extends TestCase
     public function testErrorsAreGivenOnce(): void
     {
         self::assertSame([], FormErrors::take());
+        self::assertFalse(FormErrors::any());
 
         FormErrors::add('remote_ranges', 'refus 1');
         FormErrors::add('phone_prefixes', 'refus 2');
 
+        self::assertTrue(FormErrors::any());
         self::assertSame(['remote_ranges' => 'refus 1', 'phone_prefixes' => 'refus 2'], FormErrors::take());
         self::assertSame([], FormErrors::take());
     }

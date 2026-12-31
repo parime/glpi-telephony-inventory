@@ -81,11 +81,6 @@ msgstr "El archivo supera los 2 MB."
 msgid "The file has more than 5000 phones."
 msgstr "El archivo tiene más de 5000 teléfonos."
 
-msgid "No \"MAC address\" or \"Serial number\" column was found in the first line."
-msgstr ""
-"No se encontró ninguna columna \"Dirección MAC\" o \"Número de serie\" en la "
-"primera línea."
-
 msgid "The file could not be received. Choose it again."
 msgstr "No se pudo recibir el archivo. Elíjalo de nuevo."
 
@@ -202,12 +197,6 @@ msgstr "Ver las versiones en GitHub"
 msgid "Last checked: %s (checked again every 12 hours)."
 msgstr "Última verificación: %s (se verifica de nuevo cada 12 horas)."
 
-msgid "All the settings of the plugin, and only here."
-msgstr "Todos los ajustes del plugin, y solo aquí."
-
-msgid "Fill in each tab, then save."
-msgstr "Complete cada pestaña y guarde."
-
 msgid "General"
 msgstr "General"
 
@@ -240,23 +229,6 @@ msgid "License"
 msgstr "Licencia"
 
 msgid ""
-"Creates or updates the phones of GLPI from the list of phones exported from "
-"your IPBX (CSV file). Phones are matched by MAC address, then by serial "
-"number: importing the same file again creates no duplicate."
-msgstr ""
-"Crea o actualiza los teléfonos de GLPI a partir de la lista de teléfonos "
-"exportada de su centralita IP (archivo CSV). Los teléfonos se asocian por "
-"dirección MAC y luego por número de serie: volver a importar el mismo archivo"
-" no crea duplicados."
-
-msgid ""
-"Choose the entity and the file, check the preview, then confirm. Nothing is "
-"written before the confirmation."
-msgstr ""
-"Elija la entidad y el archivo, revise la vista previa y luego confirme. No se"
-" escribe nada antes de la confirmación."
-
-msgid ""
 "Keeps the result of each import: who imported which file, when, and what was "
 "created, updated or refused."
 msgstr ""
@@ -271,14 +243,6 @@ msgstr ""
 "antes de la próxima importación."
 
 msgid ""
-"Lists the phones known from your IPBX, with their extension and their last "
-"SIP registration. Phones that have not registered for a while come first."
-msgstr ""
-"Enumera los teléfonos conocidos de su centralita IP, con su extensión y su "
-"último registro SIP. Los teléfonos que no se registran desde hace tiempo "
-"aparecen primero."
-
-msgid ""
 "Check the absent phones (in orange): unplugged, broken or to be removed from "
 "the inventory."
 msgstr ""
@@ -291,11 +255,6 @@ msgstr "Ausente: sin registro SIP desde hace más de %d días."
 
 msgid "No phone imported yet"
 msgstr "Todavía no se ha importado ningún teléfono"
-
-msgid "Export the list of phones from your IPBX as a CSV file, then import it."
-msgstr ""
-"Exporte la lista de teléfonos de su centralita IP como archivo CSV y luego "
-"impórtela."
 
 msgid "Import phones"
 msgstr "Importar teléfonos"
@@ -377,11 +336,6 @@ msgstr ""
 msgid "No IPBX information for this phone yet"
 msgstr "Todavía no hay información de la centralita IP para este teléfono"
 
-msgid "Import the list of phones exported from your IPBX to fill in this tab."
-msgstr ""
-"Importe la lista de teléfonos exportada de su centralita IP para completar "
-"esta pestaña."
-
 #, php-format
 msgid ""
 "A phone with no SIP registration for more than %d days is shown as absent "
@@ -396,7 +350,7 @@ msgid ""
 "In FreePBX: Connectivity > API > Applications, add a \"Machine-to-Machine\" "
 "application with the gql:core scope, then copy its client ID and secret here."
 msgstr ""
-"Los teléfonos de FreePBX se leen a petición desde la pestaña Importar de "
+"Los teléfonos de FreePBX se leen a petición desde la pestaña Importación de "
 "Inventario > Inventario de telefonía, mediante el módulo API de FreePBX "
 "(GraphQL, solo lectura). En FreePBX: Connectivity > API > Applications, añada"
 " una aplicación «Machine-to-Machine» con el ámbito gql:core y copie aquí su "
@@ -454,13 +408,6 @@ msgstr ""
 "FreePBX no da ni dirección MAC ni dirección IP: los teléfonos se asocian por "
 "extensión, y un teléfono ya importado de un archivo CSV con la misma "
 "extensión se completa, sin duplicarlo."
-
-msgid ""
-"FreePBX is not set up yet: its address, client ID and secret are entered in "
-"the FreePBX tab of the plugin settings."
-msgstr ""
-"FreePBX aún no está configurado: su dirección, el identificador y el secreto "
-"del cliente se introducen en la pestaña FreePBX de los ajustes del plugin."
 
 msgid "Open the plugin settings"
 msgstr "Abrir los ajustes del plugin"
@@ -527,7 +474,7 @@ msgid ""
 "write = system, read = system and a permit line for the GLPI server only."
 msgstr ""
 "Los teléfonos registrados en Asterisk (solo o bajo FreePBX) se leen a "
-"petición desde la pestaña Importar, mediante la interfaz de gestión de "
+"petición desde la pestaña Importación, mediante la interfaz de gestión de "
 "Asterisk (AMI): dirección IP, User-Agent SIP y registro. El plugin solo envía"
 " Login, PJSIPShowContacts y Logoff. En manager.conf, cree un usuario dedicado"
 " con write = system, read = system y una línea permit solo para el servidor "
@@ -576,13 +523,6 @@ msgstr ""
 "habituales) y registro. Los teléfonos se asocian por endpoint y luego por "
 "extensión: un teléfono ya importado de FreePBX o de un archivo CSV se "
 "completa, sin duplicarlo."
-
-msgid ""
-"Asterisk is not set up yet: its host, AMI user and secret are entered in the "
-"Asterisk tab of the plugin settings."
-msgstr ""
-"Asterisk aún no está configurado: su host, el usuario y el secreto AMI se "
-"introducen en la pestaña Asterisk de los ajustes del plugin."
 
 msgid "SIP User-Agent"
 msgstr "User-Agent SIP"
@@ -642,7 +582,7 @@ msgid "Asterisk sent an unexpected answer."
 msgstr "Asterisk envió una respuesta inesperada."
 
 msgid "The devices of Wazo Platform are read on request from the Import tab, through its REST API: a wazo-auth token, then the devices, lines and users of wazo-confd, read only. In Wazo, create a dedicated wazo-auth user whose policy only grants confd.devices.read, confd.lines.read and confd.users.read."
-msgstr "Los dispositivos de Wazo Platform se leen bajo demanda desde la pestaña Importar, mediante su API REST: un token de wazo-auth y luego los dispositivos, líneas y usuarios de wazo-confd, en solo lectura. En Wazo, cree un usuario wazo-auth dedicado cuya política solo conceda confd.devices.read, confd.lines.read y confd.users.read."
+msgstr "Los dispositivos de Wazo Platform se leen bajo demanda desde la pestaña Importación, mediante su API REST: un token de wazo-auth y luego los dispositivos, líneas y usuarios de wazo-confd, en solo lectura. En Wazo, cree un usuario wazo-auth dedicado cuya política solo conceda confd.devices.read, confd.lines.read y confd.users.read."
 
 msgid "Wazo address"
 msgstr "Dirección de Wazo"
@@ -677,9 +617,6 @@ msgstr "Leer los teléfonos de Wazo Platform"
 msgid "Reads the devices of Wazo Platform through its REST API (wazo-confd, read only): MAC address, IP address, serial number, manufacturer, model and firmware, with the extension and the user of their first line. Phones are matched by device, then by MAC address: a phone already imported from a CSV file is completed, not duplicated."
 msgstr "Lee los dispositivos de Wazo Platform mediante su API REST (wazo-confd, solo lectura): dirección MAC, dirección IP, número de serie, fabricante, modelo y firmware, con la extensión y el usuario de su primera línea. Los teléfonos se emparejan por dispositivo y luego por dirección MAC: un teléfono ya importado desde un archivo CSV se completa, no se duplica."
 
-msgid "Wazo is not set up yet: its address, user and password are entered in the Wazo tab of the plugin settings."
-msgstr "Wazo aún no está configurado: su dirección, usuario y contraseña se introducen en la pestaña Wazo de los ajustes del plugin."
-
 msgid "Device without a valid identifier"
 msgstr "Dispositivo sin identificador válido"
 
@@ -705,7 +642,7 @@ msgid "Wazo sent an unexpected answer. Check that the address is the one of the 
 msgstr "Wazo envió una respuesta inesperada. Compruebe que la dirección es la del servidor Wazo, sin /api."
 
 msgid "The SIP phones of 3CX (version 20 or later) are read on request from the Import tab, through its Configuration API (XAPI), read only: a token for an API client, then the SIP devices and the users. In the 3CX Admin Console, Integrations, API: add a client, check 3CX Configuration API Access and choose its department and role. The 3CX license must include the Configuration API (8SC or higher)."
-msgstr "Los teléfonos SIP de 3CX (versión 20 o posterior) se leen a petición desde la pestaña Importar, mediante su API de configuración (XAPI), en solo lectura: un token para un cliente de API y luego los dispositivos SIP y los usuarios. En la consola de administración de 3CX, Integraciones, API: añada un cliente, marque 3CX Configuration API Access y elija su departamento y su rol. La licencia de 3CX debe incluir la API de configuración (8SC o superior)."
+msgstr "Los teléfonos SIP de 3CX (versión 20 o posterior) se leen a petición desde la pestaña Importación, mediante su API de configuración (XAPI), en solo lectura: un token para un cliente de API y luego los dispositivos SIP y los usuarios. En la consola de administración de 3CX, Integraciones, API: añada un cliente, marque 3CX Configuration API Access y elija su departamento y su rol. La licencia de 3CX debe incluir la API de configuración (8SC o superior)."
 
 msgid "3CX address"
 msgstr "Dirección de 3CX"
@@ -736,9 +673,6 @@ msgstr "Leer los teléfonos de 3CX"
 
 msgid "Reads the SIP phones of 3CX through its Configuration API (read only): MAC address, IP address, manufacturer, model, firmware and User-Agent, with their extension and the 3CX user of that extension. Phones are matched by device, then by MAC address: a phone already imported from a CSV file or another IP PBX is completed, not duplicated."
 msgstr "Lee los teléfonos SIP de 3CX mediante su API de configuración (solo lectura): dirección MAC, dirección IP, fabricante, modelo, firmware y User-Agent, con su extensión y el usuario de 3CX de esa extensión. Los teléfonos se emparejan por dispositivo y luego por dirección MAC: un teléfono ya importado de un archivo CSV o de otra centralita IP se completa, no se duplica."
-
-msgid "3CX is not set up yet: its address, API client ID and API key are entered in the 3CX tab of the plugin settings."
-msgstr "3CX aún no está configurado: su dirección, el ID del cliente de API y la clave de API se introducen en la pestaña 3CX de los ajustes del plugin."
 
 msgid "3CX is not set up: fill in its address, API client ID and API key in the plugin settings."
 msgstr "3CX no está configurado: indique su dirección, el ID del cliente de API y la clave de API en los ajustes del plugin."
@@ -787,7 +721,7 @@ msgid "IPBX information updated"
 msgstr "Información de la IPBX actualizada"
 
 msgid "New phone to confirm: preview and confirm it from the Import tab"
-msgstr "Teléfono nuevo por confirmar: previsualícelo y confírmelo en la pestaña Importar"
+msgstr "Teléfono nuevo por confirmar: previsualícelo y confírmelo en la pestaña Importación"
 
 msgid "Phone of another entity than the one of the source"
 msgstr "Teléfono de una entidad distinta de la del origen"
@@ -832,7 +766,7 @@ msgid "Create new phones"
 msgstr "Crear los teléfonos nuevos"
 
 msgid "Off: new phones are only listed as \"to confirm\" in the import log, for you to import them from the Import tab."
-msgstr "Desactivado: los teléfonos nuevos solo aparecen como \"por confirmar\" en el registro, para que los importe desde la pestaña Importar."
+msgstr "Desactivado: los teléfonos nuevos solo aparecen como \"por confirmar\" en el registro, para que los importe desde la pestaña Importación."
 
 msgid "Send a notification"
 msgstr "Enviar una notificación"
@@ -845,10 +779,6 @@ msgstr "Última ejecución:"
 
 msgid "Open the automatic action"
 msgstr "Abrir la acción automática"
-
-#, php-format
-msgid "The scheduled import of %s is failing: the status of its phones is the one of the first failure. See the import log."
-msgstr "La importación programada de %s está fallando: el estado de sus teléfonos es el del primer fallo. Consulte el registro de importaciones."
 
 msgid "Automatic import"
 msgstr "Importación automática"
@@ -939,10 +869,6 @@ msgstr "Compara el firmware de cada teléfono, leído de su IPBX, con la versió
 msgid "Plan the update of the late phones, with a ticket per model if you wish. \"Unknown\" means that the two versions cannot be compared. Nothing is ever sent to the phones or to the IPBX."
 msgstr "Planifique la actualización de los teléfonos atrasados, con un ticket por modelo si lo desea. «Desconocido» significa que no es posible comparar. Nunca se envía nada a los teléfonos ni a la IPBX."
 
-#, php-format
-msgid "The scheduled import of %s is failing: firmware versions may be out of date. See the import log."
-msgstr "La importación programada de %s está fallando: las versiones de firmware pueden estar desactualizadas. Consulte el registro de importaciones."
-
 msgid "No phone to check yet"
 msgstr "Todavía no hay teléfonos que comprobar"
 
@@ -1024,11 +950,6 @@ msgstr "Red"
 #: templates/config.html.twig
 msgid "Networks"
 msgstr "Redes"
-
-#: templates/_networks.html.twig
-#, php-format
-msgid "The scheduled import of %s is failing: addresses may be out of date. See the import log."
-msgstr "La importación programada de %s falla: las direcciones pueden estar desactualizadas. Consulte el registro de importaciones."
 
 #: templates/_networks.html.twig
 msgid "Import phones from your IPBX first: their IP address is checked against the networks declared in GLPI."
@@ -1154,10 +1075,6 @@ msgstr "Se conservan los puertos de red, las conexiones y el historial."
 #: templates/_network_phones.html.twig
 msgid "Confirm the conversion"
 msgstr "Confirmar la conversión"
-
-#: templates/_network_phones.html.twig
-msgid "The unmanaged assets are replaced by the phones."
-msgstr "Los activos no gestionados se sustituyen por los teléfonos."
 
 #: templates/_network_phones.html.twig
 msgid "No phone to convert"
@@ -1462,10 +1379,6 @@ msgid "Check the numbers without destination, those sent to an extension that no
 msgstr "Compruebe los números sin destino, los dirigidos a una extensión que ya no existe y los que ya no están en la fuente. Indique el operador en la línea de la troncal: sus números lo adoptan en la siguiente importación. Nunca se envía nada a la IPBX."
 
 #: templates/menu.html.twig
-msgid "Lists the SIP trunks and the public numbers read from your IPBX, with their operator, their destination and their contracts: useful when changing operator, porting numbers or during an outage."
-msgstr "Muestra las troncales SIP y los números públicos leídos de sus IPBX, con su operador, su destino y sus contratos: útil al cambiar de operador, portar números o durante una avería."
-
-#: templates/menu.html.twig
 msgid "Preview the trunks and public numbers"
 msgstr "Ver las troncales y los números públicos"
 
@@ -1583,7 +1496,7 @@ msgid ""
 "here and, if IP Restriction is on, permit the address of the GLPI server."
 msgstr ""
 "Los teléfonos y las extensiones de una centralita Yeastar serie P se leen a "
-"petición desde la pestaña Importar, mediante su API, en solo lectura. En el "
+"petición desde la pestaña Importación, mediante su API, en solo lectura. En el "
 "portal web de la centralita, Integraciones, API: active la API, copie aquí "
 "el Client ID y el Client Secret y, si IP Restriction está activado, permita "
 "la dirección del servidor GLPI."
@@ -1624,13 +1537,6 @@ msgstr ""
 "añaden con su dirección IP. Los teléfonos se emparejan por extensión y luego "
 "por dirección MAC: un teléfono ya importado de un archivo CSV o de otra "
 "centralita IP se completa, no se duplica."
-
-msgid ""
-"Yeastar is not set up yet: its edition, address, Client ID and Client Secret "
-"are entered in the Yeastar tab of the plugin settings."
-msgstr ""
-"Yeastar aún no está configurado: su edición, su dirección, el Client ID y el "
-"Client Secret se introducen en la pestaña Yeastar de los ajustes del plugin."
 
 #: src/Labels.php
 msgid "Wazo does not link a number to a trunk."
@@ -1731,7 +1637,7 @@ msgid ""
 "IP address and firmware through RisPort70."
 msgstr ""
 "Los teléfonos de Cisco Unified Communications Manager se leen a petición "
-"desde la pestaña Importar, en solo lectura: los dispositivos por AXL y luego "
+"desde la pestaña Importación, en solo lectura: los dispositivos por AXL y luego "
 "su registro, dirección IP y firmware por RisPort70."
 
 msgid ""
@@ -1782,13 +1688,6 @@ msgstr ""
 "por extensión si solo un teléfono la tiene: un teléfono conocido se "
 "completa, no se duplica."
 
-msgid ""
-"Cisco CUCM is not set up yet: its address, user and password are entered in "
-"the Cisco CUCM tab of the plugin settings."
-msgstr ""
-"Cisco CUCM aún no está configurado: su dirección, usuario y contraseña se "
-"indican en la pestaña Cisco CUCM de la configuración del plugin."
-
 msgid "Experimental"
 msgstr "Experimental"
 
@@ -1810,3 +1709,166 @@ msgstr "En cada importación, manual o programada: dirección IP del puerto de r
 
 msgid "See the absent phones in the phone list"
 msgstr "Ver los teléfonos ausentes en la lista de teléfonos"
+
+#: front/config.php
+msgid "The other settings are saved."
+msgstr "Los demás ajustes se han guardado."
+
+#: src/Labels.php
+msgid "No \"MAC address\" or \"Serial number\" column was found in the first line. Rename the column as shown under the file field, then choose the file again."
+msgstr "No se encontró ninguna columna \"Dirección MAC\" o \"Número de serie\" en la primera línea. Cambie el nombre de la columna como se indica bajo el campo del archivo y vuelva a elegir el archivo."
+
+#: src/Labels.php
+#, php-format
+msgid "%s: connection not changed."
+msgstr "%s: conexión sin cambios."
+
+#: src/Labels.php
+#: templates/config.html.twig
+msgid "Enter only the name or the IP address of the server, such as pbx.example.org."
+msgstr "Introduzca solo el nombre o la dirección IP del servidor, por ejemplo pbx.example.org."
+
+#: src/Labels.php
+#: templates/config.html.twig
+msgid "The tenant is a UUID, such as 00000000-0000-0000-0000-000000000000."
+msgstr "El tenant es un UUID, por ejemplo 00000000-0000-0000-0000-000000000000."
+
+#: src/Labels.php
+#: templates/config.html.twig
+msgid "Enter the full address, starting with https://, such as https://pbx.example.org."
+msgstr "Introduzca la dirección completa, que empieza por https://, por ejemplo https://pbx.example.org."
+
+#: templates/_failing.html.twig
+msgid "See the import log"
+msgstr "Ver el registro de importaciones"
+
+#: templates/_firmware.html.twig
+#, php-format
+msgid "The scheduled import of %s is failing: firmware versions may be out of date."
+msgstr "La importación programada de %s está fallando: las versiones de firmware pueden estar desactualizadas."
+
+#: templates/_firmware.html.twig
+msgid "No phone can be compared yet: the version each model should run has not been entered."
+msgstr "Todavía no se puede comparar ningún teléfono: no se ha introducido la versión que debería tener cada modelo."
+
+#: templates/_firmware.html.twig
+msgid "Ask your GLPI administrator to enter it."
+msgstr "Pida a su administrador de GLPI que la introduzca."
+
+#: templates/_import_action.html.twig
+msgid "Your profile can only read this page: ask your GLPI administrator to run the import."
+msgstr "Su perfil solo puede consultar esta página: pida la importación a su administrador de GLPI."
+
+#: templates/_ipbx_others.html.twig
+msgid "Read the phones directly from your IPBX"
+msgstr "Leer los teléfonos directamente de su IPBX"
+
+#: templates/_ipbx_others.html.twig
+msgid "No file to export: GLPI asks the IPBX for the list of phones, read only. The connection is entered once in the plugin settings."
+msgstr "Sin archivo que exportar: GLPI pide la lista de teléfonos al IPBX, en solo lectura. La conexión se configura una sola vez, en los ajustes del plugin."
+
+#: templates/_ipbx_others.html.twig
+msgid "Ask your GLPI administrator to set it up."
+msgstr "Pida este ajuste a su administrador de GLPI."
+
+#: templates/_ipbx_others.html.twig
+#, php-format
+msgid "Set up %s"
+msgstr "Configurar %s"
+
+#: templates/_ipbx_read.html.twig
+msgid "What is read, and how known phones are found"
+msgstr "Qué se lee y cómo se reconocen los teléfonos conocidos"
+
+#: templates/_line_preview.html.twig
+msgid "Every line read is already up to date in GLPI."
+msgstr "Todas las líneas leídas ya están al día en GLPI."
+
+#: templates/_network_phones.html.twig
+msgid "The unmanaged assets are replaced by the phones: this cannot be undone."
+msgstr "Los activos no gestionados se sustituyen por los teléfonos: esta acción no se puede deshacer."
+
+#: templates/_networks.html.twig
+#, php-format
+msgid "The scheduled import of %s is failing: addresses may be out of date."
+msgstr "La importación programada de %s falla: las direcciones pueden estar desactualizadas."
+
+#: templates/_networks.html.twig
+msgid "Network inventory"
+msgstr "Inventario de red"
+
+#: templates/_phone_makers.html.twig
+#, php-format
+msgid "Manufacturers searched: %1$d of %2$d"
+msgstr "Fabricantes buscados: %1$d de %2$d"
+
+#: templates/_preview_head.html.twig
+msgid "Nothing is written yet. Check what will change, then confirm."
+msgstr "Todavía no se ha escrito nada. Revise lo que va a cambiar y confirme."
+
+#: templates/config.html.twig
+msgid "Connects the plugin to your IPBX (the telephone exchange) and sets its options. Nothing is sent to the IPBX: it is only read."
+msgstr "Conecta el plugin con su IPBX (la centralita telefónica) y define sus opciones. El IPBX solo se lee: no se modifica nada en él."
+
+#: templates/config.html.twig
+msgid "Fill in only the tab of your IPBX, save, then go to Assets > Telephony inventory, Import tab. Your IPBX is not listed? Nothing to set up: import a CSV file from that same tab."
+msgstr "Complete solo la pestaña de su IPBX, guarde y vaya a Inventario > Inventario de telefonía, pestaña Importación. ¿Su IPBX no está en la lista? No hay nada que configurar: importe un archivo CSV desde esa misma pestaña."
+
+#: templates/menu.html.twig
+msgid "Creates or updates the phones of GLPI, from your IPBX (the telephone exchange) or from a CSV file. A phone already known is completed: importing twice creates no duplicate."
+msgstr "Crea o actualiza los teléfonos de GLPI desde su IPBX (la centralita telefónica) o desde un archivo CSV. Un teléfono ya conocido se completa: importar dos veces no crea duplicados."
+
+#: templates/menu.html.twig
+msgid "Choose where to read the phones, check the preview, then confirm. Nothing is written before the confirmation."
+msgstr "Elija de dónde leer los teléfonos, revise la vista previa y luego confirme. No se escribe nada antes de la confirmación."
+
+#: templates/menu.html.twig
+msgid "Lists the SIP trunks (the links between your IPBX and the telephone operator) and the public numbers, with their operator, their destination and their contracts: useful when changing operator, porting numbers or during an outage."
+msgstr "Muestra las troncales SIP (los enlaces entre su IPBX y el operador telefónico) y los números públicos, con su operador, su destino y sus contratos: útil al cambiar de operador, portar números o durante una avería."
+
+#: templates/menu.html.twig
+msgid "Lists the phones known from your IPBX (the telephone exchange), with their extension (internal number) and their last SIP registration (last connection of the phone to the IPBX). The oldest registrations come first."
+msgstr "Enumera los teléfonos conocidos de su IPBX (la centralita telefónica), con su extensión (número interno) y su último registro SIP (última conexión del teléfono con el IPBX). Los más antiguos aparecen primero."
+
+#: templates/menu.html.twig
+#, php-format
+msgid "The scheduled import of %s is failing: the status of its phones is the one of the first failure."
+msgstr "La importación programada de %s está fallando: el estado de sus teléfonos es el del primer fallo."
+
+#: templates/menu.html.twig
+#, php-format
+msgid "Only the first %d phones are shown."
+msgstr "Solo se muestran los primeros %d teléfonos."
+
+#: templates/menu.html.twig
+msgid "Open the phone list of GLPI"
+msgstr "Abrir la lista de teléfonos de GLPI"
+
+#: templates/menu.html.twig
+msgid "The list is filled in by the import, from your IPBX or from a CSV file."
+msgstr "La lista se completa con la importación, desde su IPBX o desde un archivo CSV."
+
+#: templates/menu.html.twig
+msgid "Each import, manual or scheduled, leaves a line here with its result."
+msgstr "Cada importación, manual o programada, deja aquí una línea con su resultado."
+
+#: templates/menu.html.twig
+#, php-format
+msgid "Details: %d"
+msgstr "Detalles: %d"
+
+#: templates/menu.html.twig
+msgid "No phone was found."
+msgstr "No se encontró ningún teléfono."
+
+#: templates/menu.html.twig
+msgid "Every phone read is already up to date in GLPI."
+msgstr "Todos los teléfonos leídos ya están al día en GLPI."
+
+#: templates/menu.html.twig
+msgid "Example of a file"
+msgstr "Ejemplo de archivo"
+
+#: templates/phone_tab.html.twig
+msgid "This tab shows what your IPBX (the telephone exchange) knows about the phone: extension, addresses, firmware, last connection. It is filled in by the import."
+msgstr "Esta pestaña muestra lo que su IPBX (la centralita telefónica) sabe del teléfono: extensión, direcciones, firmware, última conexión. Se completa con la importación."

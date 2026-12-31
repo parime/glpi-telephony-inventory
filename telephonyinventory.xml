@@ -17,7 +17,7 @@ Compatible GLPI 11 et 12, PHP 8.2 et plus.
 **De vrais téléphones GLPI, pas une liste à part**
 
 - Fabricant, modèle, adresse MAC et adresse IP sur un port réseau, ligne de l’extension, utilisateur et lieu, dans les objets natifs de GLPI.
-- Firmware, dernier enregistrement SIP et présence du poste dans l’onglet IPBX de la fiche.
+- Firmware, dernier enregistrement SIP et présence du téléphone dans l’onglet IPBX de la fiche.
 
 **Vos IPBX, en lecture seule**
 
@@ -27,7 +27,7 @@ Compatible GLPI 11 et 12, PHP 8.2 et plus.
 **Des imports sans mauvaise surprise**
 
 - Aperçu de ce qui sera créé ou modifié avant toute écriture, rapprochement sans doublon (adresse MAC, numéro de série, extension), journal des imports.
-- Un poste qui ne s’enregistre plus est signalé absent, jamais supprimé ; une valeur déjà saisie dans GLPI n’est pas écrasée par une valeur inconnue.
+- Un téléphone qui ne s’enregistre plus est signalé absent, jamais supprimé ; une valeur déjà saisie dans GLPI n’est pas écrasée par une valeur inconnue.
 - Secrets des IPBX chiffrés par la clé de GLPI, jamais réaffichés ; entités et droits respectés.
 
 Logiciel libre (GPL), auto-hébergé.

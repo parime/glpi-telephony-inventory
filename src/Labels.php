@@ -338,7 +338,7 @@ final class Labels
             CsvReader::ERROR_TOO_LARGE            => __('The file is larger than 2 MB.', 'telephonyinventory'),
             CsvReader::ERROR_TOO_MANY_ROWS        => __('The file has more than 5000 phones.', 'telephonyinventory'),
             CsvReader::ERROR_NO_IDENTIFIER_COLUMN => __(
-                'No "MAC address" or "Serial number" column was found in the first line.',
+                'No "MAC address" or "Serial number" column was found in the first line. Rename the column as shown under the file field, then choose the file again.',
                 'telephonyinventory'
             ),
             ImportUpload::ERROR_UPLOAD            => __(
@@ -668,6 +668,27 @@ final class Labels
             __('%s: connection not changed, because the server address changed. Enter the secret again: a saved secret is only used with the server it was entered for.', 'telephonyinventory'),
             IpbxSource::name($source)
         );
+    }
+
+    /** Champ de connexion illisible (Config::unreadable()) : ce qui était enregistré est gardé. */
+    public static function unreadableConnection(string $field, string $source): string
+    {
+        // Mêmes consignes que sous les champs de templates/config.html.twig.
+        return sprintf(__('%s: connection not changed.', 'telephonyinventory'), IpbxSource::name($source)) . ' '
+            . match ($field) {
+                'asterisk_host' => __(
+                    'Enter only the name or the IP address of the server, such as pbx.example.org.',
+                    'telephonyinventory'
+                ),
+                'wazo_tenant'   => __(
+                    'The tenant is a UUID, such as 00000000-0000-0000-0000-000000000000.',
+                    'telephonyinventory'
+                ),
+                default         => __(
+                    'Enter the full address, starting with https://, such as https://pbx.example.org.',
+                    'telephonyinventory'
+                ),
+            };
     }
 
     /** @return array<string, string> */

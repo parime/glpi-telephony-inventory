@@ -117,4 +117,81 @@ final class MenuPageTest extends IntegrationTestCase
         $this->assertNotSame('', MenuPage::data(MenuPage::TAB_IMPORT, $token)['preview']['error']);
         $this->assertStringNotContainsString('name="confirm"', $this->render(MenuPage::TAB_IMPORT, $token));
     }
+
+    /** Un aperçu est seul à l'écran, confirmation en tête ; ce qui ne change pas est seulement compté. */
+    public function testThePreviewIsAloneAndListsOnlyWhatChanges(): void
+    {
+        $header = "mac;name;extension\n";
+        $known = "00:1a:2b:3c:4d:83;PHPUnit connu;78301\n";
+        $token = ImportUpload::store($header . $known, 'connu.csv', 0);
+        $stored = (array) ImportUpload::get($token);
+        (new PhoneImporter(0))->apply(ImportUpload::records($stored)['records'], PhoneImporter::SOURCE_CSV, 'connu.csv');
+
+        $same = $this->render(MenuPage::TAB_IMPORT, $token);
+        $this->assertStringNotContainsString('PHPUnit connu', $same);
+        $this->assertStringNotContainsString('<table', $same);
+        $this->assertStringContainsString('name="confirm"', $same);
+
+        $token = ImportUpload::store($header . $known . "00:1a:2b:3c:4d:84;PHPUnit neuf;78302\nzz;x;\n", 'neuf.csv', 0);
+        $html = $this->render(MenuPage::TAB_IMPORT, $token);
+        $this->assertStringNotContainsString('PHPUnit connu', $html);
+        $this->assertStringNotContainsString('name="csv_file"', $html);
+        $this->assertLessThan(strpos($html, '<table'), strpos($html, 'name="confirm"'), 'confirmation avant la liste');
+        $this->assertLessThan(strpos($html, 'PHPUnit neuf'), strpos($html, '<code>zz</code>'), 'refus en tête de liste');
+        $this->assertSame(1, substr_count($html, 'id="telephonyinventory-confirm-form"'));
+
+        // Fichier illisible : le formulaire reste là pour en choisir un autre.
+        $token = ImportUpload::store("name\nA\n", 'sans.csv', 0);
+        $this->assertStringContainsString('name="csv_file"', $this->render(MenuPage::TAB_IMPORT, $token));
+    }
+
+    /** Une source réglée a son encadré ; les autres mènent chacune à leur onglet de réglage. */
+    public function testOnlyTheSourcesSetUpHaveTheirOwnCard(): void
+    {
+        $data = MenuPage::data(MenuPage::TAB_IMPORT);
+        $keys = array_filter(array_keys($data), static fn (string $key): bool => str_ends_with($key, '_ready'));
+        $this->assertCount(6, $keys);
+        $data = array_fill_keys($keys, false) + $data;
+        $data['wazo_ready'] = true;
+
+        $html = TemplateRenderer::getInstance()->render('@telephonyinventory/menu.html.twig', ['can_configure' => true] + $data);
+        $this->assertStringContainsString('name="wazo"', $html);
+        $this->assertStringNotContainsString('config.php?tab=wazo', $html);
+        $this->assertStringNotContainsString('name="freepbx"', $html);
+        foreach (['freepbx', 'asterisk', 'threecx', 'yeastar', 'cucm'] as $tab) {
+            $this->assertStringContainsString('config.php?tab=' . $tab . '"', $html);
+        }
+
+        $reader = TemplateRenderer::getInstance()->render('@telephonyinventory/menu.html.twig', ['can_configure' => false] + $data);
+        $this->assertStringNotContainsString('config.php', $reader);
+        $this->assertStringContainsString('Yeastar', $reader);
+    }
+
+    /** Page vide : le bouton d'import, ou à qui s'adresser quand le profil ne peut que lire. */
+    public function testEmptyPagesOfferTheImportOnlyToThoseWhoCanRunIt(): void
+    {
+        $empty = ['phones' => [], 'imports' => [], 'any_phone' => false, 'any_line' => false];
+        $tabs = [
+            MenuPage::TAB_PHONES, MenuPage::TAB_JOURNAL, MenuPage::TAB_FIRMWARE, MenuPage::TAB_NETWORKS, MenuPage::TAB_NUMBERS,
+        ];
+        foreach ([ALLSTANDARDRIGHT => 1, READ => 0] as $right => $expected) {
+            $this->withPluginRight($right);
+            foreach ($tabs as $tab) {
+                $html = TemplateRenderer::getInstance()->render('@telephonyinventory/menu.html.twig', $empty + MenuPage::data($tab));
+                $this->assertSame($expected, preg_match('/tab=import" class="btn/', $html), $tab);
+                $this->assertStringContainsString('class="empty-title"', $html, $tab);
+            }
+        }
+    }
+
+    public function testALimitedListAndAFailingSourceGiveTheNextStep(): void
+    {
+        $data = MenuPage::data(MenuPage::TAB_PHONES);
+        $html = TemplateRenderer::getInstance()->render(
+            '@telephonyinventory/menu.html.twig',
+            ['failing' => ['Wazo'], 'limit' => 0] + $data
+        );
+        $this->assertStringContainsString('href="' . $data['list_url'] . '"', $html);
+        $this->assertMatchesRegularExpression('/href="[^"]*tab=journal" class="ms-1/', $html);
+    }
 }

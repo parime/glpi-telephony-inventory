@@ -19,7 +19,10 @@
 <h2 class="h3 mt-4" id="telephonyinventory-makers-title"><i class="ti ti-radar-2 me-1" aria-hidden="true"></i>{{ __('Phones found in the network inventory', 'telephonyinventory') }}</h2>
 <p class="text-muted">{{ __('The Import tab of Assets > Telephony inventory lists the unmanaged assets of GLPI whose MAC address starts with a prefix of these manufacturers. Nothing is downloaded: the prefixes come with the plugin, from the public registry of the IEEE (standards-oui.ieee.org) of %s.', 'telephonyinventory')|format(phone_makers.date) }}</p>
 <input type="hidden" name="phone_makers[]" value="" />
-<div class="row mb-3" role="group" aria-labelledby="telephonyinventory-makers-title" aria-describedby="telephonyinventory-makers-hint">
+{# Douze fabricants, tous cochés d'origine : repliés, la section tient en quelques lignes. #}
+<details class="mb-3">
+<summary>{{ __('Manufacturers searched: %1$d of %2$d', 'telephonyinventory')|format(phone_makers.makers|default([])|filter(maker => maker.key not in phone_makers_off)|length, phone_makers.makers|default([])|length) }}</summary>
+<div class="row my-2" role="group" aria-labelledby="telephonyinventory-makers-title" aria-describedby="telephonyinventory-makers-hint">
    {% for maker in phone_makers.makers %}
       <div class="col-12 col-md-6 col-lg-4 mb-2">
          <label class="form-check mb-0">
@@ -36,6 +39,7 @@
    {% endfor %}
 </div>
 <p class="form-hint" id="telephonyinventory-makers-hint">{{ __('"To check": the manufacturer also makes switches, Wi-Fi access points or gateways with the same prefixes. Untick it if it only fills the list with other devices.', 'telephonyinventory') }}</p>
+</details>
 {{ fields.textareaField('phone_prefixes', values.phone_prefixes, __('Other MAC prefixes', 'telephonyinventory'), {
    'add_field_html': '<div class="form-hint">' ~ __('One per line: the prefix, then the name of the manufacturer, such as "00:00:5E Example". 6, 7 or 9 hexadecimal digits. To keep only some prefixes of a manufacturer, untick it and copy them here.', 'telephonyinventory')|e ~ '</div>',
 }) }}

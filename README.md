@@ -4,7 +4,7 @@
 
 <p align="center"><strong>Arrêtez de saisir vos téléphones IP à la main : GLPI les crée et les tient à jour depuis FreePBX, Asterisk, Wazo, 3CX, Yeastar, Cisco CUCM (expérimental) ou l'export CSV de n'importe quel IPBX.</strong></p>
 
-Plugin GLPI (11 et 12) qui tient à jour les **téléphones IP** du parc depuis les IPBX : les postes
+Plugin GLPI (11 et 12) qui tient à jour les **téléphones IP** du parc depuis les IPBX : les téléphones
 (modèle, adresse MAC, adresse IP, firmware, extension, utilisateur, dernier enregistrement SIP)
 deviennent des objets **Téléphone** natifs de GLPI, sans saisie à la main.
 
@@ -13,15 +13,15 @@ deviennent des objets **Téléphone** natifs de GLPI, sans saisie à la main.
 
 ## Principes
 
-- **Lecture seule vers les IPBX** : le plugin lit les postes, il ne modifie rien sur l'IPBX.
+- **Lecture seule vers les IPBX** : le plugin lit les téléphones, il ne modifie rien sur l'IPBX.
 - **Objets natifs de GLPI** : téléphones (`Phone`), ports réseau avec l'adresse MAC et l'adresse IP,
   lignes (`Line`) des extensions, des trunks SIP et des numéros publics, fabricants, modèles et lieux. Ce que GLPI n'a pas de champ pour
   (firmware, dernier enregistrement SIP) est dans l'onglet **IPBX** de la fiche du téléphone.
-- **Imports idempotents avec aperçu** : un poste est rapproché par son adresse MAC, puis par son
+- **Imports idempotents avec aperçu** : un téléphone est rapproché par son adresse MAC, puis par son
   numéro de série ; relancer le même import ne crée aucun doublon. Un aperçu montre ce qui sera créé
   ou modifié avant toute écriture, et un journal garde le résultat de chaque import.
 - **Rien n'est effacé** : une valeur inconnue de la source ne remplace pas celle de GLPI, et le nom
-  d'un téléphone existant n'est pas modifié. Un poste qui ne s'enregistre plus est **signalé absent**,
+  d'un téléphone existant n'est pas modifié. Un téléphone qui ne s'enregistre plus est **signalé absent**,
   jamais supprimé.
 - **Entités et droits respectés** : chaque téléphone trouvé doit être modifiable par l'utilisateur ;
   les nouveaux sont créés dans l'entité choisie.
@@ -41,11 +41,11 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
 
 ## Utilisation
 
-- **Parc > Inventaire téléphonie**, onglet **Postes** : les postes connus, les absents en premier
+- **Parc > Inventaire téléphonie**, onglet **Téléphones** : les téléphones connus, les absents en premier
   (badge orange), avec leur extension, leur utilisateur et leur dernier enregistrement SIP.
-- Onglet **Firmware** : compare le firmware de chaque poste à la **version de référence de son
+- Onglet **Firmware** : compare le firmware de chaque téléphone à la **version de référence de son
   modèle** (saisie dans la configuration du plugin, onglet **Général**, section **Firmware** : version, date, lien https
-  vers la note de version). Chaque poste est **à jour**, **en retard** ou **inconnu** (avec la
+  vers la note de version). Chaque téléphone est **à jour**, **en retard** ou **inconnu** (avec la
   raison : pas de modèle, pas de référence, firmware non fourni, écritures non comparables), avec
   filtres par modèle, lieu, entité et état, et export CSV. Écritures comparées : nombres séparés par
   des points (Yealink, Poly, Grandstream, Snom…) et écritures Cisco ; deux écritures différentes,
@@ -53,8 +53,8 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   de retard n'est pas affiché : le plugin ne connaît pas la liste des versions publiées. Pour un
   modèle en retard, un **ticket de mise à jour** est proposé (créé sur clic seulement, avec le droit
   de créer un ticket ; un seul ticket ouvert par modèle). Rien n'est envoyé à l'IPBX ni au téléphone.
-- Onglet **Hors réseaux connus** : les postes dont le dernier enregistrement vient d'une **adresse
-  publique** ou d'une plage locale qu'aucun réseau déclaré ne couvre (télétravail sans VPN, poste
+- Onglet **Hors réseaux connus** : les téléphones dont le dernier enregistrement vient d'une **adresse
+  publique** ou d'une plage locale qu'aucun réseau déclaré ne couvre (télétravail sans VPN, téléphone
   emporté, compte SIP utilisé par un tiers), avec utilisateur, extension, source, filtres et export
   CSV. Réseaux connus : les **réseaux IP** déclarés dans GLPI (Configuration > Intitulés > Réseaux
   IP) des entités lisibles, et les **plages de télétravail autorisé** saisies dans l'onglet
@@ -62,38 +62,41 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   (RFC 1918, RFC 4193), CGNAT 100.64.0.0/10, lien local et boucle locale ; une adresse IPv4 projetée
   en IPv6 est traitée comme IPv4 ; une adresse absente ou illisible est « inconnue ». Sans aucun
   réseau déclaré, seules les adresses publiques sont signalées. Notification facultative après chaque
-  import, manuel ou planifié, quand un poste apparaît depuis une adresse publique (destinataires dans
+  import, manuel ou planifié, quand un téléphone apparaît depuis une adresse publique (destinataires dans
   Configuration > Notifications, par exemple le groupe responsable de la téléphonie ; sans session,
-  les réseaux pris en compte sont ceux de l'entité du poste, de ses parentes et de ses
+  les réseaux pris en compte sont ceux de l'entité du téléphone, de ses parentes et de ses
   sous-entités). Aucune action sur l'IPBX, aucune résolution ni géolocalisation d'adresse.
-- Onglet **Import** : choisir l'entité et le fichier CSV exporté de l'IPBX, vérifier l'aperçu, puis
-  confirmer. Première ligne : noms des colonnes ; séparateur point-virgule, virgule ou tabulation ;
-  2 Mo et 5000 postes au plus. Colonnes reconnues (en français ou en anglais, sans tenir compte de la
+- Onglet **Import** : un encadré par IPBX déjà réglé, puis le fichier CSV ; les IPBX pas encore réglés sont
+  réunis dans un seul encadré, qui mène à leur onglet de réglage. L'aperçu dit combien de téléphones seront
+  créés, mis à jour ou refusés, et ne liste que ceux-là ; rien n'est écrit avant la confirmation.
+- Onglet **Import**, encadré **Importer un fichier CSV** : choisir l'entité et le fichier exporté de l'IPBX,
+  vérifier l'aperçu, puis confirmer. Première ligne : noms des colonnes ; séparateur point-virgule, virgule ou tabulation ;
+  2 Mo et 5000 téléphones au plus. Colonnes reconnues (en français ou en anglais, sans tenir compte de la
   casse ni des accents) : adresse MAC, numéro de série, nom, fabricant, modèle, firmware, adresse IP,
   extension (« Directory Number », « Poste »), utilisateur (adresse e-mail ou identifiant GLPI), lieu,
   dernier enregistrement. Une adresse MAC ou un numéro de série est obligatoire sur chaque ligne.
   Exemple fictif : [docs/examples/postes-exemple.csv](docs/examples/postes-exemple.csv).
-- Onglet **Import**, encadré **Lire les postes de FreePBX** : lit les extensions de FreePBX par
+- Onglet **Import**, encadré **Lire les téléphones de FreePBX** : lit les extensions de FreePBX par
   son API GraphQL (module API, lecture seule), avec le même aperçu puis la même confirmation.
-  FreePBX ne donne ni adresse MAC ni adresse IP : les postes sont rapprochés par leur extension
+  FreePBX ne donne ni adresse MAC ni adresse IP : les téléphones sont rapprochés par leur extension
   (clé `freepbx:<extension>`), et un téléphone déjà importé d'un CSV avec la même extension est
   complété, pas dupliqué.
-- Onglet **Import**, encadré **Lire les postes enregistrés sur Asterisk** : lit les contacts PJSIP
+- Onglet **Import**, encadré **Lire les téléphones enregistrés sur Asterisk** : lit les contacts PJSIP
   d'Asterisk (seul ou sous FreePBX) par l'AMI, en lecture seule (Login, PJSIPShowContacts, Logoff,
   aucune autre action) : adresse IP, User-Agent SIP (fabricant, modèle et firmware des marques
   courantes : Yealink, Poly, Cisco, Grandstream, Snom, Mitel, Fanvil), enregistrement. Rapprochement
   par la clé `asterisk:<endpoint>` puis par l'extension : un téléphone importé de FreePBX ou d'un CSV
   est complété, et un fabricant ou un modèle déjà renseigné dans GLPI n'est jamais remplacé.
-- Onglet **Import**, encadré **Lire les postes de Wazo Platform** : lit les appareils de Wazo par
+- Onglet **Import**, encadré **Lire les téléphones de Wazo Platform** : lit les appareils de Wazo par
   son API REST (jeton wazo-auth, puis `GET` des appareils, lignes et utilisateurs de wazo-confd,
   aucune autre requête) : adresse MAC, adresse IP, numéro de série, fabricant, modèle, firmware,
   avec l'extension et l'utilisateur (par son adresse e-mail) de la première ligne de l'appareil.
   Rapprochement par la clé `wazo:<appareil>` puis par l'adresse MAC : un téléphone importé d'un CSV
   est complété. Une ligne sans appareil (WebRTC, softphone) n'est pas un téléphone et est ignorée.
-- Onglet **Import**, encadré **Lire les postes de 3CX** (version 20 et suivantes) : lit les postes
+- Onglet **Import**, encadré **Lire les téléphones de 3CX** (version 20 et suivantes) : lit les téléphones
   SIP de 3CX par son API de configuration (jeton d'un client d'API, puis `GET /xapi/v1/SipDevices`
   et `GET /xapi/v1/Users`, aucune autre requête) : adresse MAC, adresse IP, fabricant, modèle,
-  firmware et User-Agent, avec l'extension du poste et l'utilisateur 3CX de cette extension (par
+  firmware et User-Agent, avec l'extension du téléphone et l'utilisateur 3CX de cette extension (par
   son adresse e-mail). Rapprochement par la clé `3cx:<poste>` puis par l'adresse MAC : un téléphone
   importé d'un CSV ou d'un autre IPBX est complété.
 - Onglet **Import**, encadré **Lire les téléphones de Yeastar série P** (éditions boîtier, logicielle et
@@ -154,19 +157,19 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   refusées ; chaque import est marqué « manuel » ou « automatique ».
 - **Import planifié** (bloc de l'onglet de chaque source dans la configuration du plugin, désactivé
   par défaut) : une action automatique GLPI lit l'IPBX toutes les 1 à 168 heures, sans aperçu. Sur un
-  poste connu, seuls l'adresse IP, le firmware, le User-Agent SIP et le dernier enregistrement sont
-  mis à jour ; rien n'est renommé ni supprimé ; une valeur inconnue est ignorée. Les nouveaux postes
+  téléphone connu, seuls l'adresse IP, le firmware, le User-Agent SIP et le dernier enregistrement sont
+  mis à jour ; rien n'est renommé ni supprimé ; une valeur inconnue est ignorée. Les nouveaux téléphones
   sont listés « à confirmer » (à importer depuis l'onglet Import), ou créés dans l'entité de la source
   si l'option est cochée. Les téléphones d'une autre entité (hors sous-entités) ne sont pas modifiés.
-  Une source en échec est inscrite au journal, ne modifie aucun poste, et leur présence reste
+  Une source en échec est inscrite au journal, ne modifie aucun téléphone, et leur présence reste
   calculée à la date du premier échec. Notification facultative (Configuration > Notifications, type
   « Import IPBX »). Les actions automatiques de GLPI doivent fonctionner (de préférence par le cron
   du système).
 - Fiche d'un téléphone, onglet **IPBX** : extension, adresses, firmware, dernier enregistrement SIP
-  et présence du poste.
+  et présence du téléphone.
 - **Parc > Téléphones** : colonnes et critères « Inventaire téléphonie » à ajouter à la liste de GLPI
   (extension, adresse MAC, adresse IP, firmware, User-Agent SIP, source, dernier enregistrement SIP), pour
-  filtrer, trier et exporter. Dans l'onglet **Postes** du plugin, le bouton **Voir les postes absents dans la liste des
+  filtrer, trier et exporter. Dans l'onglet **Téléphones** du plugin, le bouton **Voir les téléphones absents dans la liste des
   téléphones** ouvre cette liste déjà filtrée.
 - **Adresse IP et firmware tenus à jour dans la fiche** (Configuration > Plugins > Inventaire téléphonie,
   onglet **Général**, désactivé par défaut) : à chaque import, manuel ou planifié, l'adresse du port réseau
@@ -174,7 +177,9 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   a écrit est remplacé : une valeur saisie à la main ou lue par l'inventaire de GLPI est gardée. À l'import
   manuel, le firmware demande aussi le droit « Composants » de GLPI. Les outils qui lisent ce composant,
   comme le suivi des vulnérabilités de GRC Manager, voient alors le firmware des téléphones.
-- **Configuration > Plugins > Inventaire téléphonie** : délai au-delà duquel un poste est absent
+- **Configuration > Plugins > Inventaire téléphonie** : seul l'onglet de l'IPBX utilisé est à remplir ; après
+  l'enregistrement, la page revient sur cet onglet. Une adresse incomplète (sans `https://`) est refusée avec
+  la forme attendue, et la connexion déjà enregistrée est gardée. Onglet **Général** : délai au-delà duquel un téléphone est absent
   (30 jours par défaut), vérification des nouvelles versions ; onglet **FreePBX** : adresse,
   identifiant et secret d'une application API « Machine-to-Machine » de FreePBX (portée
   `gql:core`). Le secret est chiffré par la clé de GLPI et jamais réaffiché ; HTTP non chiffré

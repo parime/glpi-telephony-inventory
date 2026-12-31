@@ -79,9 +79,6 @@ msgstr "The file is larger than 2 MB."
 msgid "The file has more than 5000 phones."
 msgstr "The file has more than 5000 phones."
 
-msgid "No \"MAC address\" or \"Serial number\" column was found in the first line."
-msgstr "No \"MAC address\" or \"Serial number\" column was found in the first line."
-
 msgid "The file could not be received. Choose it again."
 msgstr "The file could not be received. Choose it again."
 
@@ -198,12 +195,6 @@ msgstr "See the releases on GitHub"
 msgid "Last checked: %s (checked again every 12 hours)."
 msgstr "Last checked: %s (checked again every 12 hours)."
 
-msgid "All the settings of the plugin, and only here."
-msgstr "All the settings of the plugin, and only here."
-
-msgid "Fill in each tab, then save."
-msgstr "Fill in each tab, then save."
-
 msgid "General"
 msgstr "General"
 
@@ -236,22 +227,6 @@ msgid "License"
 msgstr "License"
 
 msgid ""
-"Creates or updates the phones of GLPI from the list of phones exported from "
-"your IPBX (CSV file). Phones are matched by MAC address, then by serial "
-"number: importing the same file again creates no duplicate."
-msgstr ""
-"Creates or updates the phones of GLPI from the list of phones exported from "
-"your IPBX (CSV file). Phones are matched by MAC address, then by serial "
-"number: importing the same file again creates no duplicate."
-
-msgid ""
-"Choose the entity and the file, check the preview, then confirm. Nothing is "
-"written before the confirmation."
-msgstr ""
-"Choose the entity and the file, check the preview, then confirm. Nothing is "
-"written before the confirmation."
-
-msgid ""
 "Keeps the result of each import: who imported which file, when, and what was "
 "created, updated or refused."
 msgstr ""
@@ -264,13 +239,6 @@ msgid ""
 msgstr ""
 "Read the refused lines and fix them in the IPBX export before the next "
 "import."
-
-msgid ""
-"Lists the phones known from your IPBX, with their extension and their last "
-"SIP registration. Phones that have not registered for a while come first."
-msgstr ""
-"Lists the phones known from your IPBX, with their extension and their last "
-"SIP registration. Phones that have not registered for a while come first."
 
 msgid ""
 "Check the absent phones (in orange): unplugged, broken or to be removed from "
@@ -285,10 +253,6 @@ msgstr "Absent: no SIP registration for more than %d days."
 
 msgid "No phone imported yet"
 msgstr "No phone imported yet"
-
-msgid "Export the list of phones from your IPBX as a CSV file, then import it."
-msgstr ""
-"Export the list of phones from your IPBX as a CSV file, then import it."
 
 msgid "Import phones"
 msgstr "Import phones"
@@ -370,9 +334,6 @@ msgstr ""
 msgid "No IPBX information for this phone yet"
 msgstr "No IPBX information for this phone yet"
 
-msgid "Import the list of phones exported from your IPBX to fill in this tab."
-msgstr "Import the list of phones exported from your IPBX to fill in this tab."
-
 #, php-format
 msgid ""
 "A phone with no SIP registration for more than %d days is shown as absent "
@@ -444,13 +405,6 @@ msgstr ""
 " gives neither MAC address nor IP address: phones are matched by extension, "
 "and a phone already imported from a CSV file with the same extension is "
 "completed, not duplicated."
-
-msgid ""
-"FreePBX is not set up yet: its address, client ID and secret are entered in "
-"the FreePBX tab of the plugin settings."
-msgstr ""
-"FreePBX is not set up yet: its address, client ID and secret are entered in "
-"the FreePBX tab of the plugin settings."
 
 msgid "Open the plugin settings"
 msgstr "Open the plugin settings"
@@ -564,13 +518,6 @@ msgstr ""
 "a phone already imported from FreePBX or from a CSV file is completed, not "
 "duplicated."
 
-msgid ""
-"Asterisk is not set up yet: its host, AMI user and secret are entered in the "
-"Asterisk tab of the plugin settings."
-msgstr ""
-"Asterisk is not set up yet: its host, AMI user and secret are entered in the "
-"Asterisk tab of the plugin settings."
-
 msgid "SIP User-Agent"
 msgstr "SIP User-Agent"
 
@@ -664,9 +611,6 @@ msgstr "Read the phones from Wazo Platform"
 msgid "Reads the devices of Wazo Platform through its REST API (wazo-confd, read only): MAC address, IP address, serial number, manufacturer, model and firmware, with the extension and the user of their first line. Phones are matched by device, then by MAC address: a phone already imported from a CSV file is completed, not duplicated."
 msgstr "Reads the devices of Wazo Platform through its REST API (wazo-confd, read only): MAC address, IP address, serial number, manufacturer, model and firmware, with the extension and the user of their first line. Phones are matched by device, then by MAC address: a phone already imported from a CSV file is completed, not duplicated."
 
-msgid "Wazo is not set up yet: its address, user and password are entered in the Wazo tab of the plugin settings."
-msgstr "Wazo is not set up yet: its address, user and password are entered in the Wazo tab of the plugin settings."
-
 msgid "Device without a valid identifier"
 msgstr "Device without a valid identifier"
 
@@ -723,9 +667,6 @@ msgstr "Read the phones from 3CX"
 
 msgid "Reads the SIP phones of 3CX through its Configuration API (read only): MAC address, IP address, manufacturer, model, firmware and User-Agent, with their extension and the 3CX user of that extension. Phones are matched by device, then by MAC address: a phone already imported from a CSV file or another IP PBX is completed, not duplicated."
 msgstr "Reads the SIP phones of 3CX through its Configuration API (read only): MAC address, IP address, manufacturer, model, firmware and User-Agent, with their extension and the 3CX user of that extension. Phones are matched by device, then by MAC address: a phone already imported from a CSV file or another IP PBX is completed, not duplicated."
-
-msgid "3CX is not set up yet: its address, API client ID and API key are entered in the 3CX tab of the plugin settings."
-msgstr "3CX is not set up yet: its address, API client ID and API key are entered in the 3CX tab of the plugin settings."
 
 msgid "3CX is not set up: fill in its address, API client ID and API key in the plugin settings."
 msgstr "3CX is not set up: fill in its address, API client ID and API key in the plugin settings."
@@ -833,10 +774,6 @@ msgstr "Last run:"
 msgid "Open the automatic action"
 msgstr "Open the automatic action"
 
-#, php-format
-msgid "The scheduled import of %s is failing: the status of its phones is the one of the first failure. See the import log."
-msgstr "The scheduled import of %s is failing: the status of its phones is the one of the first failure. See the import log."
-
 msgid "Automatic import"
 msgstr "Automatic import"
 
@@ -926,10 +863,6 @@ msgstr "Compares the firmware of each phone, as read from your IPBX, with the re
 msgid "Plan the update of the late phones, with a ticket per model if you wish. \"Unknown\" means that the two versions cannot be compared. Nothing is ever sent to the phones or to the IPBX."
 msgstr "Plan the update of the late phones, with a ticket per model if you wish. \"Unknown\" means that the two versions cannot be compared. Nothing is ever sent to the phones or to the IPBX."
 
-#, php-format
-msgid "The scheduled import of %s is failing: firmware versions may be out of date. See the import log."
-msgstr "The scheduled import of %s is failing: firmware versions may be out of date. See the import log."
-
 msgid "No phone to check yet"
 msgstr "No phone to check yet"
 
@@ -1011,11 +944,6 @@ msgstr "Network"
 #: templates/config.html.twig
 msgid "Networks"
 msgstr "Networks"
-
-#: templates/_networks.html.twig
-#, php-format
-msgid "The scheduled import of %s is failing: addresses may be out of date. See the import log."
-msgstr "The scheduled import of %s is failing: addresses may be out of date. See the import log."
 
 #: templates/_networks.html.twig
 msgid "Import phones from your IPBX first: their IP address is checked against the networks declared in GLPI."
@@ -1141,10 +1069,6 @@ msgstr "Network ports, connections and history are kept."
 #: templates/_network_phones.html.twig
 msgid "Confirm the conversion"
 msgstr "Confirm the conversion"
-
-#: templates/_network_phones.html.twig
-msgid "The unmanaged assets are replaced by the phones."
-msgstr "The unmanaged assets are replaced by the phones."
 
 #: templates/_network_phones.html.twig
 msgid "No phone to convert"
@@ -1449,10 +1373,6 @@ msgid "Check the numbers without destination, those sent to an extension that no
 msgstr "Check the numbers without destination, those sent to an extension that no longer exists and those that are no longer in the source. Set the operator on the line of the trunk: its numbers take it at the next import. Nothing is ever sent to the IPBX."
 
 #: templates/menu.html.twig
-msgid "Lists the SIP trunks and the public numbers read from your IPBX, with their operator, their destination and their contracts: useful when changing operator, porting numbers or during an outage."
-msgstr "Lists the SIP trunks and the public numbers read from your IPBX, with their operator, their destination and their contracts: useful when changing operator, porting numbers or during an outage."
-
-#: templates/menu.html.twig
 msgid "Preview the trunks and public numbers"
 msgstr "Preview the trunks and public numbers"
 
@@ -1610,13 +1530,6 @@ msgstr ""
 "already imported from a CSV file or another IP PBX is completed, not "
 "duplicated."
 
-msgid ""
-"Yeastar is not set up yet: its edition, address, Client ID and Client Secret "
-"are entered in the Yeastar tab of the plugin settings."
-msgstr ""
-"Yeastar is not set up yet: its edition, address, Client ID and Client Secret "
-"are entered in the Yeastar tab of the plugin settings."
-
 #: src/Labels.php
 msgid "Wazo does not link a number to a trunk."
 msgstr "Wazo does not link a number to a trunk."
@@ -1762,13 +1675,6 @@ msgstr ""
 "matched by device, then by MAC address, then by extension when only one "
 "phone has it: a known phone is completed, not duplicated."
 
-msgid ""
-"Cisco CUCM is not set up yet: its address, user and password are entered in "
-"the Cisco CUCM tab of the plugin settings."
-msgstr ""
-"Cisco CUCM is not set up yet: its address, user and password are entered in "
-"the Cisco CUCM tab of the plugin settings."
-
 msgid "Experimental"
 msgstr "Experimental"
 
@@ -1790,3 +1696,166 @@ msgstr "At each import, manual or scheduled: IP address of the network port, and
 
 msgid "See the absent phones in the phone list"
 msgstr "See the absent phones in the phone list"
+
+#: front/config.php
+msgid "The other settings are saved."
+msgstr "The other settings are saved."
+
+#: src/Labels.php
+msgid "No \"MAC address\" or \"Serial number\" column was found in the first line. Rename the column as shown under the file field, then choose the file again."
+msgstr "No \"MAC address\" or \"Serial number\" column was found in the first line. Rename the column as shown under the file field, then choose the file again."
+
+#: src/Labels.php
+#, php-format
+msgid "%s: connection not changed."
+msgstr "%s: connection not changed."
+
+#: src/Labels.php
+#: templates/config.html.twig
+msgid "Enter only the name or the IP address of the server, such as pbx.example.org."
+msgstr "Enter only the name or the IP address of the server, such as pbx.example.org."
+
+#: src/Labels.php
+#: templates/config.html.twig
+msgid "The tenant is a UUID, such as 00000000-0000-0000-0000-000000000000."
+msgstr "The tenant is a UUID, such as 00000000-0000-0000-0000-000000000000."
+
+#: src/Labels.php
+#: templates/config.html.twig
+msgid "Enter the full address, starting with https://, such as https://pbx.example.org."
+msgstr "Enter the full address, starting with https://, such as https://pbx.example.org."
+
+#: templates/_failing.html.twig
+msgid "See the import log"
+msgstr "See the import log"
+
+#: templates/_firmware.html.twig
+#, php-format
+msgid "The scheduled import of %s is failing: firmware versions may be out of date."
+msgstr "The scheduled import of %s is failing: firmware versions may be out of date."
+
+#: templates/_firmware.html.twig
+msgid "No phone can be compared yet: the version each model should run has not been entered."
+msgstr "No phone can be compared yet: the version each model should run has not been entered."
+
+#: templates/_firmware.html.twig
+msgid "Ask your GLPI administrator to enter it."
+msgstr "Ask your GLPI administrator to enter it."
+
+#: templates/_import_action.html.twig
+msgid "Your profile can only read this page: ask your GLPI administrator to run the import."
+msgstr "Your profile can only read this page: ask your GLPI administrator to run the import."
+
+#: templates/_ipbx_others.html.twig
+msgid "Read the phones directly from your IPBX"
+msgstr "Read the phones directly from your IPBX"
+
+#: templates/_ipbx_others.html.twig
+msgid "No file to export: GLPI asks the IPBX for the list of phones, read only. The connection is entered once in the plugin settings."
+msgstr "No file to export: GLPI asks the IPBX for the list of phones, read only. The connection is entered once in the plugin settings."
+
+#: templates/_ipbx_others.html.twig
+msgid "Ask your GLPI administrator to set it up."
+msgstr "Ask your GLPI administrator to set it up."
+
+#: templates/_ipbx_others.html.twig
+#, php-format
+msgid "Set up %s"
+msgstr "Set up %s"
+
+#: templates/_ipbx_read.html.twig
+msgid "What is read, and how known phones are found"
+msgstr "What is read, and how known phones are found"
+
+#: templates/_line_preview.html.twig
+msgid "Every line read is already up to date in GLPI."
+msgstr "Every line read is already up to date in GLPI."
+
+#: templates/_network_phones.html.twig
+msgid "The unmanaged assets are replaced by the phones: this cannot be undone."
+msgstr "The unmanaged assets are replaced by the phones: this cannot be undone."
+
+#: templates/_networks.html.twig
+#, php-format
+msgid "The scheduled import of %s is failing: addresses may be out of date."
+msgstr "The scheduled import of %s is failing: addresses may be out of date."
+
+#: templates/_networks.html.twig
+msgid "Network inventory"
+msgstr "Network inventory"
+
+#: templates/_phone_makers.html.twig
+#, php-format
+msgid "Manufacturers searched: %1$d of %2$d"
+msgstr "Manufacturers searched: %1$d of %2$d"
+
+#: templates/_preview_head.html.twig
+msgid "Nothing is written yet. Check what will change, then confirm."
+msgstr "Nothing is written yet. Check what will change, then confirm."
+
+#: templates/config.html.twig
+msgid "Connects the plugin to your IPBX (the telephone exchange) and sets its options. Nothing is sent to the IPBX: it is only read."
+msgstr "Connects the plugin to your IPBX (the telephone exchange) and sets its options. Nothing is sent to the IPBX: it is only read."
+
+#: templates/config.html.twig
+msgid "Fill in only the tab of your IPBX, save, then go to Assets > Telephony inventory, Import tab. Your IPBX is not listed? Nothing to set up: import a CSV file from that same tab."
+msgstr "Fill in only the tab of your IPBX, save, then go to Assets > Telephony inventory, Import tab. Your IPBX is not listed? Nothing to set up: import a CSV file from that same tab."
+
+#: templates/menu.html.twig
+msgid "Creates or updates the phones of GLPI, from your IPBX (the telephone exchange) or from a CSV file. A phone already known is completed: importing twice creates no duplicate."
+msgstr "Creates or updates the phones of GLPI, from your IPBX (the telephone exchange) or from a CSV file. A phone already known is completed: importing twice creates no duplicate."
+
+#: templates/menu.html.twig
+msgid "Choose where to read the phones, check the preview, then confirm. Nothing is written before the confirmation."
+msgstr "Choose where to read the phones, check the preview, then confirm. Nothing is written before the confirmation."
+
+#: templates/menu.html.twig
+msgid "Lists the SIP trunks (the links between your IPBX and the telephone operator) and the public numbers, with their operator, their destination and their contracts: useful when changing operator, porting numbers or during an outage."
+msgstr "Lists the SIP trunks (the links between your IPBX and the telephone operator) and the public numbers, with their operator, their destination and their contracts: useful when changing operator, porting numbers or during an outage."
+
+#: templates/menu.html.twig
+msgid "Lists the phones known from your IPBX (the telephone exchange), with their extension (internal number) and their last SIP registration (last connection of the phone to the IPBX). The oldest registrations come first."
+msgstr "Lists the phones known from your IPBX (the telephone exchange), with their extension (internal number) and their last SIP registration (last connection of the phone to the IPBX). The oldest registrations come first."
+
+#: templates/menu.html.twig
+#, php-format
+msgid "The scheduled import of %s is failing: the status of its phones is the one of the first failure."
+msgstr "The scheduled import of %s is failing: the status of its phones is the one of the first failure."
+
+#: templates/menu.html.twig
+#, php-format
+msgid "Only the first %d phones are shown."
+msgstr "Only the first %d phones are shown."
+
+#: templates/menu.html.twig
+msgid "Open the phone list of GLPI"
+msgstr "Open the phone list of GLPI"
+
+#: templates/menu.html.twig
+msgid "The list is filled in by the import, from your IPBX or from a CSV file."
+msgstr "The list is filled in by the import, from your IPBX or from a CSV file."
+
+#: templates/menu.html.twig
+msgid "Each import, manual or scheduled, leaves a line here with its result."
+msgstr "Each import, manual or scheduled, leaves a line here with its result."
+
+#: templates/menu.html.twig
+#, php-format
+msgid "Details: %d"
+msgstr "Details: %d"
+
+#: templates/menu.html.twig
+msgid "No phone was found."
+msgstr "No phone was found."
+
+#: templates/menu.html.twig
+msgid "Every phone read is already up to date in GLPI."
+msgstr "Every phone read is already up to date in GLPI."
+
+#: templates/menu.html.twig
+msgid "Example of a file"
+msgstr "Example of a file"
+
+#: templates/phone_tab.html.twig
+msgid "This tab shows what your IPBX (the telephone exchange) knows about the phone: extension, addresses, firmware, last connection. It is filled in by the import."
+msgstr "This tab shows what your IPBX (the telephone exchange) knows about the phone: extension, addresses, firmware, last connection. It is filled in by the import."

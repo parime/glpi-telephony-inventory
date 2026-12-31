@@ -62,8 +62,11 @@ An update never changes rights already set.
   address (recipients in Setup > Notifications, for example the group in charge of telephony; with no
   session, the networks considered are those of the phone's entity, its parents and its
   sub-entities). Nothing is done on the IPBX, no address resolution nor geolocation.
-- **Import** tab: choose the entity and the CSV file exported from the IPBX, check the preview, then
-  confirm. First line: column names; separator semicolon, comma or tab; 2 MB and 5000 phones at most.
+- **Import** tab: one box per IPBX already set up, then the CSV file; the IPBX not set up yet share a single
+  box, which leads to their settings tab. The preview tells how many phones will be created, updated or
+  refused, and lists only those; nothing is written before the confirmation.
+- **Import** tab, **Import a CSV file** box: choose the entity and the file exported from the IPBX, check the
+  preview, then confirm. First line: column names; separator semicolon, comma or tab; 2 MB and 5000 phones at most.
   Recognised columns (English or French, case and accents ignored): MAC address, serial number,
   name, manufacturer, model, firmware, IP address, extension ("Directory Number"), user (email
   address or GLPI login), location, last registration. A MAC address or a serial number is required
@@ -166,7 +169,9 @@ An update never changes rights already set.
   is replaced: a value typed in by hand or read by the GLPI inventory is kept. For a manual import, the
   firmware also needs the "Components" right of GLPI. Tools that read this component, such as the
   vulnerability tracking of GRC Manager, then see the firmware of the phones.
-- **Setup > Plugins > Telephony inventory**: delay after which a phone is absent (30 days by
+- **Setup > Plugins > Telephony inventory**: only the tab of the IPBX in use has to be filled in; after saving,
+  the page comes back to that tab. An incomplete address (without `https://`) is refused with the expected form,
+  and the connection already saved is kept. **General** tab: delay after which a phone is absent (30 days by
   default), check for new versions; **FreePBX** tab: address, client ID and secret of a FreePBX
   "Machine-to-Machine" API application (scope `gql:core`). The secret is encrypted with the GLPI key
   and never displayed again; unencrypted HTTP is refused unless explicitly allowed. GLPI 12 refuses

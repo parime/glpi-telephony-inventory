@@ -13,7 +13,9 @@
  # -------------------------------------------------------------------------
  #}
 
-{# Aperçu des trunks et numéros publics lus (#55) ; rien n'est écrit avant la confirmation. #}
+{# Aperçu des trunks et numéros publics lus (#55) ; rien n'est écrit avant la confirmation. Une ligne
+   inchangée n'est que comptée. #}
+{% set shown = preview.plans|filter(plan => plan.action != 'unchanged') %}
 <div class="card mb-3">
    <div class="card-header">
       <h2 class="card-title"><i class="ti ti-eye me-2" aria-hidden="true"></i>{{ __('Preview of the trunks and public numbers', 'telephonyinventory') }}</h2>
@@ -26,8 +28,23 @@
       <div class="card-body">
          <div class="alert alert-danger mb-0"><i class="ti ti-alert-octagon me-1" aria-hidden="true"></i>{{ preview.error }}</div>
       </div>
+   {% endif %}
+   {% include '@telephonyinventory/_preview_head.html.twig' with {
+      token: preview.token,
+      confirmable: not preview.error and (preview.plans is not empty or preview.gone is not empty),
+      counts: preview.error ? {} : {
+         'create': preview.plans|filter(plan => plan.action == 'create')|length,
+         'update': preview.plans|filter(plan => plan.action == 'update')|length,
+         'unchanged': preview.plans|filter(plan => plan.action == 'unchanged')|length,
+         'refused': preview.plans|filter(plan => plan.action == 'refused')|length + preview.rejected|length,
+      },
+   } %}
+   {% if preview.error %}
+      {# Rien à lister. #}
    {% elseif preview.plans is empty and preview.rejected is empty and preview.gone is empty %}
       <div class="card-body text-muted">{{ __('The source gives no trunk and no public number.', 'telephonyinventory') }}</div>
+   {% elseif shown is empty and preview.rejected is empty and preview.gone is empty %}
+      <div class="card-body text-muted">{{ __('Every line read is already up to date in GLPI.', 'telephonyinventory') }}</div>
    {% else %}
       <div class="table-responsive">
          <table class="table table-vcenter card-table" aria-label="{{ __('Preview of the trunks and public numbers', 'telephonyinventory') }}">
@@ -40,7 +57,7 @@
                </tr>
             </thead>
             <tbody>
-               {% for plan in preview.plans %}
+               {% for plan in shown %}
                   <tr>
                      <td>{{ plan.record.name }}</td>
                      <td>{{ preview.kinds[plan.record.kind] }}</td>
@@ -81,14 +98,4 @@
          </table>
       </div>
    {% endif %}
-   <div class="card-footer">
-      <form method="post" action="{{ import_url }}">
-         <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
-         <input type="hidden" name="token" value="{{ preview.token }}" />
-         {% if not preview.error and (preview.plans is not empty or preview.gone is not empty) %}
-            <button type="submit" name="confirm" value="1" class="btn btn-primary"><i class="ti ti-check me-1" aria-hidden="true"></i>{{ __('Confirm the import', 'telephonyinventory') }}</button>
-         {% endif %}
-         <button type="submit" name="cancel" value="1" class="btn btn-outline-secondary"><i class="ti ti-x me-1" aria-hidden="true"></i>{{ __('Cancel') }}</button>
-      </form>
-   </div>
 </div>

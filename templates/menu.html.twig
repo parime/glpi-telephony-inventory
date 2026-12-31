@@ -22,8 +22,8 @@
    {% if tab == 'import' %}
       {% include '@telephonyinventory/_page_help.html.twig' with {
          page: 'import',
-         purpose: __('Creates or updates the phones of GLPI from the list of phones exported from your IPBX (CSV file). Phones are matched by MAC address, then by serial number: importing the same file again creates no duplicate.', 'telephonyinventory'),
-         expected: __('Choose the entity and the file, check the preview, then confirm. Nothing is written before the confirmation.', 'telephonyinventory'),
+         purpose: __('Creates or updates the phones of GLPI, from your IPBX (the telephone exchange) or from a CSV file. A phone already known is completed: importing twice creates no duplicate.', 'telephonyinventory'),
+         expected: __('Choose where to read the phones, check the preview, then confirm. Nothing is written before the confirmation.', 'telephonyinventory'),
       } %}
    {% elseif tab == 'firmware' %}
       {% include '@telephonyinventory/_page_help.html.twig' with {
@@ -34,7 +34,7 @@
    {% elseif tab == 'numbers' %}
       {% include '@telephonyinventory/_page_help.html.twig' with {
          page: 'numbers',
-         purpose: __('Lists the SIP trunks and the public numbers read from your IPBX, with their operator, their destination and their contracts: useful when changing operator, porting numbers or during an outage.', 'telephonyinventory'),
+         purpose: __('Lists the SIP trunks (the links between your IPBX and the telephone operator) and the public numbers, with their operator, their destination and their contracts: useful when changing operator, porting numbers or during an outage.', 'telephonyinventory'),
          expected: __('Check the numbers without destination, those sent to an extension that no longer exists and those that are no longer in the source. Set the operator on the line of the trunk: its numbers take it at the next import. Nothing is ever sent to the IPBX.', 'telephonyinventory'),
       } %}
    {% elseif tab == 'networks' %}
@@ -52,7 +52,7 @@
    {% else %}
       {% include '@telephonyinventory/_page_help.html.twig' with {
          page: 'phones',
-         purpose: __('Lists the phones known from your IPBX, with their extension and their last SIP registration. Phones that have not registered for a while come first.', 'telephonyinventory'),
+         purpose: __('Lists the phones known from your IPBX (the telephone exchange), with their extension (internal number) and their last SIP registration (last connection of the phone to the IPBX). The oldest registrations come first.', 'telephonyinventory'),
          expected: __('Check the absent phones (in orange): unplugged, broken or to be removed from the inventory.', 'telephonyinventory'),
       } %}
    {% endif %}
@@ -70,9 +70,9 @@
 
    {% elseif tab == 'phones' %}
       {% if failing is defined and failing is not empty %}
-         <div class="alert alert-warning">
-            <i class="ti ti-plug-connected-x me-1" aria-hidden="true"></i>{{ __('The scheduled import of %s is failing: the status of its phones is the one of the first failure. See the import log.', 'telephonyinventory')|format(failing|join(', ')) }}
-         </div>
+         {% include '@telephonyinventory/_failing.html.twig' with {
+            message: __('The scheduled import of %s is failing: the status of its phones is the one of the first failure.', 'telephonyinventory')|format(failing|join(', ')),
+         } %}
       {% endif %}
       <div class="card">
          <div class="card-header">
@@ -85,17 +85,19 @@
                {% endif %}
             </div>
          </div>
+         {% if phones|length >= limit %}
+            <div class="card-body border-bottom text-muted py-2">
+               {{ __('Only the first %d phones are shown.', 'telephonyinventory')|format(limit) }}
+               <a href="{{ list_url }}" class="ms-1 text-decoration-underline">{{ __('Open the phone list of GLPI', 'telephonyinventory') }}</a>
+            </div>
+         {% endif %}
          {% if phones is empty %}
             <div class="card-body">
                <div class="empty">
                   <div class="empty-icon"><i class="ti ti-phone-off" aria-hidden="true"></i></div>
                   <p class="empty-title">{{ __('No phone imported yet', 'telephonyinventory') }}</p>
-                  <p class="empty-subtitle text-muted">{{ __('Export the list of phones from your IPBX as a CSV file, then import it.', 'telephonyinventory') }}</p>
-                  {% if can_import %}
-                     <div class="empty-action">
-                        <a href="{{ import_tab_url }}" class="btn btn-primary"><i class="ti ti-file-import me-1" aria-hidden="true"></i>{{ __('Import phones', 'telephonyinventory') }}</a>
-                     </div>
-                  {% endif %}
+                  <p class="empty-subtitle text-muted">{{ __('The list is filled in by the import, from your IPBX or from a CSV file.', 'telephonyinventory') }}</p>
+                  {% include '@telephonyinventory/_import_action.html.twig' %}
                </div>
             </div>
          {% else %}
@@ -121,14 +123,15 @@
                            <td><code>{{ phone.mac }}</code></td>
                            <td>
                               {{ phone.ip }}
-                              {% if phone.ip %}
+                              {# Aucun réseau déclaré : la même mention sur chaque ligne n'apprendrait rien. #}
+                              {% if phone.ip and phone.network.badge != 'neutral' %}
                                  <div>{% include '@telephonyinventory/_badge.html.twig' with {kind: phone.network.badge, label: phone.network.label} %}</div>
                               {% endif %}
                            </td>
                            <td>{{ phone.firmware }}</td>
                            <td>
                               {% include '@telephonyinventory/_badge.html.twig' with {kind: phone.badge, label: presences[phone.presence]} %}
-                              {% if phone.last_registration %}<span class="text-muted small ms-1">{{ phone.last_registration|formatted_datetime }}</span>{% endif %}
+                              {% if phone.last_registration %}<div class="text-muted small text-nowrap">{{ phone.last_registration|formatted_datetime }}</div>{% endif %}
                            </td>
                         </tr>
                      {% endfor %}
@@ -148,6 +151,8 @@
                <div class="empty">
                   <div class="empty-icon"><i class="ti ti-history-off" aria-hidden="true"></i></div>
                   <p class="empty-title">{{ __('No import yet', 'telephonyinventory') }}</p>
+                  <p class="empty-subtitle text-muted">{{ __('Each import, manual or scheduled, leaves a line here with its result.', 'telephonyinventory') }}</p>
+                  {% include '@telephonyinventory/_import_action.html.twig' %}
                </div>
             </div>
          {% else %}
@@ -178,8 +183,13 @@
                      {% if import.error %}
                         <div class="small text-danger mt-2">{{ errors[import.error] ?? import.error }}</div>
                      {% endif %}
+                     {% if import.pending > 0 and can_import %}
+                        <div class="small mt-2"><a href="{{ import_tab_url }}" class="text-decoration-underline">{{ __('Open the Import tab', 'telephonyinventory') }}</a></div>
+                     {% endif %}
                      {% if import.detail_lines is not empty %}
-                        <ul class="small mb-0 mt-2">
+                        <details class="small mt-2"{% if import.detail_lines|length <= 5 %} open{% endif %}>
+                        <summary>{{ __('Details: %d', 'telephonyinventory')|format(import.detail_lines|length) }}</summary>
+                        <ul class="mb-0 mt-1">
                            {% for detail in import.detail_lines %}
                               <li>
                                  {% if detail.line > 0 %}{{ __('Line %d:', 'telephonyinventory')|format(detail.line) }}{% endif %}
@@ -187,6 +197,7 @@
                               </li>
                            {% endfor %}
                         </ul>
+                        </details>
                      {% endif %}
                   </div>
                {% endfor %}
@@ -202,6 +213,9 @@
          {% include '@telephonyinventory/_line_preview.html.twig' with {preview: line_preview} %}
       {% endif %}
       {% if preview is defined %}
+         {# Une ligne inchangée sans remarque n'est que comptée : seul ce qui est à vérifier est listé. #}
+         {% set shown = preview.plans|filter(plan => plan.action != 'unchanged' or plan.warnings is not empty) %}
+         {% set refused = preview.rejected|filter(row => row.line > 0) %}
          <div class="card mb-3">
             <div class="card-header">
                <h2 class="card-title"><i class="ti ti-eye me-2" aria-hidden="true"></i>{{ __('Preview', 'telephonyinventory') }}</h2>
@@ -211,11 +225,27 @@
                <div class="card-body">
                   <div class="alert alert-danger mb-0"><i class="ti ti-alert-octagon me-1" aria-hidden="true"></i>{{ preview.error }}</div>
                </div>
-            {% else %}
+            {% endif %}
+            {% include '@telephonyinventory/_preview_head.html.twig' with {
+               token: preview.token,
+               confirmable: not preview.error and preview.plans is not empty,
+               counts: preview.error ? {} : {
+                  'create': preview.plans|filter(plan => plan.action == 'create')|length,
+                  'update': preview.plans|filter(plan => plan.action == 'update')|length,
+                  'unchanged': preview.plans|filter(plan => plan.action == 'unchanged')|length,
+                  'refused': preview.plans|filter(plan => plan.action == 'refused')|length + refused|length,
+               },
+            } %}
+            {% if not preview.error %}
                {# Ligne 0 : information que la source n'a pas donnée, dite avant la liste. #}
                {% for notice in preview.rejected|filter(row => row.line == 0) %}
                   <div class="alert alert-warning mx-3 mt-3 mb-0"><i class="ti ti-alert-triangle me-1" aria-hidden="true"></i>{{ reasons[notice.reason] }}{% if notice.value %} ({{ notice.value }}){% endif %}</div>
                {% endfor %}
+               {% if shown is empty and refused is empty %}
+                  <div class="card-body text-muted">{{ preview.plans is empty
+                     ? __('No phone was found.', 'telephonyinventory')
+                     : __('Every phone read is already up to date in GLPI.', 'telephonyinventory') }}</div>
+               {% else %}
                <div class="table-responsive">
                   <table class="table table-vcenter card-table" aria-label="{{ __('Preview', 'telephonyinventory') }}">
                      <thead>
@@ -227,7 +257,15 @@
                         </tr>
                      </thead>
                      <tbody>
-                        {% for plan in preview.plans %}
+                        {% for rejected in refused %}
+                           <tr>
+                              <td>{{ rejected.line }}</td>
+                              <td>{% if rejected.value %}<code>{{ rejected.value }}</code>{% endif %}</td>
+                              <td>{% include '@telephonyinventory/_badge.html.twig' with {kind: 'danger', label: actions['refused']} %}</td>
+                              <td class="small text-danger">{{ reasons[rejected.reason] }}</td>
+                           </tr>
+                        {% endfor %}
+                        {% for plan in shown %}
                            <tr>
                               <td>{{ plan.record.line }}</td>
                               <td>{{ plan.record.displayName() }}</td>
@@ -247,55 +285,53 @@
                               </td>
                            </tr>
                         {% endfor %}
-                        {% for rejected in preview.rejected|filter(row => row.line > 0) %}
-                           <tr>
-                              <td>{{ rejected.line }}</td>
-                              <td><code>{{ rejected.value }}</code></td>
-                              <td>{% include '@telephonyinventory/_badge.html.twig' with {kind: 'danger', label: actions['refused']} %}</td>
-                              <td class="small text-danger">{{ reasons[rejected.reason] }}</td>
-                           </tr>
-                        {% endfor %}
                      </tbody>
                   </table>
                </div>
+               {% endif %}
             {% endif %}
-            <div class="card-footer d-flex flex-wrap align-items-center gap-2">
-               <form method="post" action="{{ import_url }}" id="telephonyinventory-confirm-form">
-                  <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
-                  <input type="hidden" name="token" value="{{ preview.token }}" />
-                  {% if not preview.error and preview.plans is not empty %}
-                     <button type="submit" name="confirm" value="1" class="btn btn-primary"><i class="ti ti-check me-1" aria-hidden="true"></i>{{ __('Confirm the import', 'telephonyinventory') }}</button>
-                  {% endif %}
-                  <button type="submit" name="cancel" value="1" class="btn btn-outline-secondary"><i class="ti ti-x me-1" aria-hidden="true"></i>{{ __('Cancel') }}</button>
-               </form>
-               <div class="text-muted" role="status">
-                  <span class="d-none" id="telephonyinventory-import-progress">
-                  <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
-                  {{ __('Import in progress, please wait. It can take a minute for several hundred phones.', 'telephonyinventory') }}
-                  </span>
-               </div>
-            </div>
-            <script>
-               (function () {
-                  // Import long (#40) : message d'attente, et boutons désactivés une fois le formulaire
-                  // parti (pas avant : le bouton cliqué doit être envoyé avec le formulaire).
-                  const form = document.getElementById('telephonyinventory-confirm-form');
-                  const progress = document.getElementById('telephonyinventory-import-progress');
-                  form.addEventListener('submit', function (event) {
-                     if (!event.submitter || event.submitter.name !== 'confirm') {
-                        return;
-                     }
-                     progress.classList.remove('d-none');
-                     window.setTimeout(function () {
-                        form.querySelectorAll('button').forEach(function (button) { button.disabled = true; });
-                     }, 0);
-                  });
-               })();
-            </script>
          </div>
       {% endif %}
 
-      {% include '@telephonyinventory/_network_phones.html.twig' %}
+      {# Pendant un aperçu : lui seul, avec confirmer ou annuler. Sinon, ce qui est prêt à servir d'abord. #}
+      {% if network.plans is not empty %}
+         {% include '@telephonyinventory/_network_phones.html.twig' %}
+      {% elseif line_preview is not defined and (preview is not defined or preview.error) %}
+      {% set sources = [
+         {
+            prefix: 'freepbx', name: 'FreePBX', icon: 'ti ti-server-2', ready: freepbx_ready, lines: 'freepbx' in line_sources,
+            title: __('Read the phones from FreePBX', 'telephonyinventory'),
+            description: __('Reads the extensions of FreePBX through its API (GraphQL, read only). FreePBX gives neither MAC address nor IP address: phones are matched by extension, and a phone already imported from a CSV file with the same extension is completed, not duplicated.', 'telephonyinventory'),
+         },
+         {
+            prefix: 'asterisk', name: 'Asterisk', icon: 'ti ti-network', ready: asterisk_ready, lines: 'asterisk' in line_sources,
+            title: __('Read the registered phones from Asterisk', 'telephonyinventory'),
+            description: __('Reads the phones registered on Asterisk through the AMI (read only): IP address, SIP User-Agent (manufacturer, model and firmware of the usual brands) and registration. Phones are matched by endpoint, then by extension: a phone already imported from FreePBX or from a CSV file is completed, not duplicated.', 'telephonyinventory'),
+         },
+         {
+            prefix: 'wazo', name: 'Wazo', icon: 'ti ti-cloud', ready: wazo_ready, lines: 'wazo' in line_sources,
+            title: __('Read the phones from Wazo Platform', 'telephonyinventory'),
+            description: __('Reads the devices of Wazo Platform through its REST API (wazo-confd, read only): MAC address, IP address, serial number, manufacturer, model and firmware, with the extension and the user of their first line. Phones are matched by device, then by MAC address: a phone already imported from a CSV file is completed, not duplicated.', 'telephonyinventory'),
+         },
+         {
+            prefix: 'threecx', name: '3CX', icon: 'ti ti-phone-call', ready: threecx_ready, lines: '3cx' in line_sources,
+            title: __('Read the phones from 3CX', 'telephonyinventory'),
+            description: __('Reads the SIP phones of 3CX through its Configuration API (read only): MAC address, IP address, manufacturer, model, firmware and User-Agent, with their extension and the 3CX user of that extension. Phones are matched by device, then by MAC address: a phone already imported from a CSV file or another IP PBX is completed, not duplicated.', 'telephonyinventory'),
+         },
+         {
+            prefix: 'yeastar', name: 'Yeastar', icon: 'ti ti-building-broadcast-tower', ready: yeastar_ready, lines: 'yeastar' in line_sources,
+            title: __('Read the phones from Yeastar P-Series', 'telephonyinventory'),
+            description: __('Reads the phones of the Auto Provisioning list of Yeastar through its API (read only): MAC address, manufacturer, model, firmware and, when Yeastar gives it, IP address, with the name and email address of their extension. The other extensions registered on a SIP phone are added with their IP address. Phones are matched by extension, then by MAC address: a phone already imported from a CSV file or another IP PBX is completed, not duplicated.', 'telephonyinventory'),
+         },
+         {
+            prefix: 'cucm', name: 'Cisco CUCM', icon: 'ti ti-building-skyscraper', ready: cucm_ready, lines: false, unconfirmed: 'cucm' in experimental,
+            title: __('Read the phones from Cisco CUCM', 'telephonyinventory'),
+            description: __('Reads the IP phones of Cisco Unified Communications Manager (SEP devices), read only: MAC address, model, description, owner and extension through AXL, then registration, IP address and firmware through RisPort70. Phones are matched by device, then by MAC address, then by extension when only one phone has it: a known phone is completed, not duplicated.', 'telephonyinventory'),
+         },
+      ] %}
+      {% for source in sources|filter(source => source.ready) %}
+         {% include '@telephonyinventory/_ipbx_read.html.twig' with source %}
+      {% endfor %}
 
       <form method="post" action="{{ import_url }}" enctype="multipart/form-data" data-telephonyinventory-errors="{{ form_errors|json_encode }}">
          <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
@@ -314,7 +350,11 @@
                <div class="mt-3">
                   <p class="mb-1"><strong>{{ __('Recognised columns', 'telephonyinventory') }}</strong> {{ __('(a MAC address or a serial number is required on each line)', 'telephonyinventory') }}</p>
                   <p class="mb-0">{% for column in columns %}<code class="me-1">{{ column }}</code>{% endfor %}</p>
-                  <p class="form-hint">{{ __('Usual names in English or French are also recognised, such as "MAC Address", "Directory Number" or "Adresse IP".', 'telephonyinventory') }}</p>
+                  <p class="form-hint mb-2">{{ __('Usual names in English or French are also recognised, such as "MAC Address", "Directory Number" or "Adresse IP".', 'telephonyinventory') }}</p>
+                  <p class="mb-1"><strong>{{ __('Example of a file', 'telephonyinventory') }}</strong></p>
+                  <pre class="mb-0">mac;name;extension;model
+00:1A:2B:3C:4D:01;T-1001;1001;ET-6930
+00:1A:2B:3C:4D:02;T-1002;1002;ET-6920</pre>
                </div>
             </div>
             <div class="card-footer">
@@ -325,41 +365,12 @@
          </div>
       </form>
 
-      {% include '@telephonyinventory/_ipbx_read.html.twig' with {
-         prefix: 'freepbx', icon: 'ti ti-server-2', ready: freepbx_ready, lines: 'freepbx' in line_sources,
-         title: __('Read the phones from FreePBX', 'telephonyinventory'),
-         description: __('Reads the extensions of FreePBX through its API (GraphQL, read only). FreePBX gives neither MAC address nor IP address: phones are matched by extension, and a phone already imported from a CSV file with the same extension is completed, not duplicated.', 'telephonyinventory'),
-         missing: __('FreePBX is not set up yet: its address, client ID and secret are entered in the FreePBX tab of the plugin settings.', 'telephonyinventory'),
-      } %}
-      {% include '@telephonyinventory/_ipbx_read.html.twig' with {
-         prefix: 'asterisk', icon: 'ti ti-network', ready: asterisk_ready, lines: 'asterisk' in line_sources,
-         title: __('Read the registered phones from Asterisk', 'telephonyinventory'),
-         description: __('Reads the phones registered on Asterisk through the AMI (read only): IP address, SIP User-Agent (manufacturer, model and firmware of the usual brands) and registration. Phones are matched by endpoint, then by extension: a phone already imported from FreePBX or from a CSV file is completed, not duplicated.', 'telephonyinventory'),
-         missing: __('Asterisk is not set up yet: its host, AMI user and secret are entered in the Asterisk tab of the plugin settings.', 'telephonyinventory'),
-      } %}
-      {% include '@telephonyinventory/_ipbx_read.html.twig' with {
-         prefix: 'wazo', icon: 'ti ti-cloud', ready: wazo_ready, lines: 'wazo' in line_sources,
-         title: __('Read the phones from Wazo Platform', 'telephonyinventory'),
-         description: __('Reads the devices of Wazo Platform through its REST API (wazo-confd, read only): MAC address, IP address, serial number, manufacturer, model and firmware, with the extension and the user of their first line. Phones are matched by device, then by MAC address: a phone already imported from a CSV file is completed, not duplicated.', 'telephonyinventory'),
-         missing: __('Wazo is not set up yet: its address, user and password are entered in the Wazo tab of the plugin settings.', 'telephonyinventory'),
-      } %}
-      {% include '@telephonyinventory/_ipbx_read.html.twig' with {
-         prefix: 'threecx', icon: 'ti ti-phone-call', ready: threecx_ready, lines: '3cx' in line_sources,
-         title: __('Read the phones from 3CX', 'telephonyinventory'),
-         description: __('Reads the SIP phones of 3CX through its Configuration API (read only): MAC address, IP address, manufacturer, model, firmware and User-Agent, with their extension and the 3CX user of that extension. Phones are matched by device, then by MAC address: a phone already imported from a CSV file or another IP PBX is completed, not duplicated.', 'telephonyinventory'),
-         missing: __('3CX is not set up yet: its address, API client ID and API key are entered in the 3CX tab of the plugin settings.', 'telephonyinventory'),
-      } %}
-      {% include '@telephonyinventory/_ipbx_read.html.twig' with {
-         prefix: 'yeastar', icon: 'ti ti-building-broadcast-tower', ready: yeastar_ready, lines: 'yeastar' in line_sources,
-         title: __('Read the phones from Yeastar P-Series', 'telephonyinventory'),
-         description: __('Reads the phones of the Auto Provisioning list of Yeastar through its API (read only): MAC address, manufacturer, model, firmware and, when Yeastar gives it, IP address, with the name and email address of their extension. The other extensions registered on a SIP phone are added with their IP address. Phones are matched by extension, then by MAC address: a phone already imported from a CSV file or another IP PBX is completed, not duplicated.', 'telephonyinventory'),
-         missing: __('Yeastar is not set up yet: its edition, address, Client ID and Client Secret are entered in the Yeastar tab of the plugin settings.', 'telephonyinventory'),
-      } %}
-      {% include '@telephonyinventory/_ipbx_read.html.twig' with {
-         prefix: 'cucm', icon: 'ti ti-building-skyscraper', ready: cucm_ready, lines: false, unconfirmed: 'cucm' in experimental,
-         title: __('Read the phones from Cisco CUCM', 'telephonyinventory'),
-         description: __('Reads the IP phones of Cisco Unified Communications Manager (SEP devices), read only: MAC address, model, description, owner and extension through AXL, then registration, IP address and firmware through RisPort70. Phones are matched by device, then by MAC address, then by extension when only one phone has it: a known phone is completed, not duplicated.', 'telephonyinventory'),
-         missing: __('Cisco CUCM is not set up yet: its address, user and password are entered in the Cisco CUCM tab of the plugin settings.', 'telephonyinventory'),
-      } %}
+      {% set others = sources|filter(source => not source.ready) %}
+      {% if others is not empty %}
+         {% include '@telephonyinventory/_ipbx_others.html.twig' with {sources: others} %}
+      {% endif %}
+
+      {% include '@telephonyinventory/_network_phones.html.twig' %}
+      {% endif %}
    {% endif %}
 </div>

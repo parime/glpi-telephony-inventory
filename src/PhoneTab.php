@@ -71,7 +71,7 @@ class PhoneTab extends CommonGLPI
             'presence_label' => Labels::presences()[$presence],
             'presence_badge' => Presence::badge($presence),
             'absent_days'    => Config::absentDays(Config::load()['absent_days']),
-            'import_url'     => Menu::getSearchURL() . '?tab=import',
+            'import_tab_url' => Menu::getSearchURL() . '?tab=import',
             'can_import'     => (bool) Session::haveRight(Menu::RIGHTNAME, UPDATE),
         ];
     }
