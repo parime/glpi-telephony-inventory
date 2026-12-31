@@ -7,6 +7,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-31
+
 ### Added
 
 - **Colonnes et critères IPBX dans Parc > Téléphones** (#91) : extension, adresse MAC, adresse IP, firmware,
