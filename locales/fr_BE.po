@@ -1795,3 +1795,12 @@ msgstr ""
 
 msgid "project issues"
 msgstr "issues du projet"
+
+msgid "Keep the IP address and firmware up to date in the GLPI phone"
+msgstr "Tenir à jour l'adresse IP et le firmware dans la fiche du téléphone de GLPI"
+
+msgid "At each import, manual or scheduled: IP address of the network port, and \"Firmware\" component of the phone. Only the values written by the plugin are replaced; those typed in by hand or read by the GLPI inventory are kept. Off: these values are only shown in the IPBX tab."
+msgstr "À chaque import, manuel ou planifié : adresse IP du port réseau et composant « Firmware » du téléphone. Seules les valeurs écrites par le plugin sont remplacées ; celles saisies à la main ou lues par l'inventaire de GLPI sont gardées. Désactivé : ces valeurs sont seulement affichées dans l'onglet IPBX."
+
+msgid "See the absent phones in the phone list"
+msgstr "Voir les postes absents dans la liste des téléphones"

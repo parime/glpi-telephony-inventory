@@ -120,6 +120,7 @@ final class MenuPage
                 'import_tab_url' => $url . '?tab=' . self::TAB_IMPORT,
             ],
             default           => $data + [
+                'absent_url'     => PhoneSearch::absentUrl($absentDays),
                 'phones'         => self::withNetworks(PhoneInventory::overview($absentDays)),
                 'failing'        => self::failingSources(),
                 'can_import'     => self::canImport(),

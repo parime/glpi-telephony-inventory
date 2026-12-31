@@ -32,6 +32,8 @@ final class Config
     public const DEFAULTS = [
         // Un poste sans enregistrement SIP depuis ce nombre de jours est signalé absent.
         'absent_days'     => '30',
+        // Adresse IP et firmware tenus à jour dans la fiche native du téléphone (#92).
+        'native_details'  => '0',
         // Composant « Version du plugin » (charte section 9 bis) : désactivable pour une instance
         // sans accès à Internet.
         'version_check'   => '1',
@@ -162,6 +164,7 @@ final class Config
     {
         $values = [
             'absent_days'        => (string) self::absentDays($input['absent_days'] ?? null),
+            'native_details'     => empty($input['native_details']) ? '0' : '1',
             'version_check'      => empty($input['version_check']) ? '0' : '1',
             'freepbx_url'        => self::url($input['freepbx_url'] ?? ''),
             'freepbx_client_id'  => mb_substr(trim((string) ($input['freepbx_client_id'] ?? '')), 0, 255),

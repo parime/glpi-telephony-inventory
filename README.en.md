@@ -156,6 +156,16 @@ An update never changes rights already set.
   Notifications, type "IPBX import"). The automatic actions of GLPI must be running (preferably from
   the system cron).
 - Phone form, **IPBX** tab: extension, addresses, firmware, last SIP registration and presence.
+- **Assets > Phones**: "Telephony inventory" columns and criteria to add to the GLPI list (extension,
+  MAC address, IP address, firmware, SIP User-Agent, source, last SIP registration), to filter, sort and export. In the
+  **Phones** tab of the plugin, the **See the absent phones in the phone list** button opens this list
+  already filtered.
+- **IP address and firmware kept up to date in the phone** (Setup > Plugins > Telephony inventory,
+  **General** tab, off by default): at each import, manual or scheduled, the address of the network port and
+  the **Firmware** component of the phone (**Components** tab) follow the source. Only what the plugin wrote
+  is replaced: a value typed in by hand or read by the GLPI inventory is kept. For a manual import, the
+  firmware also needs the "Components" right of GLPI. Tools that read this component, such as the
+  vulnerability tracking of GRC Manager, then see the firmware of the phones.
 - **Setup > Plugins > Telephony inventory**: delay after which a phone is absent (30 days by
   default), check for new versions; **FreePBX** tab: address, client ID and secret of a FreePBX
   "Machine-to-Machine" API application (scope `gql:core`). The secret is encrypted with the GLPI key

@@ -73,6 +73,9 @@
                   'min': 1, 'max': 365, 'step': 1,
                   'add_field_html': '<div class="form-hint">' ~ __('A phone with no SIP registration for longer than this is shown as absent. From 1 to 365 days.', 'telephonyinventory')|e ~ '</div>',
                }) }}
+               {{ fields.sliderField('native_details', values.native_details, __('Keep the IP address and firmware up to date in the GLPI phone', 'telephonyinventory'), {
+                  'add_field_html': '<div class="form-hint">' ~ __('At each import, manual or scheduled: IP address of the network port, and "Firmware" component of the phone. Only the values written by the plugin are replaced; those typed in by hand or read by the GLPI inventory are kept. Off: these values are only shown in the IPBX tab.', 'telephonyinventory')|e ~ '</div>',
+               }) }}
                {{ fields.sliderField('version_check', values.version_check, __('Check for new versions on GitHub', 'telephonyinventory'), {
                   'add_field_html': '<div class="form-hint">' ~ __('Reads the latest release published on GitHub at most every 12 hours, without sending any information about this GLPI. Turn it off on a server without Internet access.', 'telephonyinventory')|e ~ '</div>',
                }) }}

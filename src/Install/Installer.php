@@ -61,6 +61,8 @@ final class Installer
                 `ip` varchar(64) NOT NULL DEFAULT '',
                 `extension` varchar(64) NOT NULL DEFAULT '',
                 `last_registration` timestamp NULL DEFAULT NULL,
+                `written_ip` varchar(64) NOT NULL DEFAULT '',
+                `items_devicefirmwares_id` int {$sign} NOT NULL DEFAULT 0,
                 `plugin_telephonyinventory_imports_id` int {$sign} NOT NULL DEFAULT 0,
                 `date_mod` timestamp NULL DEFAULT NULL,
                 PRIMARY KEY (`id`),
@@ -132,6 +134,13 @@ final class Installer
         }
         // Lot Asterisk (#24) : User-Agent SIP du poste, pour une table créée par une version antérieure.
         $migration->addField(self::PHONES, 'user_agent', "varchar(255) NOT NULL DEFAULT ''", ['after' => 'firmware']);
+        // Fiche native tenue à jour (#92) : adresse IP et composant « Firmware » écrits par le plugin.
+        $migration->addField(self::PHONES, 'written_ip', "varchar(64) NOT NULL DEFAULT ''", [
+            'after' => 'last_registration',
+        ]);
+        $migration->addField(self::PHONES, 'items_devicefirmwares_id', "int {$sign} NOT NULL DEFAULT 0", [
+            'after' => 'written_ip',
+        ]);
         // Import planifié (#50) : import automatique ou manuel, postes à confirmer, échec de lecture.
         $migration->addField(self::IMPORTS, 'automatic', "tinyint NOT NULL DEFAULT '0'", ['after' => 'source']);
         $migration->addField(self::IMPORTS, 'pending', "int NOT NULL DEFAULT '0'", ['after' => 'rejected']);

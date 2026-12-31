@@ -95,6 +95,9 @@ final class PhoneImporter
     /** @var array<string, list<string>> noms d'intitulé par table et identifiant */
     private array $dropdownNames = [];
 
+    /** @var list<array{0: int, 1: PhoneRecord}> postes inchangés, dont la fiche native est quand même vérifiée */
+    private array $unchanged = [];
+
     /** @var array<string, int> ligne téléphonique par extension */
     private array $lines = [];
 
@@ -200,6 +203,7 @@ final class PhoneImporter
             return $importId;
         });
 
+        $this->syncNativeDetails([...$done, ...$this->unchanged], $addresses);
         NetworkAlert::afterImport($importId, $addresses);
 
         // Les postes à confirmer n'existent que pour un import planifié.
@@ -207,6 +211,27 @@ final class PhoneImporter
             'pending'      => count($pending),
             'pending_hash' => $pending === [] ? '' : hash('sha256', implode('|', $pending)),
         ] : []);
+    }
+
+    /**
+     * Adresse IP et firmware dans la fiche native des téléphones, si le réglage est coché (#92).
+     *
+     * @param list<array{0: int, 1: PhoneRecord}> $phones
+     * @param array<int, array{0: string, 1: string}> $addresses adresse avant et après l'import
+     */
+    private function syncNativeDetails(array $phones, array $addresses): void
+    {
+        if ($phones === [] || !NativeDetails::isOn()) {
+            return;
+        }
+        $native = new NativeDetails($this->automatic);
+        foreach (array_chunk($phones, self::BATCH_SIZE) as $batch) {
+            self::inTransaction(static function () use ($native, $batch, $addresses): void {
+                foreach ($batch as [$phonesId, $record]) {
+                    $native->sync($phonesId, $record, $addresses[$phonesId][0] ?? (string) $record->ip);
+                }
+            });
+        }
     }
 
     /**
@@ -270,7 +295,8 @@ final class PhoneImporter
                 }
                 break;
             case self::ACTION_UPDATE:
-                // L'import planifié n'écrit que dans la table du plugin : ni fiche, ni port, ni ligne.
+                // L'import planifié n'écrit que dans la table du plugin : ni fiche, ni port, ni ligne (sauf
+                // adresse IP et firmware, si le réglage de NativeDetails est coché).
                 if ($this->automatic) {
                     $details[] = ['line' => $record->line, 'reason' => self::LOG_UPDATED, 'value' => $record->displayName()];
                 } else {
@@ -283,6 +309,7 @@ final class PhoneImporter
                 break;
             default:
                 $counts['unchanged']++;
+                $this->unchanged[] = [$plan['phones_id'], $record];
         }
     }
 
@@ -594,7 +621,7 @@ final class PhoneImporter
             'items_id'           => $phonesId,
             'entities_id'        => $this->entityId,
             'instantiation_type' => 'NetworkPortEthernet',
-            'name'               => 'SIP',
+            'name'               => NativeDetails::PORT_NAME,
             'mac'                => $record->mac,
             'logical_number'     => 0,
         ];
