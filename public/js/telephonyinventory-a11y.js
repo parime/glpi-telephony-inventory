@@ -49,7 +49,7 @@
         });
     };
 
-    const fieldSelector = 'select, textarea, input:not([type="hidden"]):not(.select2-search__field)';
+    const fieldSelector = ':is(select, textarea, input:not([type="hidden"])):not(.select2-search__field)';
     const linkHint = function (hint) {
         const fields = hint.parentElement.querySelectorAll(fieldSelector);
         // Plusieurs champs : le gabarit relie lui-même l'aide au groupe, rien n'est deviné.
