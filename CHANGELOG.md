@@ -7,6 +7,30 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Changed
+
+- **Prise en main** : les écrans s'adressent aussi à une personne qui administre GLPI sans connaître la téléphonie.
+  - **Import** : un encadré pour chaque IPBX réglé, puis le fichier CSV avec un exemple ; les IPBX pas encore
+    réglés sont réunis dans un seul encadré, et chaque bouton ouvre le bon onglet des réglages.
+  - **Aperçu** : seul à l'écran, avec le nombre de téléphones à créer, à mettre à jour ou refusés et les boutons
+    avant la liste. Les refus viennent en premier, et ce qui ne change pas est seulement compté.
+  - **Réglages** : la page revient sur l'onglet enregistré, et les liens des autres écrans ouvrent directement le
+    bon onglet. La liste des fabricants recherchés est repliée.
+  - **Pages vides** : un bouton pour importer, ou à qui s'adresser pour un profil en lecture seule.
+  - **Journal des imports** : au-delà de cinq lignes, le détail d'un import est replié. Un échec d'import planifié
+    est signalé avec un lien vers ce journal.
+  - **Firmware** : sans aucune version de référence, la page dit quoi saisir.
+  - **Téléphones** : au-delà de 500 lignes, la page le dit et mène à la liste de GLPI.
+  - **Vocabulaire** : en français, « téléphone » remplace « poste » partout ; IPBX, extension, trunk et
+    enregistrement SIP sont expliqués en tête de page.
+
+### Fixed
+
+- **Adresse d'IPBX saisie sans `https://`** : elle vidait l'adresse et le secret enregistrés, avec le message
+  « Réglages enregistrés ». Elle est maintenant refusée sous le champ, et la connexion enregistrée est gardée.
+  De même pour un hôte Asterisk ou un tenant Wazo illisible.
+- **Fichier vide** : annoncé comme vide, et non plus comme un fichier d'un autre type.
+
 ## [1.9.0] - 2026-12-31
 
 ### Added

@@ -21,7 +21,7 @@
 <input type="hidden" name="phone_makers[]" value="" />
 {# Douze fabricants, tous cochés d'origine : repliés, la section tient en quelques lignes. #}
 <details class="mb-3">
-<summary>{{ __('Manufacturers searched: %1$d of %2$d', 'telephonyinventory')|format(phone_makers.makers|filter(maker => maker.key not in phone_makers_off)|length, phone_makers.makers|length) }}</summary>
+<summary>{{ __('Manufacturers searched: %1$d of %2$d', 'telephonyinventory')|format(phone_makers.makers|default([])|filter(maker => maker.key not in phone_makers_off)|length, phone_makers.makers|default([])|length) }}</summary>
 <div class="row my-2" role="group" aria-labelledby="telephonyinventory-makers-title" aria-describedby="telephonyinventory-makers-hint">
    {% for maker in phone_makers.makers %}
       <div class="col-12 col-md-6 col-lg-4 mb-2">
