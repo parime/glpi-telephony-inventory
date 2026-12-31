@@ -164,6 +164,16 @@ modification pour importer. Une mise à jour ne modifie pas les droits déjà r�
   du système).
 - Fiche d'un téléphone, onglet **IPBX** : extension, adresses, firmware, dernier enregistrement SIP
   et présence du poste.
+- **Parc > Téléphones** : colonnes et critères « (IPBX) » à ajouter à la liste de GLPI (extension, adresse
+  MAC, adresse IP, firmware, User-Agent SIP, source, dernier enregistrement SIP), pour filtrer, trier et
+  exporter. Dans l'onglet **Postes** du plugin, le bouton **Voir les postes absents dans la liste des
+  téléphones** ouvre cette liste déjà filtrée.
+- **Adresse IP et firmware tenus à jour dans la fiche** (Configuration > Plugins > Inventaire téléphonie,
+  onglet **Général**, désactivé par défaut) : à chaque import, manuel ou planifié, l'adresse du port réseau
+  et le composant **Firmware** du téléphone (onglet **Composants**) suivent la source. Seul ce que le plugin
+  a écrit est remplacé : une valeur saisie à la main ou lue par l'inventaire de GLPI est gardée. À l'import
+  manuel, le firmware demande aussi le droit « Composants » de GLPI. Les outils qui lisent ce composant,
+  comme le suivi des vulnérabilités de GRC Manager, voient alors le firmware des téléphones.
 - **Configuration > Plugins > Inventaire téléphonie** : délai au-delà duquel un poste est absent
   (30 jours par défaut), vérification des nouvelles versions ; onglet **FreePBX** : adresse,
   identifiant et secret d'une application API « Machine-to-Machine » de FreePBX (portée

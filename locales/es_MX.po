@@ -1797,3 +1797,16 @@ msgstr ""
 
 msgid "project issues"
 msgstr "incidencias del proyecto"
+
+#, php-format
+msgid "%s (IPBX)"
+msgstr "%s (centralita IP)"
+
+msgid "Keep the IP address and firmware up to date in the GLPI phone"
+msgstr "Mantener actualizados la dirección IP y el firmware en el teléfono de GLPI"
+
+msgid "At each import, manual or scheduled: IP address of the network port, and \"Firmware\" component of the phone. Only the values written by the plugin are replaced; those typed in by hand or read by the GLPI inventory are kept. Off: these values are only shown in the IPBX tab."
+msgstr "En cada importación, manual o programada: dirección IP del puerto de red y componente «Firmware» del teléfono. Solo se sustituyen los valores escritos por el complemento; se conservan los introducidos a mano o leídos por el inventario de GLPI. Desactivado: estos valores solo se muestran en la pestaña Centralita IP."
+
+msgid "See the absent phones in the phone list"
+msgstr "Ver los teléfonos ausentes en la lista de teléfonos"

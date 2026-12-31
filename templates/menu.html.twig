@@ -78,6 +78,10 @@
             <h3 class="card-title"><i class="ti ti-phone me-2"></i>{{ __('Phones', 'telephonyinventory') }}</h3>
             <div class="card-actions text-muted small">
                {{ __('Absent: no SIP registration for more than %d days.', 'telephonyinventory')|format(absent_days) }}
+               {# Statut figé pendant une panne de source : la liste native, elle, compte jusqu'à aujourd'hui. #}
+               {% if failing is empty and phones is not empty %}
+                  <a href="{{ absent_url }}" class="btn btn-sm btn-outline-primary ms-2"><i class="ti ti-list-search me-1" aria-hidden="true"></i>{{ __('See the absent phones in the phone list', 'telephonyinventory') }}</a>
+               {% endif %}
             </div>
          </div>
          {% if phones is empty %}

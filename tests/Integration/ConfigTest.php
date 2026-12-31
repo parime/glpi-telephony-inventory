@@ -40,12 +40,14 @@ final class ConfigTest extends IntegrationTestCase
         Config::save([
             'absent_days'   => '9999',
             'version_check' => '',
+            'native_details' => 'on',
             'unknown_key'   => 'ignored',
         ]);
         $config = Config::load();
 
         $this->assertSame('365', $config['absent_days'], 'Capped at one year');
         $this->assertSame('0', $config['version_check']);
+        $this->assertSame('1', $config['native_details']);
         $this->assertSame(array_keys(Config::DEFAULTS), array_keys($config));
     }
 

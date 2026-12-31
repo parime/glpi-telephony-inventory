@@ -18,6 +18,7 @@
 use GlpiPlugin\Telephonyinventory\Config;
 use GlpiPlugin\Telephonyinventory\Install\InitialRights;
 use GlpiPlugin\Telephonyinventory\Install\Installer;
+use GlpiPlugin\Telephonyinventory\PhoneSearch;
 use GlpiPlugin\Telephonyinventory\PluginVersion;
 
 /**
@@ -46,4 +47,15 @@ function plugin_telephonyinventory_uninstall(): bool
     PluginVersion::uninstall('telephonyinventory');
 
     return true;
+}
+
+/**
+ * Colonnes et critères de recherche ajoutés à la liste des téléphones de GLPI (#91).
+ *
+ * @param string $itemtype
+ * @return list<array<string, mixed>>
+ */
+function plugin_telephonyinventory_getAddSearchOptionsNew($itemtype): array
+{
+    return $itemtype === 'Phone' ? PhoneSearch::options() : [];
 }

@@ -7,6 +7,18 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Added
+
+- **Colonnes et critères IPBX dans Parc > Téléphones** (#91) : extension, adresse MAC, adresse IP, firmware,
+  User-Agent SIP, source et dernier enregistrement SIP, à afficher, filtrer, trier et exporter dans la liste de
+  GLPI. Un bouton de l'onglet **Postes** ouvre cette liste sur les seuls postes absents. Visibles avec le droit
+  de lecture du plugin.
+- **Adresse IP et firmware tenus à jour dans la fiche du téléphone** (#92), réglage de l'onglet **Général**
+  désactivé par défaut : à chaque import, manuel ou planifié, adresse du port réseau et composant **Firmware**
+  de GLPI. Seules les valeurs écrites par le plugin sont remplacées ; une valeur saisie à la main ou lue par
+  l'inventaire de GLPI est gardée. Les outils qui lisent ce composant, comme le suivi des vulnérabilités de
+  GRC Manager, voient alors le firmware des téléphones.
+
 ## [1.7.1] - 2026-12-31
 
 ### Fixed
