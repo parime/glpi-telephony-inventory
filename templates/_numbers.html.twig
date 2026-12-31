@@ -21,7 +21,9 @@
             <div class="empty-icon"><i class="ti ti-phone-calling" aria-hidden="true"></i></div>
             <p class="empty-title">{{ __('No trunk or public number yet', 'telephonyinventory') }}</p>
             <p class="empty-subtitle text-muted">{{ __('Read them from your IPBX: the Import tab has a button for each source where this option is on.', 'telephonyinventory') }}</p>
-            {% if can_import %}
+            {% if not can_import %}
+               {% include '@telephonyinventory/_import_action.html.twig' %}
+            {% else %}
                <div class="empty-action">
                   <a href="{{ import_tab_url }}" class="btn btn-primary"><i class="ti ti-file-import me-1" aria-hidden="true"></i>{{ __('Open the Import tab', 'telephonyinventory') }}</a>
                </div>
@@ -130,7 +132,7 @@
                         <td>{{ row.entity }}</td>
                         <td>
                            {{ row.source_name }}
-                           {% if row.last_seen %}<div class="small text-muted">{{ row.last_seen|formatted_datetime }}</div>{% endif %}
+                           {% if row.last_seen %}<div class="small text-muted text-nowrap">{{ row.last_seen|formatted_datetime }}</div>{% endif %}
                         </td>
                      </tr>
                   {% endfor %}

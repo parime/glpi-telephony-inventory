@@ -30,6 +30,9 @@ use Session;
  */
 final class PhoneInventory
 {
+    /** Postes affichés par l'onglet « Téléphones » ; la liste de GLPI les contient tous. */
+    public const DISPLAY_LIMIT = 500;
+
     /** @return array<string, mixed>|null */
     public static function forPhone(int $phonesId): ?array
     {
@@ -192,7 +195,7 @@ final class PhoneInventory
      *
      * @return list<array<string, mixed>>
      */
-    public static function overview(int $absentDays, int $limit = 500): array
+    public static function overview(int $absentDays, int $limit = self::DISPLAY_LIMIT): array
     {
         global $DB;
 

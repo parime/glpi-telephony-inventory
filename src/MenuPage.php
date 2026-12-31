@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace GlpiPlugin\Telephonyinventory;
 
 use Dropdown;
+use Phone;
 use Session;
 use Unmanaged;
 
@@ -95,7 +96,11 @@ final class MenuPage
             'reasons'     => Labels::reasons(),
             'absent_days' => $absentDays,
             'import_url'  => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/import.php',
-            'config_url'  => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/config.php',
+            'config_url'  => Menu::configUrl(Config::TAB_GENERAL),
+            'journal_url' => $url . '?tab=' . self::TAB_JOURNAL,
+            'can_import'     => self::canImport(),
+            'import_tab_url' => $url . '?tab=' . self::TAB_IMPORT,
+            'can_configure'  => (bool) Session::haveRight('config', UPDATE),
         ];
 
         return match ($tab) {
@@ -103,30 +108,27 @@ final class MenuPage
             self::TAB_JOURNAL => $data + ['imports' => ImportJournal::latest(), 'errors' => Labels::importErrors()],
             self::TAB_FIRMWARE => $data + FirmwareView::data($query) + [
                 'failing'       => self::failingSources(),
+                'no_reference'  => FirmwareReference::all() === [],
                 'menu_url'      => $url,
                 'export_url'    => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/firmware.export.php',
                 'ticket_url'    => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/firmware.form.php',
-                'can_configure' => (bool) Session::haveRight('config', UPDATE),
             ],
             self::TAB_NETWORKS => $data + NetworkView::data($query) + [
                 'failing'       => self::failingSources(),
                 'menu_url'      => $url,
                 'export_url'    => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/networks.export.php',
-                'can_configure' => (bool) Session::haveRight('config', UPDATE),
             ],
             self::TAB_NUMBERS => $data + LineView::data($query) + [
                 'line_fields'    => Labels::lineFields(),
                 'menu_url'       => $url,
                 'export_url'     => $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/numbers.export.php',
-                'can_import'     => self::canImport(),
-                'import_tab_url' => $url . '?tab=' . self::TAB_IMPORT,
             ],
             default           => $data + [
                 'absent_url'     => PhoneSearch::absentUrl($absentDays),
                 'phones'         => self::withNetworks(PhoneInventory::overview($absentDays)),
                 'failing'        => self::failingSources(),
-                'can_import'     => self::canImport(),
-                'import_tab_url' => $url . '?tab=' . self::TAB_IMPORT,
+                'limit'          => PhoneInventory::DISPLAY_LIMIT,
+                'list_url'       => Phone::getSearchURL(),
             ],
         };
     }
@@ -228,7 +230,10 @@ final class MenuPage
             'threecx_ready' => self::isReady('threecx_url', 'threecx_client_id', 'threecx_client_secret'),
             'yeastar_ready' => self::isReady('yeastar_url', 'yeastar_client_id', 'yeastar_client_secret'),
             'cucm_ready'    => self::isReady('cucm_url', 'cucm_username', 'cucm_password'),
-            'can_configure' => (bool) Session::haveRight('config', UPDATE),
+            'config_urls'   => array_combine(
+                array_map(IpbxSource::prefix(...), IpbxSource::ALL),
+                array_map(static fn (string $source): string => Menu::configUrl(IpbxSource::prefix($source)), IpbxSource::ALL)
+            ),
             'experimental'  => IpbxSource::EXPERIMENTAL,
             'line_sources'  => array_values(array_filter(LineSource::ALL, LineSource::isEnabled(...))),
         ];

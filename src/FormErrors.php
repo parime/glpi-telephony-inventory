@@ -33,6 +33,12 @@ final class FormErrors
         $_SESSION[self::SESSION_KEY][$field] = $message;
     }
 
+    /** Un champ au moins vient d'être refusé. */
+    public static function any(): bool
+    {
+        return ($_SESSION[self::SESSION_KEY] ?? []) !== [];
+    }
+
     /** @return array<string, string> champ => message, une seule fois */
     public static function take(): array
     {

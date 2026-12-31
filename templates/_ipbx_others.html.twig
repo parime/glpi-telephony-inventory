@@ -1,0 +1,38 @@
+{#
+ # -------------------------------------------------------------------------
+ # Telephony inventory for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-telephony-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# IPBX pas encore réglés, réunis dans un seul encadré. Paramètres : sources (prefix, icon, name,
+   unconfirmed), config_urls, can_configure. #}
+<div class="card mt-3" style="max-width: 1100px;">
+   <div class="card-header">
+      <h2 class="card-title"><i class="ti ti-plug-connected me-2" aria-hidden="true"></i>{{ __('Read the phones directly from your IPBX', 'telephonyinventory') }}</h2>
+   </div>
+   <div class="card-body">
+      <p class="text-muted">{{ __('No file to export: GLPI asks the IPBX for the list of phones, read only. The connection is entered once in the plugin settings.', 'telephonyinventory') }}
+         {% if not can_configure %}{{ __('Ask your GLPI administrator to set it up.', 'telephonyinventory') }}{% endif %}</p>
+      <ul class="list-inline mb-0">
+         {% for source in sources %}
+            <li class="list-inline-item mb-2">
+               {% if can_configure %}
+                  <a href="{{ config_urls[source.prefix] }}" class="btn btn-outline-secondary"><i class="{{ source.icon }} me-1" aria-hidden="true"></i>{{ __('Set up %s', 'telephonyinventory')|format(source.name) }}</a>
+               {% else %}
+                  <i class="{{ source.icon }} me-1" aria-hidden="true"></i>{{ source.name }}
+               {% endif %}
+               {% if source.unconfirmed ?? false %}{% include '@telephonyinventory/_badge.html.twig' with {kind: 'warning', label: __('Experimental', 'telephonyinventory')} %}{% endif %}
+            </li>
+         {% endfor %}
+      </ul>
+   </div>
+</div>

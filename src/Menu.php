@@ -45,6 +45,14 @@ class Menu extends CommonGLPI
         return __('Telephony inventory', 'telephonyinventory');
     }
 
+    /** Page de configuration du plugin, sur un onglet donné (Config::tab()). */
+    public static function configUrl(string $tab): string
+    {
+        global $CFG_GLPI;
+
+        return $CFG_GLPI['root_doc'] . '/plugins/telephonyinventory/front/config.php?tab=' . $tab;
+    }
+
     public static function getIcon(): string
     {
         return 'ti ti-phone';

@@ -48,6 +48,10 @@ final class ImportUpload
         if ((int) ($file['size'] ?? 0) > CsvReader::MAX_BYTES || (int) filesize($tmp) > CsvReader::MAX_BYTES) {
             return CsvReader::ERROR_TOO_LARGE;
         }
+        // Dit avant le contrôle du type : un fichier vide n'en a pas.
+        if ((int) filesize($tmp) === 0) {
+            return CsvReader::ERROR_EMPTY;
+        }
         $filename = basename((string) ($file['name'] ?? ''));
         $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($tmp);
         if (!self::acceptable($filename, $mime)) {

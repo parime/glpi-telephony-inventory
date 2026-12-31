@@ -79,6 +79,10 @@
         }
         message.textContent = text;
     };
+    // Forme refusée (attribut pattern) : le navigateur ne dit pas laquelle il attend, le gabarit si.
+    const reason = function (field) {
+        return (field.validity.patternMismatch && field.dataset.telephonyinventoryFormat) || field.validationMessage;
+    };
     // Le navigateur ne peut pas donner le focus à un champ d'un onglet fermé : l'envoi échouait sans rien dire.
     const reveal = function (field) {
         const pane = field.closest('.tab-pane:not(.active)');
@@ -99,7 +103,7 @@
             if (field.closest('.page-body') === null) {
                 return;
             }
-            showError(field, field.validationMessage);
+            showError(field, reason(field));
             if (!revealing) {
                 // Le premier champ refusé seulement.
                 revealing = true;
@@ -117,7 +121,7 @@
             if (field.validity.valid) {
                 clearError(field);
             } else {
-                showError(field, field.validationMessage);
+                showError(field, reason(field));
             }
         });
         document.querySelectorAll('form[data-telephonyinventory-errors]').forEach(function (form) {

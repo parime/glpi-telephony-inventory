@@ -19,12 +19,8 @@
       <div class="empty">
          <div class="empty-icon"><i class="ti ti-phone-off" aria-hidden="true"></i></div>
          <p class="empty-title">{{ __('No IPBX information for this phone yet', 'telephonyinventory') }}</p>
-         <p class="empty-subtitle text-muted">{{ __('Import the list of phones exported from your IPBX to fill in this tab.', 'telephonyinventory') }}</p>
-         {% if can_import %}
-            <div class="empty-action">
-               <a href="{{ import_url }}" class="btn btn-primary"><i class="ti ti-file-import me-1" aria-hidden="true"></i>{{ __('Import phones', 'telephonyinventory') }}</a>
-            </div>
-         {% endif %}
+         <p class="empty-subtitle text-muted">{{ __('This tab shows what your IPBX (the telephone exchange) knows about the phone: extension, addresses, firmware, last connection. It is filled in by the import.', 'telephonyinventory') }}</p>
+         {% include '@telephonyinventory/_import_action.html.twig' %}
       </div>
    {% else %}
       <div class="card">
