@@ -227,6 +227,11 @@ final class PhoneImporterTest extends IntegrationTestCase
         $this->assertSame([$absent, (int) $present->getID()], array_map('intval', array_column($overview, 'phones_id')));
         $this->assertSame([Presence::ABSENT, Presence::REGISTERED], array_column($overview, 'presence'));
 
+        $profile = $_SESSION['glpiactiveprofile'];
+        $_SESSION['glpiactiveprofile']['phone'] = 0;
+        $this->assertSame([], PhoneInventory::overview(30));
+        $_SESSION['glpiactiveprofile'] = $profile;
+
         $tab = new PhoneTab();
         $this->assertNotSame('', $tab->getTabNameForItem($present));
         ob_start();

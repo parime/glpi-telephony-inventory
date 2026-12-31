@@ -190,8 +190,8 @@ final class PhoneInventory
     }
 
     /**
-     * Postes connus du plugin, dans les entités de la session, des plus anciennement enregistrés
-     * aux plus récents (les absents d'abord).
+     * Postes connus du plugin, lisibles par la personne et dans les entités de la session, des plus
+     * anciennement enregistrés aux plus récents (les absents d'abord).
      *
      * @return list<array<string, mixed>>
      */
@@ -199,6 +199,9 @@ final class PhoneInventory
     {
         global $DB;
 
+        if (!Phone::canView()) {
+            return [];
+        }
         $now = (string) Session::getCurrentTime();
         $failing = ScheduledImport::failingSince();
         $rows = [];
@@ -213,11 +216,16 @@ final class PhoneInventory
             'INNER JOIN' => [
                 'glpi_phones' => ['ON' => [Installer::PHONES => 'phones_id', 'glpi_phones' => 'id']],
             ],
-            'WHERE'     => ['glpi_phones.is_deleted' => 0] + getEntitiesRestrictCriteria('glpi_phones'),
+            'WHERE'     => ['glpi_phones.is_deleted' => 0, 'glpi_phones.is_template' => 0]
+                + getEntitiesRestrictCriteria('glpi_phones'),
             'ORDER'     => [Installer::PHONES . '.last_registration ASC', 'glpi_phones.name ASC'],
             'LIMIT'     => $limit,
         ]);
+        $phone = new Phone();
         foreach ($iterator as $row) {
+            if (!$phone->can((int) $row['phones_id'], READ)) {
+                continue;
+            }
             $presence = Presence::of($row['last_registration'], $failing[$row['source']] ?? $now, $absentDays);
             $rows[] = $row + [
                 'url'      => Phone::getFormURLWithID((int) $row['phones_id']),

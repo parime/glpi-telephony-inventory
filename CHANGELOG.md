@@ -21,6 +21,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
     est signalé avec un lien vers ce journal.
   - **Firmware** : sans aucune version de référence, la page dit quoi saisir.
   - **Téléphones** : au-delà de 500 lignes, la page le dit et mène à la liste de GLPI.
+  - **Listes** : les mêmes contrôles d'accès pour les onglets « Téléphones », « Firmware » et « Hors réseaux connus ».
   - **Vocabulaire** : en français, « téléphone » remplace « poste » partout ; IPBX, extension, trunk et
     enregistrement SIP sont expliqués en tête de page.
 
