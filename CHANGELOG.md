@@ -7,6 +7,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-31
+
 ### Fixed
 
 - **Textes illisibles dans les palettes sombres de GLPI** (#87). Aide des formulaires, textes et boutons de
