@@ -37,6 +37,9 @@ final class PhoneSearchTest extends IntegrationTestCase
         parent::setUp();
         $_SESSION['glpiactive_entity'] = 0;
         $_SESSION['glpilist_limit'] = 50;
+        $_SESSION['glpishowallentities'] = 0;
+        $_SESSION['glpiparententities'] = [0];
+        $_SESSION['glpiparententities_string'] = "'0'";
         $this->withPluginRight(ALLSTANDARDRIGHT);
     }
 
