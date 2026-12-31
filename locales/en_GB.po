@@ -1859,3 +1859,55 @@ msgstr "Example of a file"
 #: templates/phone_tab.html.twig
 msgid "This tab shows what your IPBX (the telephone exchange) knows about the phone: extension, addresses, firmware, last connection. It is filled in by the import."
 msgstr "This tab shows what your IPBX (the telephone exchange) knows about the phone: extension, addresses, firmware, last connection. It is filled in by the import."
+
+msgid "This import can no longer be undone."
+msgstr "This import can no longer be undone."
+
+#, php-format
+msgid "Import undone: %1$d phones deleted, %2$d back to their previous values, %3$d kept."
+msgstr "Import undone: %1$d phones deleted, %2$d back to their previous values, %3$d kept."
+
+#, php-format
+msgid "Undone on %s"
+msgstr "Undone on %s"
+
+msgid "Undo this import"
+msgstr "Undo this import"
+
+#, php-format
+msgid "Undo the import: %s"
+msgstr "Undo the import: %s"
+
+#, php-format
+msgid "Phones created by this import, to be deleted for good: %d"
+msgstr "Phones created by this import, to be deleted for good: %d"
+
+#, php-format
+msgid "Phones that get their previous values back: %d. A value changed since the import is kept."
+msgstr "Phones that get their previous values back: %d. A value changed since the import is kept."
+
+#, php-format
+msgid "Phones kept as they are: %d"
+msgstr "Phones kept as they are: %d"
+
+msgid "Phone you cannot read"
+msgstr "Phone you cannot read"
+
+msgid "you do not have the right to change it"
+msgstr "you do not have the right to change it"
+
+msgid "modified or linked to something since the import"
+msgstr "modified or linked to something since the import"
+
+#, php-format
+msgid "Phones already deleted from GLPI: %d"
+msgstr "Phones already deleted from GLPI: %d"
+
+msgid "The network ports and lines added by the import are removed when nothing else uses them. Manufacturers, models and locations stay in GLPI."
+msgstr "The network ports and lines added by the import are removed when nothing else uses them. Manufacturers, models and locations stay in GLPI."
+
+msgid "If this source also has a scheduled import, its next run reads these phones again."
+msgstr "If this source also has a scheduled import, its next run reads these phones again."
+
+msgid "Confirm: undo this import"
+msgstr "Confirm: undo this import"

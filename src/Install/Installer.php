@@ -88,6 +88,9 @@ final class Installer
                 `error` varchar(64) NOT NULL DEFAULT '',
                 `details` mediumtext,
                 `date_creation` timestamp NULL DEFAULT NULL,
+                `undo_data` longtext,
+                `undo_date` timestamp NULL DEFAULT NULL,
+                `undo_users_id` int {$sign} NOT NULL DEFAULT 0,
                 PRIMARY KEY (`id`),
                 KEY `entities_id` (`entities_id`),
                 KEY `date_creation` (`date_creation`)
@@ -145,6 +148,10 @@ final class Installer
         $migration->addField(self::IMPORTS, 'automatic', "tinyint NOT NULL DEFAULT '0'", ['after' => 'source']);
         $migration->addField(self::IMPORTS, 'pending', "int NOT NULL DEFAULT '0'", ['after' => 'rejected']);
         $migration->addField(self::IMPORTS, 'error', "varchar(64) NOT NULL DEFAULT ''", ['after' => 'pending']);
+        // Annulation d'un import manuel : ce qu'il a écrit, puis qui l'a annulé et quand.
+        $migration->addField(self::IMPORTS, 'undo_data', 'longtext', ['after' => 'date_creation']);
+        $migration->addField(self::IMPORTS, 'undo_date', 'timestamp NULL DEFAULT NULL', ['after' => 'undo_data']);
+        $migration->addField(self::IMPORTS, 'undo_users_id', "int {$sign} NOT NULL DEFAULT 0", ['after' => 'undo_date']);
         $migration->executeMigration();
         ScheduledImport::register();
         Notifications::install();

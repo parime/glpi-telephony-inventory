@@ -1874,3 +1874,55 @@ msgstr "Esempio di file"
 #: templates/phone_tab.html.twig
 msgid "This tab shows what your IPBX (the telephone exchange) knows about the phone: extension, addresses, firmware, last connection. It is filled in by the import."
 msgstr "Questa scheda mostra ciò che il vostro IPBX (il centralino telefonico) sa del telefono: interno, indirizzi, firmware, ultima connessione. Si riempie con l'importazione."
+
+msgid "This import can no longer be undone."
+msgstr "Questa importazione non può più essere annullata."
+
+#, php-format
+msgid "Import undone: %1$d phones deleted, %2$d back to their previous values, %3$d kept."
+msgstr "Importazione annullata: %1$d telefoni eliminati, %2$d tornati ai valori precedenti, %3$d mantenuti."
+
+#, php-format
+msgid "Undone on %s"
+msgstr "Annullata il %s"
+
+msgid "Undo this import"
+msgstr "Annulla questa importazione"
+
+#, php-format
+msgid "Undo the import: %s"
+msgstr "Annulla l'importazione: %s"
+
+#, php-format
+msgid "Phones created by this import, to be deleted for good: %d"
+msgstr "Telefoni creati da questa importazione, da eliminare definitivamente: %d"
+
+#, php-format
+msgid "Phones that get their previous values back: %d. A value changed since the import is kept."
+msgstr "Telefoni che ritrovano i valori precedenti: %d. Un valore modificato dopo l'importazione viene mantenuto."
+
+#, php-format
+msgid "Phones kept as they are: %d"
+msgstr "Telefoni mantenuti così come sono: %d"
+
+msgid "Phone you cannot read"
+msgstr "Telefono che non può consultare"
+
+msgid "you do not have the right to change it"
+msgstr "non ha il diritto di modificarlo"
+
+msgid "modified or linked to something since the import"
+msgstr "modificato o collegato ad altro dopo l'importazione"
+
+#, php-format
+msgid "Phones already deleted from GLPI: %d"
+msgstr "Telefoni già eliminati da GLPI: %d"
+
+msgid "The network ports and lines added by the import are removed when nothing else uses them. Manufacturers, models and locations stay in GLPI."
+msgstr "Le porte di rete e le linee aggiunte dall'importazione vengono rimosse quando nient'altro le usa. Produttori, modelli e luoghi restano in GLPI."
+
+msgid "If this source also has a scheduled import, its next run reads these phones again."
+msgstr "Se questa sorgente ha anche un'importazione pianificata, la prossima esecuzione rileggerà questi telefoni."
+
+msgid "Confirm: undo this import"
+msgstr "Conferma: annulla questa importazione"

@@ -142,6 +142,9 @@
       </div>
 
    {% elseif tab == 'journal' %}
+      {% if undo %}
+         {% include '@telephonyinventory/_import_undo.html.twig' %}
+      {% endif %}
       <div class="card">
          <div class="card-header">
             <h2 class="card-title"><i class="ti ti-history me-2" aria-hidden="true"></i>{{ __('Import log', 'telephonyinventory') }}</h2>
@@ -180,6 +183,11 @@
                            {% endif %}
                         </span>
                      </div>
+                     {% if import.undo_date %}
+                        <div class="small mt-2"><i class="ti ti-arrow-back-up me-1" aria-hidden="true"></i>{{ __('Undone on %s', 'telephonyinventory')|format(import.undo_date|formatted_datetime) }}{% if import.undo_user %} - {{ import.undo_user }}{% endif %}</div>
+                     {% elseif import.can_undo %}
+                        <div class="mt-2"><a href="{{ journal_url }}&amp;undo={{ import.id }}" class="btn btn-sm btn-outline-secondary"><i class="ti ti-arrow-back-up me-1" aria-hidden="true"></i>{{ __('Undo this import', 'telephonyinventory') }}</a></div>
+                     {% endif %}
                      {% if import.error %}
                         <div class="small text-danger mt-2">{{ errors[import.error] ?? import.error }}</div>
                      {% endif %}

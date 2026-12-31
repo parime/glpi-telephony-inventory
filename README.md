@@ -19,7 +19,8 @@ deviennent des objets **Téléphone** natifs de GLPI, sans saisie à la main.
   (firmware, dernier enregistrement SIP) est dans l'onglet **IPBX** de la fiche du téléphone.
 - **Imports idempotents avec aperçu** : un téléphone est rapproché par son adresse MAC, puis par son
   numéro de série ; relancer le même import ne crée aucun doublon. Un aperçu montre ce qui sera créé
-  ou modifié avant toute écriture, et un journal garde le résultat de chaque import.
+  ou modifié avant toute écriture, et un journal garde le résultat de chaque import. Un import fait à la main s'annule
+  depuis ce journal pendant 30 jours : ce qui a été modifié depuis est gardé.
 - **Rien n'est effacé** : une valeur inconnue de la source ne remplace pas celle de GLPI, et le nom
   d'un téléphone existant n'est pas modifié. Un téléphone qui ne s'enregistre plus est **signalé absent**,
   jamais supprimé.

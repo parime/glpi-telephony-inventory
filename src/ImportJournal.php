@@ -67,6 +67,12 @@ final class ImportJournal
         return (int) $DB->insertId();
     }
 
+    /** Colonnes lues par le journal : sans la trace d'annulation, qui peut être longue. */
+    private const COLUMNS = [
+        'id', 'entities_id', 'users_id', 'source', 'automatic', 'filename', 'created', 'updated', 'unchanged',
+        'rejected', 'pending', 'error', 'details', 'date_creation', 'undo_date', 'undo_users_id',
+    ];
+
     /**
      * Derniers imports des entités de la session, du plus récent au plus ancien.
      *
@@ -78,6 +84,7 @@ final class ImportJournal
 
         $rows = [];
         $iterator = $DB->request([
+            'SELECT' => self::COLUMNS,
             'FROM'  => Installer::IMPORTS,
             'WHERE' => getEntitiesRestrictCriteria(Installer::IMPORTS),
             'ORDER' => ['date_creation DESC', 'id DESC'],
@@ -89,9 +96,14 @@ final class ImportJournal
                 'user'         => (int) $row['users_id'] > 0 ? getUserName((int) $row['users_id']) : '',
                 'entity'       => \Dropdown::getDropdownName('glpi_entities', (int) $row['entities_id']),
                 'detail_lines' => is_array($details) ? $details : [],
+                'undo_user'    => (int) $row['undo_users_id'] > 0 ? getUserName((int) $row['undo_users_id']) : '',
             ];
         }
+        $available = ImportUndo::available(array_map(static fn (array $row): int => (int) $row['id'], $rows));
 
-        return $rows;
+        return array_map(
+            static fn (array $row): array => $row + ['can_undo' => in_array((int) $row['id'], $available, true)],
+            $rows
+        );
     }
 }
