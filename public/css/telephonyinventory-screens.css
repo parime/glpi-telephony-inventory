@@ -18,6 +18,7 @@
  * visent que les pages du plugin (repérées par telephonyinventory-page.css, voir setup.php) et ses onglets sur les
  * fiches de GLPI : ni GLPI ni les autres plugins ne sont touchés. Aucune couleur fixe : les variables du
  * thème, dont seule la clarté est ajustée. Vérifiée par tests/Unit/ScreenContrastTest.php.
+ * En fin de fichier : focus visible et boutons des écrans étroits (#97).
  */
 
 /* Palettes sombres : textes secondaires repris de la couleur du texte, teintes éclaircies. */
@@ -96,4 +97,18 @@
 [data-glpi-theme-dark="1"] :is([id^="tab-GlpiPlugin_Telephonyinventory_"],
     html:has(link[href*="/telephonyinventory-page.css"]) .page-body) :is(.card.bg-info-subtle, .card.bg-secondary-subtle) {
     background-color: color-mix(in srgb, var(--tblr-primary) 18%, var(--tblr-body-bg)) !important;
+}
+
+/* Focus visible au clavier (WCAG 2.4.7 et 1.4.11). */
+:is([id^="tab-GlpiPlugin_Telephonyinventory_"],
+    html:has(link[href*="/telephonyinventory-page.css"]) .page-body) :is(a, button, input, summary, [tabindex="0"]):focus-visible {
+    outline: 2px solid var(--tblr-body-color);
+    outline-offset: 2px;
+}
+
+/* Écran de 320 px, ou zoom de 400 % (WCAG 1.4.10) : un bouton long passe à la ligne. */
+:is([id^="tab-GlpiPlugin_Telephonyinventory_"],
+    html:has(link[href*="/telephonyinventory-page.css"]) .page-body) :is(.card-footer, .card-actions) .btn {
+    max-width: 100%;
+    white-space: normal;
 }

@@ -16,7 +16,7 @@
 {# Onglets des écrans regroupés sous la seule entrée de menu du plugin (charte section 9).
    tabs : liste de {label, icon, url, active}, déjà filtrée selon les droits. #}
 {% if tabs|length > 1 %}
-<ul class="nav nav-tabs mb-3" role="tablist">
+<ul class="nav nav-tabs mb-3" role="tablist" aria-label="{{ tabs_label }}">
    {% for tab in tabs %}
       <li class="nav-item" role="presentation">
          <a class="nav-link text-body{{ tab.active ? ' active' : '' }}" href="{{ tab.url }}" role="tab"

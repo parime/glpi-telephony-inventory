@@ -22,7 +22,7 @@
    <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
    <div class="card" style="max-width: 1100px;">
       <div class="card-header">
-         <h3 class="card-title"><i class="{{ icon }} me-2"></i>{{ title }}</h3>
+         <h2 class="card-title"><i class="{{ icon }} me-2" aria-hidden="true"></i>{{ title }}</h2>
       </div>
       <div class="card-body">
          {% if unconfirmed ?? false %}{% include '@telephonyinventory/_experimental.html.twig' %}{% endif %}
@@ -34,7 +34,7 @@
             }) }}
          {% else %}
             <div class="alert alert-info mb-0">
-               <i class="ti ti-info-circle me-1"></i>{{ missing }}
+               <i class="ti ti-info-circle me-1" aria-hidden="true"></i>{{ missing }}
                {% if can_configure %}
                   <a href="{{ config_url }}" class="ms-1 text-decoration-underline">{{ __('Open the plugin settings', 'telephonyinventory') }}</a>
                {% endif %}
@@ -44,11 +44,11 @@
       {% if ready %}
          <div class="card-footer">
             <button type="submit" name="{{ prefix }}" value="1" class="btn btn-primary">
-               <i class="ti ti-eye me-1"></i>{{ __('Preview', 'telephonyinventory') }}
+               <i class="ti ti-eye me-1" aria-hidden="true"></i>{{ __('Preview', 'telephonyinventory') }}
             </button>
             {% if lines %}
                <button type="submit" name="{{ prefix }}_numbers" value="1" class="btn btn-outline-secondary">
-                  <i class="ti ti-phone-calling me-1"></i>{{ __('Preview the trunks and public numbers', 'telephonyinventory') }}
+                  <i class="ti ti-phone-calling me-1" aria-hidden="true"></i>{{ __('Preview the trunks and public numbers', 'telephonyinventory') }}
                </button>
             {% endif %}
          </div>

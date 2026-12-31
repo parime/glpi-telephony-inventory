@@ -237,6 +237,7 @@ La lecture directe de Mitel attend une contribution (matériel de test absent), 
 
 - [CHANGELOG.md](CHANGELOG.md)
 - [SECURITY.md](SECURITY.md) : signalement d'une vulnérabilité.
+- Accessibilité : [déclaration](docs/ACCESSIBILITY.md).
 
 ## Réutilisation et citation
 

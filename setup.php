@@ -97,5 +97,7 @@ function plugin_init_telephonyinventory(): void
     $PLUGIN_HOOKS[Hooks::ADD_CSS]['telephonyinventory'][] = 'css/telephonyinventory-screens.css';
     if (str_contains((string) ($_SERVER['REQUEST_URI'] ?? ''), '/telephonyinventory/front/')) {
         $PLUGIN_HOOKS[Hooks::ADD_CSS]['telephonyinventory'][] = 'css/telephonyinventory-page.css';
+        // Accessibilité (#97) : aides et erreurs reliées aux champs, tableaux larges au clavier.
+        $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['telephonyinventory'] = ['js/telephonyinventory-a11y.js'];
     }
 }

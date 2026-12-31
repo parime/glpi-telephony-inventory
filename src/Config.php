@@ -224,7 +224,7 @@ final class Config
         $current = self::load();
         foreach (IpbxSource::ALL as $source) {
             $prefix = IpbxSource::prefix($source);
-            $field = (string) array_search($prefix, self::SECRET_FIELDS, true);
+            $field = self::secretField($source);
             $secret = self::singleLine($input[$field] ?? '', 1024);
             $address = self::address($prefix, $values);
             if (!empty($input[$prefix . '_forget_secret']) || ($secret === '' && $address === '')) {
@@ -247,6 +247,12 @@ final class Config
         \Config::setConfigurationValues(self::CONTEXT, $secrets + $values);
 
         return $refused;
+    }
+
+    /** Champ du secret d'une source (IpbxSource::ALL). */
+    public static function secretField(string $source): string
+    {
+        return (string) array_search(IpbxSource::prefix($source), self::SECRET_FIELDS, true);
     }
 
     /**

@@ -15,6 +15,7 @@
  * -------------------------------------------------------------------------
  */
 
+use GlpiPlugin\Telephonyinventory\FormErrors;
 use GlpiPlugin\Telephonyinventory\ImportBusy;
 use GlpiPlugin\Telephonyinventory\ImportUpload;
 use GlpiPlugin\Telephonyinventory\IpbxError;
@@ -117,6 +118,7 @@ if ($lineSource !== '' || $requested !== []) {
     }
     $received = ImportUpload::receive(is_array($_FILES['csv_file'] ?? null) ? $_FILES['csv_file'] : []);
     if (is_string($received)) {
+        FormErrors::add('csv_file', Labels::fileErrors()[$received]);
         Session::addMessageAfterRedirect(htmlescape(Labels::fileErrors()[$received]), false, ERROR);
         Html::redirect($back);
     }

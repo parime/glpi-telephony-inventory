@@ -17,7 +17,7 @@
 {% import 'components/form/fields_macros.html.twig' as fields %}
 
 <hr />
-<h4><i class="ti ti-phone-calling me-1"></i>{{ __('Trunks and public numbers', 'telephonyinventory') }}</h4>
+<h2 class="h4"><i class="ti ti-phone-calling me-1" aria-hidden="true"></i>{{ __('Trunks and public numbers', 'telephonyinventory') }}</h2>
 <p class="text-muted">{{ note }}</p>
 {{ fields.sliderField(prefix ~ '_lines', attribute(values, prefix ~ '_lines'), __('Read the trunks and public numbers', 'telephonyinventory'), {
    'add_field_html': '<div class="form-hint">' ~ __('Adds a button to the Import tab: after a preview, each trunk and each public number becomes a line of GLPI. Read on request only, never by the scheduled import. The passwords of the trunks are never requested.', 'telephonyinventory')|e ~ '</div>',

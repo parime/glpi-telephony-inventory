@@ -19,9 +19,9 @@
 {% import 'components/form/fields_macros.html.twig' as fields %}
 
 <hr />
-<h4><i class="ti ti-calendar-repeat me-1"></i>{{ __('Scheduled import', 'telephonyinventory') }}
+<h2 class="h4"><i class="ti ti-calendar-repeat me-1" aria-hidden="true"></i>{{ __('Scheduled import', 'telephonyinventory') }}
    {% include '@telephonyinventory/_badge.html.twig' with {kind: state.enabled ? 'ok' : 'neutral', label: state.enabled ? __('Enabled', 'telephonyinventory') : __('Disabled', 'telephonyinventory')} %}
-</h4>
+</h2>
 <p class="text-muted">{{ __('GLPI reads this IPBX by itself, without preview. It only updates the IP address, firmware, SIP User-Agent and last registration of the known phones: it never renames nor deletes a phone. The result is in the import log.', 'telephonyinventory') }}</p>
 {{ fields.sliderField(prefix ~ '_auto', state.enabled ? 1 : 0, __('Import automatically', 'telephonyinventory')) }}
 {{ fields.numberField(prefix ~ '_auto_hours', state.hours, __('Every (hours)', 'telephonyinventory'), {
@@ -41,6 +41,6 @@
 {% if state.task_url %}
    <p class="small mb-0">
       {% if state.last_run %}<span class="text-muted me-2">{{ __('Last run:', 'telephonyinventory') }} {{ state.last_run|formatted_datetime }}</span>{% endif %}
-      <a href="{{ state.task_url }}"><i class="ti ti-external-link me-1"></i>{{ __('Open the automatic action', 'telephonyinventory') }}</a>
+      <a href="{{ state.task_url }}" class="text-decoration-underline"><i class="ti ti-external-link me-1" aria-hidden="true"></i>{{ __('Open the automatic action', 'telephonyinventory') }}</a>
    </p>
 {% endif %}

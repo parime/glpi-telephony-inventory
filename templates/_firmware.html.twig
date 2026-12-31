@@ -17,7 +17,7 @@
 {% set kinds = {'late': 'warning', 'up_to_date': 'ok', 'unknown': 'neutral'} %}
 {% if failing is defined and failing is not empty %}
    <div class="alert alert-warning">
-      <i class="ti ti-plug-connected-x me-1"></i>{{ __('The scheduled import of %s is failing: firmware versions may be out of date. See the import log.', 'telephonyinventory')|format(failing|join(', ')) }}
+      <i class="ti ti-plug-connected-x me-1" aria-hidden="true"></i>{{ __('The scheduled import of %s is failing: firmware versions may be out of date. See the import log.', 'telephonyinventory')|format(failing|join(', ')) }}
    </div>
 {% endif %}
 
@@ -25,7 +25,7 @@
    <div class="card">
       <div class="card-body">
          <div class="empty">
-            <div class="empty-icon"><i class="ti ti-cpu-off"></i></div>
+            <div class="empty-icon"><i class="ti ti-cpu-off" aria-hidden="true"></i></div>
             <p class="empty-title">{{ __('No phone to check yet', 'telephonyinventory') }}</p>
             <p class="empty-subtitle text-muted">{{ __('Import phones from your IPBX first, then enter the reference version of each model in the plugin settings.', 'telephonyinventory') }}</p>
          </div>
@@ -44,7 +44,7 @@
    {% if proposals is not empty %}
       <div class="card mb-3">
          <div class="card-header">
-            <h3 class="card-title"><i class="ti ti-ticket me-2"></i>{{ __('Updates to plan', 'telephonyinventory') }}</h3>
+            <h2 class="card-title"><i class="ti ti-ticket me-2" aria-hidden="true"></i>{{ __('Updates to plan', 'telephonyinventory') }}</h2>
          </div>
          <div class="list-group list-group-flush">
             {% for proposal in proposals %}
@@ -65,7 +65,7 @@
                            <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
                            <input type="hidden" name="phonemodels_id" value="{{ proposal.id }}" />
                            <button type="submit" class="btn btn-sm btn-outline-primary">
-                              <i class="ti ti-ticket me-1"></i>{{ __('Create the update ticket', 'telephonyinventory') }}
+                              <i class="ti ti-ticket me-1" aria-hidden="true"></i>{{ __('Create the update ticket', 'telephonyinventory') }}
                            </button>
                         </form>
                      {% else %}
@@ -102,9 +102,9 @@
             </select>
          </div>
          <div class="col-12 d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary"><i class="ti ti-filter me-1"></i>{{ __('Filter', 'telephonyinventory') }}</button>
+            <button type="submit" class="btn btn-primary"><i class="ti ti-filter me-1" aria-hidden="true"></i>{{ __('Filter', 'telephonyinventory') }}</button>
             <a href="{{ export_url }}{% if export_query %}?{{ export_query }}{% endif %}" class="btn btn-outline-secondary">
-               <i class="ti ti-download me-1"></i>{{ __('Export to CSV', 'telephonyinventory') }}
+               <i class="ti ti-download me-1" aria-hidden="true"></i>{{ __('Export to CSV', 'telephonyinventory') }}
             </a>
          </div>
       </div>
@@ -112,7 +112,7 @@
 
    <div class="card">
       <div class="card-header">
-         <h3 class="card-title"><i class="ti ti-cpu me-2"></i>{{ fields.firmware }}</h3>
+         <h2 class="card-title"><i class="ti ti-cpu me-2" aria-hidden="true"></i>{{ fields.firmware }}</h2>
          {% if total > rows|length %}
             <div class="card-actions text-muted small">{{ __('First %1$d of %2$d phones shown: filter, or export to CSV to get them all.', 'telephonyinventory')|format(rows|length, total) }}</div>
          {% endif %}
@@ -121,16 +121,16 @@
          <div class="card-body text-muted">{{ __('No phone matches these filters.', 'telephonyinventory') }}</div>
       {% else %}
          <div class="table-responsive">
-            <table class="table table-vcenter card-table">
+            <table class="table table-vcenter card-table" aria-label="{{ fields.firmware }}">
                <thead>
                   <tr>
-                     <th>{{ fields.name }}</th>
-                     <th>{{ fields.model }}</th>
-                     <th>{{ fields.location }}</th>
-                     <th>{{ __('Entity') }}</th>
-                     <th>{{ fields.firmware }}</th>
-                     <th>{{ __('Reference version', 'telephonyinventory') }}</th>
-                     <th>{{ __('Status') }}</th>
+                     <th scope="col">{{ fields.name }}</th>
+                     <th scope="col">{{ fields.model }}</th>
+                     <th scope="col">{{ fields.location }}</th>
+                     <th scope="col">{{ __('Entity') }}</th>
+                     <th scope="col">{{ fields.firmware }}</th>
+                     <th scope="col">{{ __('Reference version', 'telephonyinventory') }}</th>
+                     <th scope="col">{{ __('Status') }}</th>
                   </tr>
                </thead>
                <tbody>

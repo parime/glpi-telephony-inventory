@@ -86,6 +86,8 @@ final class MenuPage
         }
         $absentDays = Config::absentDays(Config::load()['absent_days']);
         $data = [
+            'page_title'  => $all[$tab][0],
+            'menu_title'  => Menu::getTypeName(),
             'tab'         => $tab,
             'tabs'        => $tabs,
             'fields'      => Labels::fields(),
@@ -219,6 +221,7 @@ final class MenuPage
             'actions'       => Labels::actions(),
             'action_badges' => Labels::actionBadges(),
             'expired'       => false,
+            'form_errors'   => FormErrors::take(),
             'freepbx_ready' => self::isReady('freepbx_url', 'freepbx_client_id', 'freepbx_client_secret'),
             'asterisk_ready' => self::isReady('asterisk_host', 'asterisk_username', 'asterisk_secret'),
             'wazo_ready'    => self::isReady('wazo_url', 'wazo_username', 'wazo_password'),

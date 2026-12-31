@@ -98,6 +98,7 @@ final class ConfigTest extends IntegrationTestCase
             $this->assertSame('', Config::load()[$field], $source);
         }
         $this->assertStringContainsString('3CX', Labels::secretRequired('3cx'));
+        $this->assertSame('threecx_client_secret', Config::secretField('3cx'));
     }
 
     public function testUninstallRemovesTheSavedValues(): void

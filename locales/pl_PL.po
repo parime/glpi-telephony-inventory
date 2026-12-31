@@ -333,6 +333,10 @@ msgstr "Działanie"
 msgid "Changes"
 msgstr "Zmiany"
 
+#: templates/_line_preview.html.twig templates/menu.html.twig
+msgid "replaced by"
+msgstr "zastąpione przez"
+
 msgid "Confirm the import"
 msgstr "Potwierdź import"
 
