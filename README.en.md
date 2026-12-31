@@ -156,8 +156,8 @@ An update never changes rights already set.
   Notifications, type "IPBX import"). The automatic actions of GLPI must be running (preferably from
   the system cron).
 - Phone form, **IPBX** tab: extension, addresses, firmware, last SIP registration and presence.
-- **Assets > Phones**: "(IPBX)" columns and criteria to add to the GLPI list (extension, MAC address, IP
-  address, firmware, SIP User-Agent, source, last SIP registration), to filter, sort and export. In the
+- **Assets > Phones**: "Telephony inventory" columns and criteria to add to the GLPI list (extension,
+  MAC address, IP address, firmware, SIP User-Agent, source, last SIP registration), to filter, sort and export. In the
   **Phones** tab of the plugin, the **See the absent phones in the phone list** button opens this list
   already filtered.
 - **IP address and firmware kept up to date in the phone** (Setup > Plugins > Telephony inventory,

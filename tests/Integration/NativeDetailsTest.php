@@ -60,7 +60,10 @@ final class NativeDetailsTest extends IntegrationTestCase
         return PhoneInventory::phoneForMac(self::MAC);
     }
 
-    /** @return list<string> adresses IP du téléphone */
+    /**
+     * @phpstan-impure
+     * @return list<string> adresses IP du téléphone
+     */
     private static function ips(int $phonesId): array
     {
         $rows = (new IPAddress())->find(['mainitemtype' => Phone::class, 'mainitems_id' => $phonesId, 'is_deleted' => 0]);
@@ -70,7 +73,10 @@ final class NativeDetailsTest extends IntegrationTestCase
         return $names;
     }
 
-    /** @return list<string> versions des composants « Firmware » du téléphone */
+    /**
+     * @phpstan-impure
+     * @return list<string> versions des composants « Firmware » du téléphone
+     */
     private static function firmwares(int $phonesId): array
     {
         global $DB;
@@ -93,6 +99,16 @@ final class NativeDetailsTest extends IntegrationTestCase
         $ports = (new NetworkPort())->find(['itemtype' => Phone::class, 'items_id' => $phonesId]);
 
         return (int) reset($ports)['id'];
+    }
+
+    private function editIp(int $phonesId, string $ip): void
+    {
+        $address = (new IPAddress())->find(['mainitemtype' => Phone::class, 'mainitems_id' => $phonesId]);
+        $address = reset($address);
+        $this->assertIsArray($address);
+        $this->assertTrue((new IPAddress())->update([
+            'id' => $address['id'], 'itemtype' => NetworkName::class, 'items_id' => $address['items_id'], 'name' => $ip,
+        ]));
     }
 
     public function testNothingIsWrittenWhileTheSettingIsOff(): void
@@ -136,15 +152,21 @@ final class NativeDetailsTest extends IntegrationTestCase
         $this->assertSame([['192.0.2.2'], ['1.0']], [self::ips($id), self::firmwares($id)]);
     }
 
+    public function testAnAddressEditedBeforeTheSettingWasTurnedOnIsKept(): void
+    {
+        $this->turn('0');
+        $id = $this->import('192.0.2.1', '');
+        $this->editIp($id, '198.51.100.8');
+
+        $this->turn('1');
+        $this->import('192.0.2.2', '');
+        $this->assertSame(['198.51.100.8'], self::ips($id));
+    }
+
     public function testValuesTypedByHandAreKept(): void
     {
         $id = $this->import('192.0.2.1', '1.0');
-        $address = (new IPAddress())->find(['mainitemtype' => Phone::class, 'mainitems_id' => $id]);
-        $address = reset($address);
-        $this->assertTrue((new IPAddress())->update([
-            'id' => $address['id'], 'itemtype' => NetworkName::class, 'items_id' => $address['items_id'],
-            'name' => '198.51.100.7',
-        ]));
+        $this->editIp($id, '198.51.100.7');
         // Composant du plugin retiré, remplacé à la main.
         $links = new Item_DeviceFirmware();
         $this->assertTrue($links->deleteByCriteria(['itemtype' => Phone::class, 'items_id' => $id], true));

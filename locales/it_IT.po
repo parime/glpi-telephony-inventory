@@ -1800,10 +1800,6 @@ msgstr ""
 msgid "project issues"
 msgstr "issue del progetto"
 
-#, php-format
-msgid "%s (IPBX)"
-msgstr "%s (centralino IP)"
-
 msgid "Keep the IP address and firmware up to date in the GLPI phone"
 msgstr "Mantieni aggiornati indirizzo IP e firmware nel telefono di GLPI"
 

@@ -60,9 +60,11 @@ final class PhoneSearch
                 'id'            => $id,
                 'table'         => Installer::PHONES,
                 'field'         => $field,
-                // Le groupe n'est pas rappelé dans l'en-tête d'une colonne : l'origine est dans le nom.
-                'name'          => sprintf(__('%s (IPBX)', 'telephonyinventory'), $label),
+                // GLPI fait précéder le nom de la colonne par celui du groupe : « Inventaire téléphonie - … ».
+                'name'          => $label,
                 'datatype'      => $datatype,
+                // Table sans classe d'élément : GLPI 12 refuse d'afficher une colonne dont il ignore le type.
+                'itemtype'      => Phone::class,
                 'massiveaction' => false,
                 'joinparams'    => ['jointype' => 'child'],
             ];

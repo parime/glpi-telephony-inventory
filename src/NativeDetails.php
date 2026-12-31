@@ -24,6 +24,7 @@ use Dropdown;
 use GlpiPlugin\Telephonyinventory\Install\Installer;
 use IPAddress;
 use Item_DeviceFirmware;
+use Log;
 use NetworkName;
 use NetworkPort;
 use Phone;
@@ -109,25 +110,41 @@ final class NativeDetails
         $addresses = (new IPAddress())->find([
             'itemtype' => NetworkName::class, 'items_id' => $nameId, 'is_deleted' => 0,
         ]);
+        $written = (string) $known['written_ip'];
+        // Avant ce réglage, le plugin ne notait pas l'adresse posée à la création du port : elle est encore
+        // la sienne si le port est le sien (ou l'adresse, la dernière lue) et que personne ne l'a changée.
+        $first = reset($addresses);
+        if (
+            $written === '' && $first !== false && count($addresses) === 1
+            && ($first['name'] === $previousIp || $port['name'] === self::PORT_NAME) && !self::editedByHand($nameId)
+        ) {
+            $written = (string) $first['name'];
+        }
         if (in_array($record->ip, array_column($addresses, 'name'), true)) {
-            return null;
+            return $written === $record->ip && $known['written_ip'] === '' ? $written : null;
         }
         $input = ['itemtype' => NetworkName::class, 'items_id' => $nameId, 'name' => $record->ip];
         if ($addresses === []) {
             return (new IPAddress())->add($input) ? $record->ip : null;
         }
-        $written = (string) $known['written_ip'];
         foreach ($addresses as $address) {
-            // Avant ce réglage, le plugin ne notait pas l'adresse posée à la création du port.
-            $ours = $written !== ''
-                ? $address['name'] === $written
-                : count($addresses) === 1 && ($address['name'] === $previousIp || $port['name'] === self::PORT_NAME);
-            if ($ours && !$address['is_dynamic']) {
+            if ($address['name'] === $written && !$address['is_dynamic']) {
                 return (new IPAddress())->update(['id' => $address['id']] + $input) ? $record->ip : null;
             }
         }
 
         return null;
+    }
+
+    /** Adresse modifiée ou retirée dans GLPI, d'après l'historique du nom de réseau. */
+    private static function editedByHand(int $networkNamesId): bool
+    {
+        return countElementsInTable('glpi_logs', [
+            'itemtype'      => NetworkName::class,
+            'items_id'      => $networkNamesId,
+            'itemtype_link' => IPAddress::class,
+            'linked_action' => [Log::HISTORY_UPDATE_SUBITEM, Log::HISTORY_DELETE_SUBITEM],
+        ]) > 0;
     }
 
     /** @return ?int composant écrit (glpi_items_devicefirmwares), null si rien n'est écrit */

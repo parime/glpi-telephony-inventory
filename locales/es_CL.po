@@ -1798,10 +1798,6 @@ msgstr ""
 msgid "project issues"
 msgstr "incidencias del proyecto"
 
-#, php-format
-msgid "%s (IPBX)"
-msgstr "%s (centralita IP)"
-
 msgid "Keep the IP address and firmware up to date in the GLPI phone"
 msgstr "Mantener actualizados la dirección IP y el firmware en el teléfono de GLPI"
 

@@ -904,11 +904,6 @@ msgstr ""
 msgid "Phones to confirm"
 msgstr ""
 
-#: src/PhoneSearch.php:64
-#, php-format
-msgid "%s (IPBX)"
-msgstr ""
-
 #: src/PhoneTab.php:39 templates/phone_tab.html.twig
 msgid "IPBX"
 msgstr ""

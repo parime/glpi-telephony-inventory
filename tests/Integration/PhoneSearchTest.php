@@ -40,7 +40,10 @@ final class PhoneSearchTest extends IntegrationTestCase
         $this->withPluginRight(ALLSTANDARDRIGHT);
     }
 
-    /** @param array<string, mixed> $params @return array<int, array<string, mixed>> lignes par téléphone */
+    /**
+     * @param array<int|string, mixed> $params
+     * @return array<int, array<string, mixed>> lignes par téléphone
+     */
     private static function search(array $params): array
     {
         $data = SearchEngine::getData(Phone::class, ['reset' => 'reset', 'start' => 0] + $params);
