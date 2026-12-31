@@ -19,7 +19,7 @@ jobs:
   # lourds ne tournent pas ; un job à matrice exigé sous son nom développé passe en vert sans rien
   # lancer. Push, nuit, lancement manuel, publication, tout autre fichier : tout tourne.
   changes:
-    uses: parime/glpi-plugin-security/.github/workflows/changes.yml@v1.19.0
+    uses: parime/glpi-plugin-security/.github/workflows/changes.yml@v1.20.0
 
   lint:
     name: "Syntaxe PHP ${{ matrix.php }}"
@@ -64,8 +64,8 @@ jobs:
           - glpi: "12"
             image: glpi/glpi:12.0.1
     steps:
-      # Images tirées avant usage, avec miroir et relances (glpi-plugin-security v1.19.0).
-      - uses: parime/glpi-plugin-security/.github/actions/docker-pull@04824344f1f02ea3a7b3dad25d94a617818acad6 # v1.19.0
+      # Images tirées avant usage, avec miroir et relances (glpi-plugin-security v1.20.0).
+      - uses: parime/glpi-plugin-security/.github/actions/docker-pull@9e0766926771644d97a2a2f85d074eac52fce9ec # v1.20.0
         with:
           images: ${{ matrix.image }}
 
@@ -177,7 +177,7 @@ jobs:
     needs: integration
     if: ${{ !cancelled() && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') }}
     # Même version que security.yml.
-    uses: parime/glpi-plugin-security/.github/workflows/sonar.yml@v1.19.0
+    uses: parime/glpi-plugin-security/.github/workflows/sonar.yml@v1.20.0
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     with:

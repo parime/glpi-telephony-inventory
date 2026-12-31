@@ -235,4 +235,4 @@ jobs:
       contents: write
       actions: read
       checks: read
-    uses: parime/glpi-plugin-security/.github/workflows/quality-report.yml@v1.19.0
+    uses: parime/glpi-plugin-security/.github/workflows/quality-report.yml@v1.20.0
