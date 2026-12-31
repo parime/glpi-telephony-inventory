@@ -260,7 +260,7 @@
                         {% for rejected in refused %}
                            <tr>
                               <td>{{ rejected.line }}</td>
-                              <td><code>{{ rejected.value }}</code></td>
+                              <td>{% if rejected.value %}<code>{{ rejected.value }}</code>{% endif %}</td>
                               <td>{% include '@telephonyinventory/_badge.html.twig' with {kind: 'danger', label: actions['refused']} %}</td>
                               <td class="small text-danger">{{ reasons[rejected.reason] }}</td>
                            </tr>
