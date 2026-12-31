@@ -127,11 +127,11 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2 (SHA pinned)
         with:
           name: archive
-      # Commit de l'étiquette v1.19.0 de glpi-plugin-security, comme le job integration de ci.yml.
+      # Commit de l'étiquette v1.20.0 de glpi-plugin-security, comme le job integration de ci.yml.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (SHA pinned)
         with:
           repository: parime/glpi-plugin-security
-          ref: 04824344f1f02ea3a7b3dad25d94a617818acad6 # v1.19.0
+          ref: 9e0766926771644d97a2a2f85d074eac52fce9ec # v1.20.0
           path: security
           persist-credentials: false
       - name: "GLPI officiel (MariaDB, auto-installation)"
