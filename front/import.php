@@ -67,7 +67,7 @@ if (isset($_POST['undo_import'])) {
     }
     $kept = $counts[ImportUndo::KEEP_MODIFIED] + $counts[ImportUndo::KEEP_DENIED];
     Session::addMessageAfterRedirect(htmlescape(sprintf(
-        __('Import undone: %1$d phones deleted, %2$d back to their previous values, %3$d kept.', 'telephonyinventory'),
+        __('Import undone. Phones deleted: %1$d; back to their previous values: %2$d; kept: %3$d.', 'telephonyinventory'),
         $counts[ImportUndo::DELETE],
         $counts[ImportUndo::RESTORE],
         $kept

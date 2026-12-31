@@ -1877,8 +1877,8 @@ msgid "This import can no longer be undone."
 msgstr "Esta importación ya no se puede deshacer."
 
 #, php-format
-msgid "Import undone: %1$d phones deleted, %2$d back to their previous values, %3$d kept."
-msgstr "Importación deshecha: %1$d teléfonos eliminados, %2$d con sus valores anteriores, %3$d conservados."
+msgid "Import undone. Phones deleted: %1$d; back to their previous values: %2$d; kept: %3$d."
+msgstr "Importación deshecha. Teléfonos eliminados: %1$d; con sus valores anteriores: %2$d; conservados: %3$d."
 
 #, php-format
 msgid "Undone on %s"

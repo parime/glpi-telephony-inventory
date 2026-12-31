@@ -1876,8 +1876,8 @@ msgid "This import can no longer be undone."
 msgstr "Esta importação não pode mais ser desfeita."
 
 #, php-format
-msgid "Import undone: %1$d phones deleted, %2$d back to their previous values, %3$d kept."
-msgstr "Importação desfeita: %1$d telefones excluídos, %2$d de volta aos valores anteriores, %3$d mantidos."
+msgid "Import undone. Phones deleted: %1$d; back to their previous values: %2$d; kept: %3$d."
+msgstr "Importação desfeita. Telefones excluídos: %1$d; de volta aos valores anteriores: %2$d; mantidos: %3$d."
 
 #, php-format
 msgid "Undone on %s"
