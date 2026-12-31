@@ -18,6 +18,7 @@
 use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Telephonyinventory\Config;
 use GlpiPlugin\Telephonyinventory\FirmwareReference;
+use GlpiPlugin\Telephonyinventory\FormErrors;
 use GlpiPlugin\Telephonyinventory\Labels;
 use GlpiPlugin\Telephonyinventory\Menu;
 use GlpiPlugin\Telephonyinventory\PhoneMakers;
@@ -32,22 +33,19 @@ if (isset($_POST['update'])) {
     // CSRF contrôlé par GLPI avant cette page : jeton _glpi_csrf_token sous GLPI 11, en-têtes
     // Origin et Sec-Fetch-Site sous GLPI 12. Valeurs validées par Config::save().
     foreach (Config::save($_POST) as $source) {
+        FormErrors::add(Config::secretField($source), Labels::secretRequired($source));
         Session::addMessageAfterRedirect(htmlescape(Labels::secretRequired($source)), false, ERROR);
     }
     ScheduledImport::saveSettings($_POST);
     if (Config::ranges($_POST['remote_ranges'] ?? '')['refused'] > 0) {
-        Session::addMessageAfterRedirect(
-            htmlescape(__('Some remote work ranges are not valid and were not saved.', 'telephonyinventory')),
-            false,
-            WARNING
-        );
+        $message = __('Some remote work ranges are not valid and were not saved.', 'telephonyinventory');
+        FormErrors::add('remote_ranges', $message);
+        Session::addMessageAfterRedirect(htmlescape($message), false, WARNING);
     }
     if (PhoneMakers::custom((string) ($_POST['phone_prefixes'] ?? ''))['refused'] > 0) {
-        Session::addMessageAfterRedirect(
-            htmlescape(__('Some MAC prefixes are not valid and were not saved.', 'telephonyinventory')),
-            false,
-            WARNING
-        );
+        $message = __('Some MAC prefixes are not valid and were not saved.', 'telephonyinventory');
+        FormErrors::add('phone_prefixes', $message);
+        Session::addMessageAfterRedirect(htmlescape($message), false, WARNING);
     }
     $refused = FirmwareReference::save(is_array($_POST['firmware'] ?? null) ? $_POST['firmware'] : []);
     foreach (array_filter($refused) as $reason => $count) {
@@ -63,8 +61,11 @@ $values = Config::forDisplay();
 $pluginVersion = (new PluginVersion('telephonyinventory', 'parime/glpi-telephony-inventory', PLUGIN_TELEPHONYINVENTORY_VERSION))
     ->status($values['version_check'] === '1');
 
-Html::header(Menu::getTypeName(), '', 'config', 'plugin');
+$title = __('Setup') . ' - ' . Menu::getTypeName();
+Html::header($title, '', 'config', 'plugin');
 TemplateRenderer::getInstance()->display('@telephonyinventory/config.html.twig', [
+    'page_title'     => $title,
+    'form_errors'    => FormErrors::take(),
     'values'         => $values,
     'scheduled'      => ScheduledImport::forDisplay(),
     'phone_makers'   => PhoneMakers::registry(),

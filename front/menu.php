@@ -27,6 +27,6 @@ Session::checkRight(Menu::RIGHTNAME, READ);
 $tab = MenuPage::tab((string) ($_GET['tab'] ?? ''));
 $data = MenuPage::data($tab, $tab === MenuPage::TAB_IMPORT ? (string) ($_GET['preview'] ?? '') : '', $_GET);
 
-Html::header(Menu::getTypeName(), '', 'assets', Menu::class);
+Html::header($data['page_title'] . ' - ' . $data['menu_title'], '', 'assets', Menu::class);
 TemplateRenderer::getInstance()->display('@telephonyinventory/menu.html.twig', $data);
 Html::footer();

@@ -16,10 +16,10 @@
 {# Réglages des téléphones repérés dans l'inventaire réseau (#49), section de l'onglet Général : la
    barre d'onglets de la configuration en compte déjà sept. #}
 {% import 'components/form/fields_macros.html.twig' as fields %}
-<h3 class="mt-4"><i class="ti ti-radar-2 me-1"></i>{{ __('Phones found in the network inventory', 'telephonyinventory') }}</h3>
+<h2 class="h3 mt-4" id="telephonyinventory-makers-title"><i class="ti ti-radar-2 me-1" aria-hidden="true"></i>{{ __('Phones found in the network inventory', 'telephonyinventory') }}</h2>
 <p class="text-muted">{{ __('The Import tab of Assets > Telephony inventory lists the unmanaged assets of GLPI whose MAC address starts with a prefix of these manufacturers. Nothing is downloaded: the prefixes come with the plugin, from the public registry of the IEEE (standards-oui.ieee.org) of %s.', 'telephonyinventory')|format(phone_makers.date) }}</p>
 <input type="hidden" name="phone_makers[]" value="" />
-<div class="row mb-3">
+<div class="row mb-3" role="group" aria-labelledby="telephonyinventory-makers-title" aria-describedby="telephonyinventory-makers-hint">
    {% for maker in phone_makers.makers %}
       <div class="col-12 col-md-6 col-lg-4 mb-2">
          <label class="form-check mb-0">
@@ -30,12 +30,12 @@
          </label>
          <details class="small text-muted ms-4">
             <summary>{{ __('%d prefixes', 'telephonyinventory')|format(maker.prefixes|length) }}</summary>
-            <div class="text-break" style="max-height: 120px; overflow: auto;">{{ maker.prefixes|join(' ') }}</div>
+            <div class="text-break" style="max-height: 120px; overflow: auto;" tabindex="0" role="group" aria-label="{{ maker.name }}">{{ maker.prefixes|join(' ') }}</div>
          </details>
       </div>
    {% endfor %}
 </div>
-<p class="form-hint">{{ __('"To check": the manufacturer also makes switches, Wi-Fi access points or gateways with the same prefixes. Untick it if it only fills the list with other devices.', 'telephonyinventory') }}</p>
+<p class="form-hint" id="telephonyinventory-makers-hint">{{ __('"To check": the manufacturer also makes switches, Wi-Fi access points or gateways with the same prefixes. Untick it if it only fills the list with other devices.', 'telephonyinventory') }}</p>
 {{ fields.textareaField('phone_prefixes', values.phone_prefixes, __('Other MAC prefixes', 'telephonyinventory'), {
    'add_field_html': '<div class="form-hint">' ~ __('One per line: the prefix, then the name of the manufacturer, such as "00:00:5E Example". 6, 7 or 9 hexadecimal digits. To keep only some prefixes of a manufacturer, untick it and copy them here.', 'telephonyinventory')|e ~ '</div>',
 }) }}

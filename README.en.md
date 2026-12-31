@@ -228,6 +228,7 @@ Reading Mitel directly awaits a contribution (no test hardware), see issue #26.
 
 - [CHANGELOG.md](CHANGELOG.md) (in French)
 - [SECURITY.md](SECURITY.md): reporting a vulnerability.
+- Accessibility: [statement](docs/ACCESSIBILITY.en.md).
 
 ## Reuse and citation
 

@@ -18,12 +18,12 @@
    <div class="card">
       <div class="card-body">
          <div class="empty">
-            <div class="empty-icon"><i class="ti ti-phone-calling"></i></div>
+            <div class="empty-icon"><i class="ti ti-phone-calling" aria-hidden="true"></i></div>
             <p class="empty-title">{{ __('No trunk or public number yet', 'telephonyinventory') }}</p>
             <p class="empty-subtitle text-muted">{{ __('Read them from your IPBX: the Import tab has a button for each source where this option is on.', 'telephonyinventory') }}</p>
             {% if can_import %}
                <div class="empty-action">
-                  <a href="{{ import_tab_url }}" class="btn btn-primary"><i class="ti ti-file-import me-1"></i>{{ __('Open the Import tab', 'telephonyinventory') }}</a>
+                  <a href="{{ import_tab_url }}" class="btn btn-primary"><i class="ti ti-file-import me-1" aria-hidden="true"></i>{{ __('Open the Import tab', 'telephonyinventory') }}</a>
                </div>
             {% endif %}
          </div>
@@ -64,21 +64,21 @@
             </div>
          {% endfor %}
          <div class="col-12 d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary"><i class="ti ti-filter me-1"></i>{{ __('Filter', 'telephonyinventory') }}</button>
+            <button type="submit" class="btn btn-primary"><i class="ti ti-filter me-1" aria-hidden="true"></i>{{ __('Filter', 'telephonyinventory') }}</button>
             <a href="{{ export_url }}{% if export_query %}?{{ export_query }}{% endif %}" class="btn btn-outline-secondary">
-               <i class="ti ti-download me-1"></i>{{ __('Export to CSV', 'telephonyinventory') }}
+               <i class="ti ti-download me-1" aria-hidden="true"></i>{{ __('Export to CSV', 'telephonyinventory') }}
             </a>
          </div>
       </div>
    </form>
 
    {% for limit in limits %}
-      <div class="alert alert-info"><i class="ti ti-info-circle me-1"></i>{{ limit }}</div>
+      <div class="alert alert-info"><i class="ti ti-info-circle me-1" aria-hidden="true"></i>{{ limit }}</div>
    {% endfor %}
 
    <div class="card">
       <div class="card-header">
-         <h3 class="card-title"><i class="ti ti-phone-calling me-2"></i>{{ __('Trunks and public numbers', 'telephonyinventory') }}</h3>
+         <h2 class="card-title"><i class="ti ti-phone-calling me-2" aria-hidden="true"></i>{{ __('Trunks and public numbers', 'telephonyinventory') }}</h2>
          {% if total > rows|length %}
             <div class="card-actions text-muted small">{{ __('First %1$d of %2$d lines shown: filter, or export to CSV to get them all.', 'telephonyinventory')|format(rows|length, total) }}</div>
          {% endif %}
@@ -87,18 +87,18 @@
          <div class="card-body text-muted">{{ __('No line matches these filters.', 'telephonyinventory') }}</div>
       {% else %}
          <div class="table-responsive">
-            <table class="table table-vcenter card-table">
+            <table class="table table-vcenter card-table" aria-label="{{ __('Trunks and public numbers', 'telephonyinventory') }}">
                <thead>
                   <tr>
-                     <th>{{ line_fields.name }}</th>
-                     <th>{{ __('Status') }}</th>
-                     <th>{{ line_fields.operator }}</th>
-                     <th>{{ line_fields.trunk }}</th>
-                     <th>{{ line_fields.destination }}</th>
-                     <th>{{ line_fields.user }}</th>
-                     <th>{{ _n('Contract', 'Contracts', 2) }}</th>
-                     <th>{{ __('Entity') }}</th>
-                     <th>{{ line_fields.source }}</th>
+                     <th scope="col">{{ line_fields.name }}</th>
+                     <th scope="col">{{ __('Status') }}</th>
+                     <th scope="col">{{ line_fields.operator }}</th>
+                     <th scope="col">{{ line_fields.trunk }}</th>
+                     <th scope="col">{{ line_fields.destination }}</th>
+                     <th scope="col">{{ line_fields.user }}</th>
+                     <th scope="col">{{ _n('Contract', 'Contracts', 2) }}</th>
+                     <th scope="col">{{ __('Entity') }}</th>
+                     <th scope="col">{{ line_fields.source }}</th>
                   </tr>
                </thead>
                <tbody>

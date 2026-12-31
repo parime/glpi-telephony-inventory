@@ -17,14 +17,14 @@
    gérés à convertir, puis aperçu (lecture seule, en GET), puis confirmation (POST, front/import.php). #}
 <div class="card mb-3" id="telephonyinventory-network-phones">
    <div class="card-header">
-      <h3 class="card-title"><i class="ti ti-radar-2 me-2"></i>{{ __('Phones found in the network inventory', 'telephonyinventory') }}</h3>
+      <h2 class="card-title"><i class="ti ti-radar-2 me-2" aria-hidden="true"></i>{{ __('Phones found in the network inventory', 'telephonyinventory') }}</h2>
    </div>
    <div class="card-body">
       <p class="text-muted mb-2">{{ __('Unmanaged assets of GLPI whose MAC address starts with a prefix of an IP phone manufacturer. Choose the ones that are phones and preview: nothing is converted before you confirm.', 'telephonyinventory') }}</p>
       <div class="alert alert-info mb-0">
-         <i class="ti ti-info-circle me-1"></i>{{ __('A MAC prefix gives the manufacturer of the network card, not the type of device. Manufacturers marked "To check" also make switches, Wi-Fi access points or gateways: make sure that the device is a phone.', 'telephonyinventory') }}
+         <i class="ti ti-info-circle me-1" aria-hidden="true"></i>{{ __('A MAC prefix gives the manufacturer of the network card, not the type of device. Manufacturers marked "To check" also make switches, Wi-Fi access points or gateways: make sure that the device is a phone.', 'telephonyinventory') }}
          {% if can_configure %}
-            <a href="{{ config_url }}" class="ms-1">{{ __('Open the plugin settings', 'telephonyinventory') }}</a>
+            <a href="{{ config_url }}" class="ms-1 text-decoration-underline">{{ __('Open the plugin settings', 'telephonyinventory') }}</a>
          {% endif %}
       </div>
    </div>
@@ -36,13 +36,13 @@
       <form method="post" action="{{ import_url }}" id="telephonyinventory-network-confirm">
          <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
          <div class="table-responsive">
-            <table class="table table-vcenter card-table">
+            <table class="table table-vcenter card-table" aria-label="{{ __('Phones found in the network inventory', 'telephonyinventory') }}">
                <thead>
                   <tr>
-                     <th>{{ __('Line', 'telephonyinventory') }}</th>
-                     <th>{{ __('Unmanaged asset', 'telephonyinventory') }}</th>
-                     <th>{{ __('Action', 'telephonyinventory') }}</th>
-                     <th>{{ __('Changes', 'telephonyinventory') }}</th>
+                     <th scope="col">{{ __('Line', 'telephonyinventory') }}</th>
+                     <th scope="col">{{ __('Unmanaged asset', 'telephonyinventory') }}</th>
+                     <th scope="col">{{ __('Action', 'telephonyinventory') }}</th>
+                     <th scope="col">{{ __('Changes', 'telephonyinventory') }}</th>
                   </tr>
                </thead>
                <tbody>
@@ -51,7 +51,7 @@
                         <td>{{ plan.line }}</td>
                         <td>
                            {% if plan.device %}
-                              <a href="{{ plan.device.url }}">{{ plan.device.name ?: plan.device.mac }}</a>
+                              <a href="{{ plan.device.url }}" class="text-decoration-underline">{{ plan.device.name ?: plan.device.mac }}</a>
                               <div class="small text-muted"><code>{{ plan.device.mac }}</code> - {{ plan.device.entity }}</div>
                            {% endif %}
                         </td>
@@ -59,7 +59,7 @@
                            {% if plan.reason == '' %}<input type="hidden" name="devices[{{ plan.id }}]" value="{{ plan.expected }}" />{% endif %}
                            {% include '@telephonyinventory/_badge.html.twig' with {kind: {'convert': 'info', 'complete': 'warning'}[plan.action] ?? 'danger', label: network.actions[plan.action]} %}
                            {% if plan.reason %}<div class="small text-danger">{{ reasons[plan.reason] }}</div>{% endif %}
-                           {% if plan.phone_url %}<div class="small"><a href="{{ plan.phone_url }}">{{ plan.phone_name ?: plan.device.mac }}</a></div>{% endif %}
+                           {% if plan.phone_url %}<div class="small"><a href="{{ plan.phone_url }}" class="text-decoration-underline">{{ plan.phone_name ?: plan.device.mac }}</a></div>{% endif %}
                            {% if plan.device and plan.device.generalist and plan.reason == '' %}
                               <div class="mt-1">{% include '@telephonyinventory/_badge.html.twig' with {kind: 'warning', label: __('To check', 'telephonyinventory')} %}</div>
                            {% endif %}
@@ -81,17 +81,17 @@
          </div>
          <div class="card-footer d-flex flex-wrap align-items-center gap-2">
             {% if accepted is not empty %}
-               <button type="submit" name="network_convert" value="1" class="btn btn-primary"><i class="ti ti-check me-1"></i>{{ __('Confirm the conversion', 'telephonyinventory') }}</button>
+               <button type="submit" name="network_convert" value="1" class="btn btn-primary"><i class="ti ti-check me-1" aria-hidden="true"></i>{{ __('Confirm the conversion', 'telephonyinventory') }}</button>
                <span class="text-muted small">{{ __('The unmanaged assets are replaced by the phones.', 'telephonyinventory') }}</span>
             {% endif %}
-            <a href="{{ menu_url }}?tab=import" class="btn btn-outline-secondary"><i class="ti ti-x me-1"></i>{{ __('Cancel') }}</a>
+            <a href="{{ menu_url }}?tab=import" class="btn btn-outline-secondary"><i class="ti ti-x me-1" aria-hidden="true"></i>{{ __('Cancel') }}</a>
          </div>
       </form>
 
    {% elseif network.rows is empty %}
       <div class="card-body border-top">
          <div class="empty">
-            <div class="empty-icon"><i class="ti ti-radar-off"></i></div>
+            <div class="empty-icon"><i class="ti ti-radar-off" aria-hidden="true"></i></div>
             <p class="empty-title">{{ __('No phone to convert', 'telephonyinventory') }}</p>
             <p class="empty-subtitle text-muted">{{ __('No unmanaged asset that you can see has a prefix of the list. The network discovery of GLPI fills in the unmanaged assets.', 'telephonyinventory') }}</p>
          </div>
@@ -104,24 +104,27 @@
             <div class="card-body border-top text-muted py-2">{{ __('Only the first %d devices are shown.', 'telephonyinventory')|format(network.limit) }}</div>
          {% endif %}
          <div class="table-responsive" style="max-height: 480px;">
-            <table class="table table-vcenter card-table">
+            <table class="table table-vcenter card-table" aria-label="{{ __('Phones found in the network inventory', 'telephonyinventory') }}">
                <thead>
                   <tr>
-                     <th class="w-1"><input type="checkbox" class="form-check-input" id="telephonyinventory-network-all" aria-label="{{ __('Select all', 'telephonyinventory') }}" /></th>
-                     <th>{{ __('Unmanaged asset', 'telephonyinventory') }}</th>
-                     <th>{{ fields.manufacturer }}</th>
-                     <th>{{ fields.mac }}</th>
-                     <th>{{ fields.ip }}</th>
-                     <th>{{ __('Switch port', 'telephonyinventory') }}</th>
-                     <th>{{ __('Entity') }}</th>
-                     <th>{{ __('Last seen', 'telephonyinventory') }}</th>
+                     <th scope="col" class="w-1"><input type="checkbox" class="form-check-input" id="telephonyinventory-network-all" aria-label="{{ __('Select all', 'telephonyinventory') }}" /></th>
+                     <th scope="col">{{ __('Unmanaged asset', 'telephonyinventory') }}</th>
+                     <th scope="col">{{ fields.manufacturer }}</th>
+                     <th scope="col">{{ fields.mac }}</th>
+                     <th scope="col">{{ fields.ip }}</th>
+                     <th scope="col">{{ __('Switch port', 'telephonyinventory') }}</th>
+                     <th scope="col">{{ __('Entity') }}</th>
+                     <th scope="col">{{ __('Last seen', 'telephonyinventory') }}</th>
                   </tr>
                </thead>
                <tbody>
                   {% for row in network.rows %}
                      <tr>
-                        <td><input type="checkbox" class="form-check-input" name="devices[]" value="{{ row.id }}" aria-label="{{ row.name ?: row.mac }}"{% if not row.can_update %} disabled title="{{ reasons['no_device_right'] }}"{% endif %} /></td>
-                        <td><a href="{{ row.url }}">{{ row.name ?: row.mac }}</a></td>
+                        <td><input type="checkbox" class="form-check-input" name="devices[]" value="{{ row.id }}" aria-label="{{ row.name ?: row.mac }}"{% if not row.can_update %} disabled{% endif %} /></td>
+                        <td>
+                           <a href="{{ row.url }}" class="text-decoration-underline">{{ row.name ?: row.mac }}</a>
+                           {% if not row.can_update %}<div class="small text-muted">{{ reasons['no_device_right'] }}</div>{% endif %}
+                        </td>
                         <td>
                            {{ row.maker ?: __('Prefix added in the settings', 'telephonyinventory') }}
                            {% if row.generalist %}{% include '@telephonyinventory/_badge.html.twig' with {kind: 'warning', label: __('To check', 'telephonyinventory')} %}{% endif %}
@@ -130,7 +133,7 @@
                         <td>{{ row.ips|join(', ') }}</td>
                         <td>
                            {% for switch in row.switches %}
-                              <div><a href="{{ switch.url }}">{{ switch.name }}</a>{% if switch.port %} - {{ switch.port }}{% endif %}</div>
+                              <div><a href="{{ switch.url }}" class="text-decoration-underline">{{ switch.name }}</a>{% if switch.port %} - {{ switch.port }}{% endif %}</div>
                            {% endfor %}
                         </td>
                         <td>{{ row.entity }}</td>
@@ -141,7 +144,7 @@
             </table>
          </div>
          <div class="card-footer d-flex flex-wrap align-items-center gap-2">
-            <button type="submit" class="btn btn-primary" id="telephonyinventory-network-preview" disabled><i class="ti ti-eye me-1"></i>{{ __('Preview', 'telephonyinventory') }}</button>
+            <button type="submit" class="btn btn-primary" id="telephonyinventory-network-preview" disabled><i class="ti ti-eye me-1" aria-hidden="true"></i>{{ __('Preview', 'telephonyinventory') }}</button>
             <span class="text-muted small">{{ __('%d devices at most at a time.', 'telephonyinventory')|format(network.max_selected) }}</span>
          </div>
       </form>

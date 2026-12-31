@@ -7,6 +7,23 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Added
+
+- **Déclaration d'accessibilité** (#97), en français et en anglais : [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
+  Objectif AA (RGAA 4.1, WCAG 2.2), avec ce qui a été vérifié et ce qui ne l'a pas été.
+
+### Fixed
+
+- **Accessibilité des écrans** (#97) :
+  - un champ refusé porte son message juste en dessous, relié au champ, et l'onglet qui le contient s'ouvre.
+    Avant, un nombre hors limites dans un onglet fermé des réglages bloquait l'enregistrement sans rien dire ;
+  - textes d'aide reliés à leur champ, onglets des réglages reliés à leur contenu ;
+  - un titre par page, dans l'onglet du navigateur aussi, et des titres sans saut de niveau ;
+  - encadré d'aide utilisable avec la barre d'espace, focus plus visible, tableaux larges atteints au clavier ;
+  - plus de défilement horizontal de la page **Import** sur un écran de 320 px ;
+  - liens soulignés, icônes décoratives ignorées par les lecteurs d'écran, tableaux nommés, et raison écrite
+    quand un équipement ne peut pas être coché.
+
 ## [1.8.0] - 2026-12-31
 
 ### Added

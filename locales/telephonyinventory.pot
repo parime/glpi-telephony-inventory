@@ -1023,6 +1023,10 @@ msgid "Changes"
 msgstr ""
 
 #: templates/_line_preview.html.twig templates/menu.html.twig
+msgid "replaced by"
+msgstr ""
+
+#: templates/_line_preview.html.twig templates/menu.html.twig
 msgid "Confirm the import"
 msgstr ""
 

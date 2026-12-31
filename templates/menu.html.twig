@@ -18,6 +18,7 @@
 {% import 'components/form/fields_macros.html.twig' as fields_macros %}
 
 <div class="container-fluid mt-2">
+   <h1 class="visually-hidden">{{ page_title }}</h1>
    {% if tab == 'import' %}
       {% include '@telephonyinventory/_page_help.html.twig' with {
          page: 'import',
@@ -56,7 +57,7 @@
       } %}
    {% endif %}
 
-   {% include '@telephonyinventory/_section_nav.html.twig' with {tabs: tabs} %}
+   {% include '@telephonyinventory/_section_nav.html.twig' with {tabs: tabs, tabs_label: menu_title} %}
 
    {% if tab == 'numbers' %}
       {% include '@telephonyinventory/_numbers.html.twig' %}
@@ -70,12 +71,12 @@
    {% elseif tab == 'phones' %}
       {% if failing is defined and failing is not empty %}
          <div class="alert alert-warning">
-            <i class="ti ti-plug-connected-x me-1"></i>{{ __('The scheduled import of %s is failing: the status of its phones is the one of the first failure. See the import log.', 'telephonyinventory')|format(failing|join(', ')) }}
+            <i class="ti ti-plug-connected-x me-1" aria-hidden="true"></i>{{ __('The scheduled import of %s is failing: the status of its phones is the one of the first failure. See the import log.', 'telephonyinventory')|format(failing|join(', ')) }}
          </div>
       {% endif %}
       <div class="card">
          <div class="card-header">
-            <h3 class="card-title"><i class="ti ti-phone me-2"></i>{{ __('Phones', 'telephonyinventory') }}</h3>
+            <h2 class="card-title"><i class="ti ti-phone me-2" aria-hidden="true"></i>{{ __('Phones', 'telephonyinventory') }}</h2>
             <div class="card-actions text-muted small">
                {{ __('Absent: no SIP registration for more than %d days.', 'telephonyinventory')|format(absent_days) }}
                {# Statut figé pendant une panne de source : la liste native, elle, compte jusqu'à aujourd'hui. #}
@@ -87,34 +88,34 @@
          {% if phones is empty %}
             <div class="card-body">
                <div class="empty">
-                  <div class="empty-icon"><i class="ti ti-phone-off"></i></div>
+                  <div class="empty-icon"><i class="ti ti-phone-off" aria-hidden="true"></i></div>
                   <p class="empty-title">{{ __('No phone imported yet', 'telephonyinventory') }}</p>
                   <p class="empty-subtitle text-muted">{{ __('Export the list of phones from your IPBX as a CSV file, then import it.', 'telephonyinventory') }}</p>
                   {% if can_import %}
                      <div class="empty-action">
-                        <a href="{{ import_tab_url }}" class="btn btn-primary"><i class="ti ti-file-import me-1"></i>{{ __('Import phones', 'telephonyinventory') }}</a>
+                        <a href="{{ import_tab_url }}" class="btn btn-primary"><i class="ti ti-file-import me-1" aria-hidden="true"></i>{{ __('Import phones', 'telephonyinventory') }}</a>
                      </div>
                   {% endif %}
                </div>
             </div>
          {% else %}
             <div class="table-responsive">
-               <table class="table table-vcenter card-table">
+               <table class="table table-vcenter card-table" aria-label="{{ __('Phones', 'telephonyinventory') }}">
                   <thead>
                      <tr>
-                        <th>{{ fields.name }}</th>
-                        <th>{{ fields.extension }}</th>
-                        <th>{{ fields.user }}</th>
-                        <th>{{ fields.mac }}</th>
-                        <th>{{ fields.ip }}</th>
-                        <th>{{ fields.firmware }}</th>
-                        <th>{{ fields.last_registration }}</th>
+                        <th scope="col">{{ fields.name }}</th>
+                        <th scope="col">{{ fields.extension }}</th>
+                        <th scope="col">{{ fields.user }}</th>
+                        <th scope="col">{{ fields.mac }}</th>
+                        <th scope="col">{{ fields.ip }}</th>
+                        <th scope="col">{{ fields.firmware }}</th>
+                        <th scope="col">{{ fields.last_registration }}</th>
                      </tr>
                   </thead>
                   <tbody>
                      {% for phone in phones %}
                         <tr>
-                           <td><a href="{{ phone.url }}">{{ phone.name }}</a></td>
+                           <td><a href="{{ phone.url }}" class="text-decoration-underline">{{ phone.name }}</a></td>
                            <td>{{ phone.extension }}</td>
                            <td>{{ phone.user }}</td>
                            <td><code>{{ phone.mac }}</code></td>
@@ -140,12 +141,12 @@
    {% elseif tab == 'journal' %}
       <div class="card">
          <div class="card-header">
-            <h3 class="card-title"><i class="ti ti-history me-2"></i>{{ __('Import log', 'telephonyinventory') }}</h3>
+            <h2 class="card-title"><i class="ti ti-history me-2" aria-hidden="true"></i>{{ __('Import log', 'telephonyinventory') }}</h2>
          </div>
          {% if imports is empty %}
             <div class="card-body">
                <div class="empty">
-                  <div class="empty-icon"><i class="ti ti-history-off"></i></div>
+                  <div class="empty-icon"><i class="ti ti-history-off" aria-hidden="true"></i></div>
                   <p class="empty-title">{{ __('No import yet', 'telephonyinventory') }}</p>
                </div>
             </div>
@@ -195,7 +196,7 @@
 
    {% else %}
       {% if expired %}
-         <div class="alert alert-warning" style="max-width: 1100px;"><i class="ti ti-alert-triangle me-1"></i>{{ __('This preview has expired. Choose the file again.', 'telephonyinventory') }}</div>
+         <div class="alert alert-warning" style="max-width: 1100px;"><i class="ti ti-alert-triangle me-1" aria-hidden="true"></i>{{ __('This preview has expired. Choose the file again.', 'telephonyinventory') }}</div>
       {% endif %}
       {% if line_preview is defined %}
          {% include '@telephonyinventory/_line_preview.html.twig' with {preview: line_preview} %}
@@ -203,26 +204,26 @@
       {% if preview is defined %}
          <div class="card mb-3">
             <div class="card-header">
-               <h3 class="card-title"><i class="ti ti-eye me-2"></i>{{ __('Preview', 'telephonyinventory') }}</h3>
+               <h2 class="card-title"><i class="ti ti-eye me-2" aria-hidden="true"></i>{{ __('Preview', 'telephonyinventory') }}</h2>
                <div class="card-actions text-muted small">{{ preview.filename }} - {{ preview.entity }}</div>
             </div>
             {% if preview.error %}
                <div class="card-body">
-                  <div class="alert alert-danger mb-0"><i class="ti ti-alert-octagon me-1"></i>{{ preview.error }}</div>
+                  <div class="alert alert-danger mb-0"><i class="ti ti-alert-octagon me-1" aria-hidden="true"></i>{{ preview.error }}</div>
                </div>
             {% else %}
                {# Ligne 0 : information que la source n'a pas donnée, dite avant la liste. #}
                {% for notice in preview.rejected|filter(row => row.line == 0) %}
-                  <div class="alert alert-warning mx-3 mt-3 mb-0"><i class="ti ti-alert-triangle me-1"></i>{{ reasons[notice.reason] }}{% if notice.value %} ({{ notice.value }}){% endif %}</div>
+                  <div class="alert alert-warning mx-3 mt-3 mb-0"><i class="ti ti-alert-triangle me-1" aria-hidden="true"></i>{{ reasons[notice.reason] }}{% if notice.value %} ({{ notice.value }}){% endif %}</div>
                {% endfor %}
                <div class="table-responsive">
-                  <table class="table table-vcenter card-table">
+                  <table class="table table-vcenter card-table" aria-label="{{ __('Preview', 'telephonyinventory') }}">
                      <thead>
                         <tr>
-                           <th>{{ __('Line', 'telephonyinventory') }}</th>
-                           <th>{{ fields.name }}</th>
-                           <th>{{ __('Action', 'telephonyinventory') }}</th>
-                           <th>{{ __('Changes', 'telephonyinventory') }}</th>
+                           <th scope="col">{{ __('Line', 'telephonyinventory') }}</th>
+                           <th scope="col">{{ fields.name }}</th>
+                           <th scope="col">{{ __('Action', 'telephonyinventory') }}</th>
+                           <th scope="col">{{ __('Changes', 'telephonyinventory') }}</th>
                         </tr>
                      </thead>
                      <tbody>
@@ -239,7 +240,7 @@
                                  {% for field, change in plan.changes %}
                                     <div>
                                        <strong class="me-1">{{ fields[field] }}</strong>
-                                       {% if change[0] %}<span class="text-muted text-decoration-line-through">{{ change[0] }}</span> <i class="ti ti-arrow-right"></i>{% endif %}
+                                       {% if change[0] %}<span class="text-muted text-decoration-line-through">{{ change[0] }}</span> <i class="ti ti-arrow-right" aria-hidden="true"></i><span class="visually-hidden">{{ __('replaced by', 'telephonyinventory') }}</span>{% endif %}
                                        {{ change[1] }}
                                     </div>
                                  {% endfor %}
@@ -263,13 +264,15 @@
                   <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
                   <input type="hidden" name="token" value="{{ preview.token }}" />
                   {% if not preview.error and preview.plans is not empty %}
-                     <button type="submit" name="confirm" value="1" class="btn btn-primary"><i class="ti ti-check me-1"></i>{{ __('Confirm the import', 'telephonyinventory') }}</button>
+                     <button type="submit" name="confirm" value="1" class="btn btn-primary"><i class="ti ti-check me-1" aria-hidden="true"></i>{{ __('Confirm the import', 'telephonyinventory') }}</button>
                   {% endif %}
-                  <button type="submit" name="cancel" value="1" class="btn btn-outline-secondary"><i class="ti ti-x me-1"></i>{{ __('Cancel') }}</button>
+                  <button type="submit" name="cancel" value="1" class="btn btn-outline-secondary"><i class="ti ti-x me-1" aria-hidden="true"></i>{{ __('Cancel') }}</button>
                </form>
-               <div class="text-muted d-none" id="telephonyinventory-import-progress" role="status" aria-live="polite">
+               <div class="text-muted" role="status">
+                  <span class="d-none" id="telephonyinventory-import-progress">
                   <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
                   {{ __('Import in progress, please wait. It can take a minute for several hundred phones.', 'telephonyinventory') }}
+                  </span>
                </div>
             </div>
             <script>
@@ -294,11 +297,11 @@
 
       {% include '@telephonyinventory/_network_phones.html.twig' %}
 
-      <form method="post" action="{{ import_url }}" enctype="multipart/form-data">
+      <form method="post" action="{{ import_url }}" enctype="multipart/form-data" data-telephonyinventory-errors="{{ form_errors|json_encode }}">
          <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
          <div class="card" style="max-width: 1100px;">
             <div class="card-header">
-               <h3 class="card-title"><i class="ti ti-file-import me-2"></i>{{ __('Import a CSV file', 'telephonyinventory') }}</h3>
+               <h2 class="card-title"><i class="ti ti-file-import me-2" aria-hidden="true"></i>{{ __('Import a CSV file', 'telephonyinventory') }}</h2>
             </div>
             <div class="card-body">
                {{ fields_macros.dropdownField('Entity', 'entities_id', entity, __('Entity'), {
@@ -316,7 +319,7 @@
             </div>
             <div class="card-footer">
                <button type="submit" name="preview" value="1" class="btn btn-primary">
-                  <i class="ti ti-eye me-1"></i>{{ __('Preview', 'telephonyinventory') }}
+                  <i class="ti ti-eye me-1" aria-hidden="true"></i>{{ __('Preview', 'telephonyinventory') }}
                </button>
             </div>
          </div>

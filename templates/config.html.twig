@@ -18,56 +18,64 @@
 {% import 'components/form/fields_macros.html.twig' as fields %}
 
 <div class="container-fluid mt-2">
+   <h1 class="visually-hidden">{{ page_title }}</h1>
    {% include '@telephonyinventory/_page_help.html.twig' with {
       page: 'config',
       purpose: __('All the settings of the plugin, and only here.', 'telephonyinventory'),
       expected: __('Fill in each tab, then save.', 'telephonyinventory'),
    } %}
 
-   <form method="post" action="">
+   <form method="post" action="" data-telephonyinventory-errors="{{ form_errors|json_encode }}">
       <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
       <div class="card" style="max-width: 1100px;">
          <div class="card-header">
-            <ul class="nav nav-tabs card-header-tabs" role="tablist">
+            <ul class="nav nav-tabs card-header-tabs" role="tablist" aria-label="{{ page_title }}">
                <li class="nav-item" role="presentation">
-                  <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-general" type="button" role="tab">
-                     <i class="ti ti-settings me-1"></i>{{ __('General', 'telephonyinventory') }}
+                  <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-general" type="button" role="tab"
+                          id="telephonyinventory-tab-general" aria-controls="telephonyinventory-config-general">
+                     <i class="ti ti-settings me-1" aria-hidden="true"></i>{{ __('General', 'telephonyinventory') }}
                   </button>
                </li>
                <li class="nav-item" role="presentation">
-                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-freepbx" type="button" role="tab">
-                     <i class="ti ti-server-2 me-1"></i>FreePBX
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-freepbx" type="button" role="tab"
+                          id="telephonyinventory-tab-freepbx" aria-controls="telephonyinventory-config-freepbx">
+                     <i class="ti ti-server-2 me-1" aria-hidden="true"></i>FreePBX
                   </button>
                </li>
                <li class="nav-item" role="presentation">
-                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-asterisk" type="button" role="tab">
-                     <i class="ti ti-network me-1"></i>Asterisk
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-asterisk" type="button" role="tab"
+                          id="telephonyinventory-tab-asterisk" aria-controls="telephonyinventory-config-asterisk">
+                     <i class="ti ti-network me-1" aria-hidden="true"></i>Asterisk
                   </button>
                </li>
                <li class="nav-item" role="presentation">
-                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-wazo" type="button" role="tab">
-                     <i class="ti ti-cloud me-1"></i>Wazo
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-wazo" type="button" role="tab"
+                          id="telephonyinventory-tab-wazo" aria-controls="telephonyinventory-config-wazo">
+                     <i class="ti ti-cloud me-1" aria-hidden="true"></i>Wazo
                   </button>
                </li>
                <li class="nav-item" role="presentation">
-                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-threecx" type="button" role="tab">
-                     <i class="ti ti-phone-call me-1"></i>3CX
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-threecx" type="button" role="tab"
+                          id="telephonyinventory-tab-threecx" aria-controls="telephonyinventory-config-threecx">
+                     <i class="ti ti-phone-call me-1" aria-hidden="true"></i>3CX
                   </button>
                </li>
                <li class="nav-item" role="presentation">
-                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-yeastar" type="button" role="tab">
-                     <i class="ti ti-building-broadcast-tower me-1"></i>Yeastar
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-yeastar" type="button" role="tab"
+                          id="telephonyinventory-tab-yeastar" aria-controls="telephonyinventory-config-yeastar">
+                     <i class="ti ti-building-broadcast-tower me-1" aria-hidden="true"></i>Yeastar
                   </button>
                </li>
                <li class="nav-item" role="presentation">
-                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-cucm" type="button" role="tab">
-                     <i class="ti ti-building-skyscraper me-1"></i>Cisco CUCM
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#telephonyinventory-config-cucm" type="button" role="tab"
+                          id="telephonyinventory-tab-cucm" aria-controls="telephonyinventory-config-cucm">
+                     <i class="ti ti-building-skyscraper me-1" aria-hidden="true"></i>Cisco CUCM
                   </button>
                </li>
             </ul>
          </div>
          <div class="card-body tab-content">
-            <div class="tab-pane fade show active" id="telephonyinventory-config-general" role="tabpanel">
+            <div class="tab-pane fade show active" id="telephonyinventory-config-general" role="tabpanel" aria-labelledby="telephonyinventory-tab-general">
                {% include '@telephonyinventory/_plugin_version.html.twig' with {plugin_version: plugin_version} %}
                {{ fields.numberField('absent_days', values.absent_days, __('Absent after (days)', 'telephonyinventory'), {
                   'min': 1, 'max': 365, 'step': 1,
@@ -80,7 +88,7 @@
                   'add_field_html': '<div class="form-hint">' ~ __('Reads the latest release published on GitHub at most every 12 hours, without sending any information about this GLPI. Turn it off on a server without Internet access.', 'telephonyinventory')|e ~ '</div>',
                }) }}
                {# Adresses d'enregistrement (#56) : section de cet onglet, la barre en compte déjà sept. #}
-               <h3 class="mt-4"><i class="ti ti-network me-1"></i>{{ __('Networks', 'telephonyinventory') }}</h3>
+               <h2 class="h3 mt-4"><i class="ti ti-network me-1" aria-hidden="true"></i>{{ __('Networks', 'telephonyinventory') }}</h2>
                <p class="text-muted">{{ __('The IP address of each phone is compared with the IP networks declared in GLPI (Setup > Dropdowns > IP networks) and with the ranges below. See the "Outside known networks" tab of Assets > Telephony inventory.', 'telephonyinventory') }}</p>
                {{ fields.textareaField('remote_ranges', values.remote_ranges, __('Allowed remote work ranges', 'telephonyinventory'), {
                   'add_field_html': '<div class="form-hint">' ~ __('One range per line, IPv4 or IPv6, such as 203.0.113.0/24 or 2001:db8:100::/56. Phones in these ranges are not reported.', 'telephonyinventory')|e ~ '</div>',
@@ -90,19 +98,19 @@
                }) }}
                {% include '@telephonyinventory/_phone_makers.html.twig' %}
                {# Firmware de référence : section de cet onglet, pour garder sept onglets. #}
-               <h3 class="mt-4"><i class="ti ti-cpu me-1"></i>{{ __('Firmware', 'telephonyinventory') }}</h3>
+               <h2 class="h3 mt-4"><i class="ti ti-cpu me-1" aria-hidden="true"></i>{{ __('Firmware', 'telephonyinventory') }}</h2>
                <p class="text-muted">{{ __('Reference firmware of each phone model: the version your phones should run. It is compared with the versions read from your IPBX in the Firmware tab of Assets > Telephony inventory. Only the models carried by at least one phone are listed. Leave the version empty to remove the reference.', 'telephonyinventory') }}</p>
                {% if firmware_models is empty %}
-                  <div class="alert alert-info mb-0"><i class="ti ti-info-circle me-1"></i>{{ __('No phone has a model yet: import phones first.', 'telephonyinventory') }}</div>
+                  <div class="alert alert-info mb-0"><i class="ti ti-info-circle me-1" aria-hidden="true"></i>{{ __('No phone has a model yet: import phones first.', 'telephonyinventory') }}</div>
                {% else %}
                   <div class="table-responsive">
-                     <table class="table table-vcenter">
+                     <table class="table table-vcenter" aria-label="{{ __('Firmware', 'telephonyinventory') }}">
                         <thead>
                            <tr>
-                              <th>{{ __('Model') }}</th>
-                              <th>{{ __('Reference version', 'telephonyinventory') }}</th>
-                              <th>{{ __('Release date', 'telephonyinventory') }}</th>
-                              <th>{{ __('Release notes link (https)', 'telephonyinventory') }}</th>
+                              <th scope="col">{{ __('Model') }}</th>
+                              <th scope="col">{{ __('Reference version', 'telephonyinventory') }}</th>
+                              <th scope="col">{{ __('Release date', 'telephonyinventory') }}</th>
+                              <th scope="col">{{ __('Release notes link (https)', 'telephonyinventory') }}</th>
                            </tr>
                         </thead>
                         <tbody>
@@ -110,9 +118,9 @@
                               <tr>
                                  <td>{{ model.name }}</td>
                                  <td>
-                                    <input type="text" class="form-control" maxlength="64" name="firmware[{{ model.id }}][version]" value="{{ model.version }}" aria-label="{{ __('Reference version', 'telephonyinventory') }} : {{ model.name }}" />
+                                    <input type="text" class="form-control" maxlength="64" name="firmware[{{ model.id }}][version]" value="{{ model.version }}" aria-label="{{ __('Reference version', 'telephonyinventory') }} : {{ model.name }}"{% if not model.known_format %} aria-describedby="telephonyinventory-format-{{ model.id }}"{% endif %} />
                                     {% if not model.known_format %}
-                                       <div class="small text-warning-emphasis">{{ __('Unrecognised format: only phones with exactly this version are up to date, the others are unknown.', 'telephonyinventory') }}</div>
+                                       <div class="small text-warning-emphasis" id="telephonyinventory-format-{{ model.id }}">{{ __('Unrecognised format: only phones with exactly this version are up to date, the others are unknown.', 'telephonyinventory') }}</div>
                                     {% endif %}
                                  </td>
                                  <td><input type="date" class="form-control" name="firmware[{{ model.id }}][release_date]" value="{{ model.release_date }}" aria-label="{{ __('Release date', 'telephonyinventory') }} : {{ model.name }}" /></td>
@@ -129,7 +137,7 @@
                   <strong class="ms-3">{{ __('License', 'telephonyinventory') }}</strong> GPL-3.0-or-later
                </p>
             </div>
-            <div class="tab-pane fade" id="telephonyinventory-config-freepbx" role="tabpanel">
+            <div class="tab-pane fade" id="telephonyinventory-config-freepbx" role="tabpanel" aria-labelledby="telephonyinventory-tab-freepbx">
                <p class="text-muted">{{ __('The phones of FreePBX are read on request from the Import tab of Assets > Telephony inventory, through the API module of FreePBX (GraphQL, read only). In FreePBX: Connectivity > API > Applications, add a "Machine-to-Machine" application with the gql:core scope, then copy its client ID and secret here.', 'telephonyinventory') }}</p>
                {{ fields.textField('freepbx_url', values.freepbx_url, __('FreePBX address', 'telephonyinventory'), {
                   'placeholder': 'https://pbx.example.org',
@@ -156,7 +164,7 @@
                   {% include '@telephonyinventory/_scheduled_import.html.twig' with {prefix: 'freepbx', state: scheduled.freepbx, values: values} %}
                {% endif %}
             </div>
-            <div class="tab-pane fade" id="telephonyinventory-config-asterisk" role="tabpanel">
+            <div class="tab-pane fade" id="telephonyinventory-config-asterisk" role="tabpanel" aria-labelledby="telephonyinventory-tab-asterisk">
                <p class="text-muted">{{ __('The registered phones of Asterisk (alone or under FreePBX) are read on request from the Import tab, through the Asterisk Manager Interface (AMI): IP address, SIP User-Agent and registration. The plugin only sends Login, PJSIPShowContacts and Logoff. In manager.conf, create a dedicated user with write = system, read = system and a permit line for the GLPI server only.', 'telephonyinventory') }}</p>
                {{ fields.textField('asterisk_host', values.asterisk_host, __('Asterisk host', 'telephonyinventory'), {
                   'placeholder': 'pbx.example.org',
@@ -186,7 +194,7 @@
                   {% include '@telephonyinventory/_scheduled_import.html.twig' with {prefix: 'asterisk', state: scheduled.asterisk, values: values} %}
                {% endif %}
             </div>
-            <div class="tab-pane fade" id="telephonyinventory-config-wazo" role="tabpanel">
+            <div class="tab-pane fade" id="telephonyinventory-config-wazo" role="tabpanel" aria-labelledby="telephonyinventory-tab-wazo">
                <p class="text-muted">{{ __('The devices of Wazo Platform are read on request from the Import tab, through its REST API: a wazo-auth token, then the devices, lines and users of wazo-confd, read only. In Wazo, create a dedicated wazo-auth user whose policy only grants confd.devices.read, confd.lines.read and confd.users.read.', 'telephonyinventory') }}</p>
                {{ fields.textField('wazo_url', values.wazo_url, __('Wazo address', 'telephonyinventory'), {
                   'placeholder': 'https://wazo.example.org',
@@ -217,7 +225,7 @@
                   {% include '@telephonyinventory/_scheduled_import.html.twig' with {prefix: 'wazo', state: scheduled.wazo, values: values} %}
                {% endif %}
             </div>
-            <div class="tab-pane fade" id="telephonyinventory-config-threecx" role="tabpanel">
+            <div class="tab-pane fade" id="telephonyinventory-config-threecx" role="tabpanel" aria-labelledby="telephonyinventory-tab-threecx">
                <p class="text-muted">{{ __('The SIP phones of 3CX (version 20 or later) are read on request from the Import tab, through its Configuration API (XAPI), read only: a token for an API client, then the SIP devices and the users. In the 3CX Admin Console, Integrations, API: add a client, check 3CX Configuration API Access and choose its department and role. The 3CX license must include the Configuration API (8SC or higher).', 'telephonyinventory') }}</p>
                {{ fields.textField('threecx_url', values.threecx_url, __('3CX address', 'telephonyinventory'), {
                   'placeholder': 'https://pbx.example.org',
@@ -244,7 +252,7 @@
                   {% include '@telephonyinventory/_scheduled_import.html.twig' with {prefix: 'threecx', state: scheduled.threecx, values: values} %}
                {% endif %}
             </div>
-            <div class="tab-pane fade" id="telephonyinventory-config-yeastar" role="tabpanel">
+            <div class="tab-pane fade" id="telephonyinventory-config-yeastar" role="tabpanel" aria-labelledby="telephonyinventory-tab-yeastar">
                <p class="text-muted">{{ __('The phones and extensions of a Yeastar P-Series PBX are read on request from the Import tab, through its API, read only. In the web portal of the PBX, Integrations, API: turn on the API, copy the Client ID and Client Secret here and, if IP Restriction is on, permit the address of the GLPI server.', 'telephonyinventory') }}</p>
                {{ fields.dropdownArrayField('yeastar_edition', values.yeastar_edition, {
                   'appliance': __('Appliance (PBX box)', 'telephonyinventory'),
@@ -274,13 +282,13 @@
                {{ fields.sliderField('yeastar_allow_http', values.yeastar_allow_http, __('Allow unencrypted HTTP', 'telephonyinventory'), {
                   'add_field_html': '<div class="form-hint">' ~ __('Off: only HTTPS addresses are read. Turn it on only for a test network: the secret and the token would travel in clear text.', 'telephonyinventory')|e ~ '</div>',
                }) }}
-               <p class="text-muted small"><i class="ti ti-info-circle me-1"></i>{{ __('Yeastar accepts 8 access tokens at a time. The plugin takes one for each reading and gives it back at the end.', 'telephonyinventory') }}</p>
+               <p class="text-muted small"><i class="ti ti-info-circle me-1" aria-hidden="true"></i>{{ __('Yeastar accepts 8 access tokens at a time. The plugin takes one for each reading and gives it back at the end.', 'telephonyinventory') }}</p>
                {% include '@telephonyinventory/_lines_option.html.twig' with {prefix: 'yeastar', values: values, note: __('Yeastar gives the trunks with their status, and the public numbers of the inbound routes with their trunk and their destination during business hours.', 'telephonyinventory')} %}
                {% if scheduled is defined %}
                   {% include '@telephonyinventory/_scheduled_import.html.twig' with {prefix: 'yeastar', state: scheduled.yeastar, values: values} %}
                {% endif %}
             </div>
-            <div class="tab-pane fade" id="telephonyinventory-config-cucm" role="tabpanel">
+            <div class="tab-pane fade" id="telephonyinventory-config-cucm" role="tabpanel" aria-labelledby="telephonyinventory-tab-cucm">
                {% include '@telephonyinventory/_experimental.html.twig' %}
                <p class="text-muted">{{ __('The phones of Cisco Unified Communications Manager are read on request from the Import tab, read only: the devices through AXL, then their registration, IP address and firmware through RisPort70.', 'telephonyinventory') }}</p>
                <p class="text-muted">{{ __('In CUCM, activate the Cisco AXL Web Service, then create a dedicated application user in its own access control group, with only these roles: Standard AXL API Users, Standard AXL Read Only API Access, Standard CCM Admin Users and Standard SERVICEABILITY Read Only.', 'telephonyinventory') }}</p>
@@ -313,7 +321,7 @@
          </div>
          <div class="card-footer">
             <button type="submit" name="update" value="1" class="btn btn-primary">
-               <i class="ti ti-device-floppy me-1"></i>{{ __('Save') }}
+               <i class="ti ti-device-floppy me-1" aria-hidden="true"></i>{{ __('Save') }}
             </button>
          </div>
       </div>

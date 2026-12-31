@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace GlpiPlugin\Telephonyinventory\Tests\Integration;
 
 use Glpi\Application\View\TemplateRenderer;
+use GlpiPlugin\Telephonyinventory\FormErrors;
 use GlpiPlugin\Telephonyinventory\ImportUpload;
 use GlpiPlugin\Telephonyinventory\MenuPage;
 use GlpiPlugin\Telephonyinventory\PhoneImporter;
@@ -73,6 +74,13 @@ final class MenuPageTest extends IntegrationTestCase
         $import = $this->render(MenuPage::TAB_IMPORT);
         $this->assertStringContainsString('enctype="multipart/form-data"', $import);
         $this->assertStringContainsString('name="csv_file"', $import);
+
+        // Refus du serveur (#97) : transmis une fois au formulaire, échappé.
+        FormErrors::add('csv_file', '<b>refus</b>');
+        $refused = $this->render(MenuPage::TAB_IMPORT);
+        $this->assertStringContainsString('data-telephonyinventory-errors="{&quot;csv_file', $refused);
+        $this->assertStringNotContainsString('<b>refus</b>', $refused);
+        $this->assertStringContainsString('data-telephonyinventory-errors="[]"', $this->render(MenuPage::TAB_IMPORT));
         $this->assertStringContainsString('name="_glpi_csrf_token"', $import);
 
         $journal = $this->render(MenuPage::TAB_JOURNAL);
