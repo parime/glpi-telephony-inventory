@@ -93,4 +93,9 @@ function plugin_init_telephonyinventory(): void
     // nommées de Tabler (orange, blue, green...), absentes de GLPI et de Tabler. Chargée sur toutes
     // les pages, car les badges du plugin peuvent aussi apparaître dans les onglets des fiches du cœur.
     $PLUGIN_HOOKS[Hooks::ADD_CSS]['telephonyinventory'] = ['css/telephonyinventory.css'];
+    // Contraste des textes (palettes sombres comprises) : écrans et onglets du plugin seulement.
+    $PLUGIN_HOOKS[Hooks::ADD_CSS]['telephonyinventory'][] = 'css/telephonyinventory-screens.css';
+    if (str_contains((string) ($_SERVER['REQUEST_URI'] ?? ''), '/telephonyinventory/front/')) {
+        $PLUGIN_HOOKS[Hooks::ADD_CSS]['telephonyinventory'][] = 'css/telephonyinventory-page.css';
+    }
 }
