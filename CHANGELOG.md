@@ -7,6 +7,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-31
+
 ### Changed
 
 - **Prise en main** : les écrans s'adressent aussi à une personne qui administre GLPI sans connaître la téléphonie.
