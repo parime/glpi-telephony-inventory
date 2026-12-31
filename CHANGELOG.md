@@ -7,6 +7,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Changed
+
+- Contrôles communs de l'intégration continue en version 1.20.0 (glpi-plugin-security).
+
 ## [1.7.0] - 2026-12-30
 
 ### Added
