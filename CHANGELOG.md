@@ -7,6 +7,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+## [1.11.0] - 2027-01-01
+
 ### Added
 
 - **Annuler un import.** Un import fait à la main (fichier CSV ou IPBX) s'annule depuis le **Journal des imports**
