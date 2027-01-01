@@ -101,6 +101,9 @@ final class PhoneImporter
     /** @var array<string, int> ligne téléphonique par extension */
     private array $lines = [];
 
+    /** Ce que l'import écrit, pour pouvoir l'annuler ; null pour un import planifié. */
+    private ?ImportTrace $trace = null;
+
     /**
      * @param bool $automatic import planifié : sans session, l'entité vient de la source, et un
      *                        téléphone existant ne reçoit que les champs AUTOMATIC_FIELDS
@@ -154,6 +157,7 @@ final class PhoneImporter
      */
     private function write(array $records, string $source, string $filename, array $rejected): array
     {
+        $this->trace = $this->automatic ? null : new ImportTrace();
         $counts = ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'rejected' => 0];
         // La ligne 0 porte une remarque sur la lecture (information non donnée), pas un poste refusé.
         $counts['rejected'] = count(array_filter($rejected, static fn (array $row): bool => $row['line'] > 0));
@@ -195,10 +199,14 @@ final class PhoneImporter
             );
             foreach ($done as [$phonesId, $record]) {
                 // Adresse avant et après l'import, pour la notification des adresses publiques (#56).
-                $old = $addresses[$phonesId][0] ?? (string) (PhoneInventory::forPhone($phonesId)['ip'] ?? '');
+                $known = PhoneInventory::forPhone($phonesId);
+                $this->trace?->savingRow($phonesId, $known);
+                $old = $addresses[$phonesId][0] ?? (string) ($known['ip'] ?? '');
                 $addresses[$phonesId] = [$old, (string) $record->ip];
                 PhoneInventory::save($phonesId, $record, $source, $importId, $this->automatic);
             }
+            $this->trace?->save($importId);
+            ImportUndo::forgetOld();
 
             return $importId;
         });
@@ -290,6 +298,7 @@ final class PhoneImporter
                 }
                 $counts['created']++;
                 $done[] = [$phonesId, $record];
+                $this->trace?->created($phonesId);
                 if ($this->automatic) {
                     $details[] = ['line' => $record->line, 'reason' => self::LOG_CREATED, 'value' => $record->displayName()];
                 }
@@ -300,6 +309,7 @@ final class PhoneImporter
                 if ($this->automatic) {
                     $details[] = ['line' => $record->line, 'reason' => self::LOG_UPDATED, 'value' => $record->displayName()];
                 } else {
+                    $this->trace?->updating($plan['phones_id']);
                     $this->update($plan['phones_id'], $record, $plan['changes']);
                 }
                 $counts['updated']++;
@@ -633,7 +643,10 @@ final class PhoneImporter
                 'NetworkName__ipaddresses' => ['-1' => $record->ip],
             ];
         }
-        (new NetworkPort())->add($input);
+        $portId = (int) (new NetworkPort())->add($input);
+        if ($portId > 0) {
+            $this->trace?->port($portId);
+        }
     }
 
     /** Ligne téléphonique (objet Ligne de GLPI) de l'extension, liée au téléphone. */
@@ -662,11 +675,17 @@ final class PhoneImporter
                 'caller_num'  => $record->extension,
                 'entities_id' => $this->entityId,
             ]);
+            if ($lineId > 0) {
+                $this->trace?->line($lineId);
+            }
         }
         $this->lines[$record->extension] = $lineId;
         $link = ['itemtype' => Phone::class, 'items_id' => $phonesId, 'lines_id' => $lineId];
         if ($lineId > 0 && countElementsInTable(Item_Line::getTable(), $link) === 0) {
-            (new Item_Line())->add($link);
+            $linkId = (int) (new Item_Line())->add($link);
+            if ($linkId > 0) {
+                $this->trace?->link($linkId);
+            }
         }
     }
 }

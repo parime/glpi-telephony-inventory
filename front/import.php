@@ -17,6 +17,7 @@
 
 use GlpiPlugin\Telephonyinventory\FormErrors;
 use GlpiPlugin\Telephonyinventory\ImportBusy;
+use GlpiPlugin\Telephonyinventory\ImportUndo;
 use GlpiPlugin\Telephonyinventory\ImportUpload;
 use GlpiPlugin\Telephonyinventory\IpbxError;
 use GlpiPlugin\Telephonyinventory\IpbxSource;
@@ -40,6 +41,38 @@ Session::checkRight(Menu::RIGHTNAME, UPDATE);
 $back = Menu::getSearchURL() . '?tab=import';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     Html::redirect($back);
+}
+
+// Annulation d'un import, après son aperçu dans le journal : ImportUndo revérifie l'import et les droits.
+if (isset($_POST['undo_import'])) {
+    $journal = Menu::getSearchURL() . '?tab=journal';
+    $importId = (int) ($_POST['id'] ?? 0);
+    try {
+        $counts = ImportUndo::undo($importId);
+    } catch (ImportBusy) {
+        Session::addMessageAfterRedirect(
+            htmlescape(__('Another import is running. Confirm again in a moment.', 'telephonyinventory')),
+            false,
+            WARNING
+        );
+        Html::redirect($journal . '&undo=' . $importId);
+    }
+    if ($counts === null) {
+        Session::addMessageAfterRedirect(
+            htmlescape(__('This import can no longer be undone.', 'telephonyinventory')),
+            false,
+            WARNING
+        );
+        Html::redirect($journal);
+    }
+    $kept = $counts[ImportUndo::KEEP_MODIFIED] + $counts[ImportUndo::KEEP_DENIED];
+    Session::addMessageAfterRedirect(htmlescape(sprintf(
+        __('Import undone. Phones deleted: %1$d; back to their previous values: %2$d; kept: %3$d.', 'telephonyinventory'),
+        $counts[ImportUndo::DELETE],
+        $counts[ImportUndo::RESTORE],
+        $kept
+    )), false, $kept > 0 ? WARNING : INFO);
+    Html::redirect($journal);
 }
 
 // Conversion confirmée des actifs non gérés choisis (#49) : « devices » donne, par équipement, ce que

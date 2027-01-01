@@ -19,7 +19,8 @@ native GLPI **Phone** items, with no manual entry.
   registration) is in the **IPBX** tab of the phone.
 - **Idempotent imports with a preview**: a phone is matched by its MAC address, then by its serial
   number; running the same import again creates no duplicate. A preview shows what will be created
-  or changed before anything is written, and a log keeps the result of each import.
+  or changed before anything is written, and a log keeps the result of each import. A manual import can be
+  undone from this log for 30 days: anything changed since is kept.
 - **Nothing is erased**: a value unknown to the source never replaces the GLPI one, and the name of
   an existing phone is kept. A phone that no longer registers is **shown as absent**, never deleted.
 - **Entities and rights respected**: each matched phone must be updatable by the user; new phones

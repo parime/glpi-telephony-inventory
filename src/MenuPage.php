@@ -37,6 +37,37 @@ final class MenuPage
     public const TAB_NETWORKS = 'networks';
     public const TAB_NUMBERS = 'numbers';
 
+    /**
+     * Aperçu de l'annulation d'un import, null si rien n'est demandé ou si l'import ne s'annule pas.
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function undoData(int $importId): ?array
+    {
+        $import = $importId > 0 ? ImportUndo::find($importId) : null;
+        if ($import === null) {
+            return null;
+        }
+        $plan = ImportUndo::plan($import);
+        $counts = array_count_values(array_column($plan, 'action'));
+        $kept = array_values(array_filter($plan, static fn (array $step): bool => in_array(
+            $step['action'],
+            [ImportUndo::KEEP_MODIFIED, ImportUndo::KEEP_DENIED],
+            true
+        )));
+
+        return [
+            'id'        => $importId,
+            'filename'  => (string) $import['filename'],
+            'date'      => (string) $import['date_creation'],
+            'delete'    => $counts[ImportUndo::DELETE] ?? 0,
+            'restore'   => $counts[ImportUndo::RESTORE] ?? 0,
+            'gone'      => $counts[ImportUndo::GONE] ?? 0,
+            'kept'      => $kept,
+            'scheduled' => (string) $import['source'] !== PhoneImporter::SOURCE_CSV,
+        ];
+    }
+
     /** Onglet demandé, ramené à un onglet permis. */
     public static function tab(string $requested): string
     {
@@ -105,7 +136,11 @@ final class MenuPage
 
         return match ($tab) {
             self::TAB_IMPORT  => $data + self::importData($previewToken) + self::networkPhones($query),
-            self::TAB_JOURNAL => $data + ['imports' => ImportJournal::latest(), 'errors' => Labels::importErrors()],
+            self::TAB_JOURNAL => $data + [
+                'imports' => ImportJournal::latest(),
+                'errors'  => Labels::importErrors(),
+                'undo'    => self::undoData((int) ($query['undo'] ?? 0)),
+            ],
             self::TAB_FIRMWARE => $data + FirmwareView::data($query) + [
                 'failing'       => self::failingSources(),
                 'no_reference'  => FirmwareReference::all() === [],

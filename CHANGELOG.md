@@ -7,6 +7,17 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et ce p
 
 ## [Unreleased]
 
+### Added
+
+- **Annuler un import.** Un import fait à la main (fichier CSV ou IPBX) s'annule depuis le **Journal des imports**
+  pendant 30 jours, après un aperçu :
+  - les téléphones créés par l'import sont supprimés, avec leurs ports réseau et leurs lignes devenues inutiles ;
+  - les téléphones mis à jour retrouvent leurs anciennes valeurs ;
+  - ce qui a été modifié ou relié à autre chose depuis (ticket, contrat, document...) est gardé et listé.
+
+  Le journal note qui a annulé l'import et quand. Les imports faits avant cette version et les imports planifiés ne
+  s'annulent pas. Les fabricants, modèles et lieux créés avec l'import restent dans GLPI.
+
 ## [1.10.0] - 2026-12-31
 
 ### Changed
